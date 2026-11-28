@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot Chef 3D — Kitchen Shift</title>
+<style>
+html,body{overscroll-behavior:none}
+body{outline:none}
+
+:root{--panel:#172638ee;--line:#496075;--gold:#ffbd69;--mint:#7fe0b2}
+*{box-sizing:border-box}body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;z-index:2;pointer-events:none;inset:0;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.brand,.stats,.mission,.controls,.toast{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 12px 35px #0004;border-radius:15px}
+.brand{padding:12px 16px}.brand b{font-size:20px;letter-spacing:.5px}.brand small{display:block;color:#a8bbcb;font-size:11px;letter-spacing:1.3px}
+.stats{display:flex;gap:18px;padding:12px 16px;font-weight:800}.stats span{color:var(--gold)}
+.bottom{display:flex;align-items:end;justify-content:space-between;gap:14px}.mission{padding:14px 17px;min-width:260px;max-width:420px}.eyebrow{font-size:11px;color:#9fb5c9;letter-spacing:1.2px}.mission h2{margin:3px 0 5px;font-size:21px}.mission p{margin:0;color:#c7d5df;font-size:13px}
+.controls{padding:12px 15px;font-size:12px;color:#d4e0e9;line-height:1.8}.key{display:inline-block;padding:1px 7px;border:1px solid #8094a7;border-radius:5px;color:white;font-weight:800;margin:0 2px}
+#toast{position:fixed;z-index:5;top:22%;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;background:#102234ed;border:1px solid #64849c;box-shadow:0 8px 30px #0005;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;font-weight:750}
+#prompt{position:fixed;z-index:3;left:50%;bottom:22%;transform:translateX(-50%);background:#ffbd69;color:#263342;padding:9px 16px;border-radius:9px;font-weight:900;opacity:0;transition:opacity .15s;pointer-events:none}
+#overlay{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:#0c1725bb;backdrop-filter:blur(8px);padding:20px}
+.dialog{width:min(470px,100%);background:#182a3e;border:1px solid #607a91;border-radius:22px;padding:28px;text-align:center;box-shadow:0 24px 80px #0008}.dialog .emoji{font-size:54px}.dialog h1{margin:5px 0;font-size:30px}.dialog p{color:#c3d2df;line-height:1.7}.dialog button{border:0;border-radius:12px;background:var(--gold);color:#273344;font-weight:900;font-size:16px;padding:13px 24px;cursor:pointer}
+#help{position:fixed;z-index:4;right:18px;top:100px;background:#172638e8;border:1px solid #496075;border-radius:12px;padding:10px 13px;font-size:12px;max-width:190px;color:#c7d5df}
+@media(max-width:650px){.hud{padding:9px}.brand b{font-size:16px}.stats{gap:8px;padding:9px;font-size:12px}.bottom{align-items:stretch;flex-direction:column}.mission{min-width:0}.controls{font-size:11px}#help{display:none}.mission h2{font-size:17px}}
+</style>
+</head>
+<body tabindex="0">
+<div id="game"></div>
+<div class="hud">
+ <div class="top">
+  <div class="brand"><b>🤖 ROBOT CHEF 3D</b><small>KITCHEN SHIFT · ISOMETRIC VIEW</small></div>
+  <div class="stats"><div>⭐ <span id="score">0</span></div><div>🔋 <span id="battery">100%</span></div><div>👤 <span id="round">0/5</span></div></div>
+ </div>
+ <div class="bottom">
+  <div class="mission"><div class="eyebrow">CURRENT ORDER</div><h2 id="order">รอเปิดร้าน</h2><p id="task">เดินสำรวจห้องครัว แล้วเข้าใกล้สถานีเพื่อโต้ตอบ</p></div>
+  <div class="controls"><b>KEYBOARD CONTROL</b><br><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> เดิน · <span class="key">E</span> โต้ตอบ<br><span class="key">SHIFT</span> วิ่ง · <span class="key">ESC</span> หยุด/เล่นต่อ<br>ใช้คีย์บอร์ดควบคุมทุกขั้นตอน</div>
+ </div>
+</div>
+<div id="help">🍳 เตา · 🥬 เขียง · 🧊 ตู้เย็น · 🚰 อ่างล้าง<br>เดินเข้าใกล้แล้วกด E · กด SHIFT เพื่อวิ่ง</div>
+<div id="prompt">กด E เพื่อใช้งาน</div><div id="toast"></div>
+<div id="overlay"><div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D</h1><p>กะทำอาหารเริ่มแล้ว! ควบคุมหุ่นยนต์เดินในครัวแบบ 3D<br>เตรียมวัตถุดิบที่เขียง แล้วปรุงอาหารที่เตาให้ตรงออเดอร์</p><button id="start">เริ่มกะทำอาหาร</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb8c5);scene.fog=new THREE.Fog(0x9eb8c5,18,34);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
+camera.position.set(10,13,15);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f6ff,0x66705f,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;scene.add(sun);
+const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const mats={floor:mat(0xc7d3c9),tile:mat(0xdce4dc),wall:mat(0xe8ddc9),wood:mat(0x986b4a),top:mat(0xc58d60),steel:mat(0x71828a,.35,.55),white:mat(0xf1f4f1),blue:mat(0x3f8da8,.4,.2),dark:mat(0x263746),gold:mat(0xffb45f),green:mat(0x67a978),red:mat(0xd96b52)};
+function box(parent,x,y,z,w,h,d,material,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m}
+function cyl(parent,x,y,z,r1,r2,h,material,segments=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,material){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+const floor=box(scene,0,-.18,0,16,.35,13,mats.floor,false);
+for(let x=-7.2;x<=7.2;x+=1.2)for(let z=-5.7;z<=5.7;z+=1.2)box(scene,x,.002,z,1.16,.012,1.16,mats.tile,false);
+box(scene,0,1.55,-6.35,16,3.1,.25,mats.wall);box(scene,-8,1.55,0,.25,3.1,13,mats.wall);box(scene,8,1.55,0,.25,3.1,13,mats.wall);
+// back wall window and shelves
+box(scene,-4.8,1.8,-6.18,2.4,1.35,.06,mat(0x82c4d5,.3));box(scene,-4.8,1.8,-6.1,.12,1.5,.15,mats.white);box(scene,-4.8,1.8,-6.08,2.5,.12,.15,mats.white);
+box(scene,3.9,2.1,-5.95,4.5,.16,.65,mats.wood);for(let i=0;i<4;i++){cyl(scene,2.3+i*1.05,2.48,-5.95,.22,.22,.55,[mats.gold,mats.red,mats.green,mats.white][i]);}
+// serving counter and customer waiting area
+box(scene,0,.62,5.0,4.8,1.2,1.25,mats.wood);box(scene,0,1.28,5.0,4.95,.16,1.35,mats.top);
+// central island
+box(scene,0,.55,0,4.6,1.05,2.2,mats.wood);box(scene,0,1.12,0,4.8,.18,2.4,mats.top);
+for(const x of [-1.8,1.8])for(const z of [-.8,.8])box(scene,x,.28,z,.16,.55,.16,mats.dark);
+// stations are objects with proximity points
+const stations=[];
+function station(name,x,z,emoji,action){stations.push({name,x,z,emoji,action});}
+function makeStove(){
+ const g=new THREE.Group();g.position.set(-4,0,-3.8);scene.add(g);
+ box(g,0,.55,0,2.5,1.05,1.6,mats.dark);box(g,0,1.12,0,2.65,.16,1.72,mats.steel);
+ for(const x of [-.65,.65]){for(const z of [-.42,.42]){cyl(g,x,1.24,z,.29,.29,.08,mats.dark);cyl(g,x,1.29,z,.19,.19,.04,mats.red);}}
+ const pan=cyl(g,0,1.42,0,.43,.43,.15,mat(0x3b4148,.3,.7));const handle=box(g,.62,1.43,0,.8,.09,.13,mats.dark);handle.rotation.z=-.08;
+ const flame=new THREE.PointLight(0xff7939,0,3);flame.position.set(0,1.5,0);g.add(flame);return {g,flame,pan};
+}
+const stove=makeStove();station("เตาปรุงอาหาร",-4,-3.8,"🍳","stove");
+function makeBoard(){const g=new THREE.Group();g.position.set(4,0,-3.7);scene.add(g);box(g,0,.65,0,2.35,1.25,1.55,mats.wood);box(g,0,1.32,0,2.45,.13,1.65,mats.top);box(g,-.1,1.42,.05,1.05,.08,.85,mat(0xe6c18b));for(let i=0;i<3;i++)box(g,.45+i*.18,1.52,.05,.08,.12,.35,mats.green);return g}
+makeBoard();station("เขียงเตรียมวัตถุดิบ",4,-3.7,"🥬","prep");
+function makeFridge(){const g=new THREE.Group();g.position.set(6.1,0,2.7);scene.add(g);box(g,0,1.45,0,1.5,2.9,1.35,mat(0xd9e7e9,.35));box(g,-.05,1.48,.7,.08,2.6,.06,mats.steel);box(g,-.52,1.4,.76,.07,.65,.09,mats.steel);box(g,.52,1.4,.76,.07,.65,.09,mats.steel);return g}
+makeFridge();station("ตู้เย็นวัตถุดิบ",6.1,2.7,"🧊","fridge");
+function makeSink(){const g=new THREE.Group();g.position.set(-5.7,0,2.5);scene.add(g);box(g,0,.62,0,2.2,1.2,1.6,mats.wood);box(g,0,1.26,0,2.3,.15,1.7,mats.steel);box(g,0,1.34,0,1.1,.08,.8,mat(0x385767,.3,.5));cyl(g,0,1.7,-.55,.07,.07,.65,mats.steel);return g}
+makeSink();station("อ่างล้างจาน",-5.7,2.5,"🚰","sink");
+station("เคาน์เตอร์เสิร์ฟ",0,3.65,"🍽️","serve");
+// robot
+const robot=new THREE.Group();scene.add(robot);robot.position.set(0,0,3.4);
+const torso=new THREE.Group();robot.add(torso);
+const body=box(torso,0,1.02,0,.92,.95,.62,mats.white);body.material=mat(0xe8eff0,.38,.35);
+box(torso,0,1.05,.33,.48,.35,.05,mats.blue);
+const head=new THREE.Group();head.position.set(0,1.85,0);torso.add(head);
+const headMesh=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.78),mats.white);headMesh.position.y=.2;headMesh.castShadow=true;head.add(headMesh);
+box(head,0,.18,.405,.72,.34,.04,mats.dark,false);
+for(const x of [-.2,.2])sphere(head,x,.2,.44,.075,mat(0x57d9ed,.25,.2));
+cyl(head,0,.72,0,.045,.045,.25,mats.steel);sphere(head,0,.86,0,.11,mats.gold);
+const arms=[];
+for(const x of [-.62,.62]){const pivot=new THREE.Group();pivot.position.set(x,1.35,0);torso.add(pivot);cyl(pivot,0,-.28,0,.14,.14,.52,mats.steel);sphere(pivot,0,-.57,.03,.17,mats.white);arms.push(pivot);}
+const legs=[];
+for(const x of [-.25,.25]){const pivot=new THREE.Group();pivot.position.set(x,.58,0);robot.add(pivot);box(pivot,0,-.22,0,.25,.5,.3,mats.blue);box(pivot,0,-.48,.08,.4,.15,.48,mats.dark);legs.push(pivot);}
+// Customer avatar waits outside the serving counter and approaches when an order is ready.
+const customerBot=new THREE.Group();scene.add(customerBot);customerBot.position.set(0,0,6.8);
+const customerBody=box(customerBot,0,.95,0,.72,.9,.48,mat(0x557b9b));
+const customerHead=sphere(customerBot,0,1.72,0,.42,mat(0xe4b58b));
+sphere(customerBot,-.15,1.8,.34,.055,mats.dark);sphere(customerBot,.15,1.8,.34,.055,mats.dark);
+box(customerBot,0,2.18,0,.75,.12,.55,mat(0x34485c));
+const customerLegs=[];
+for(const x of [-.19,.19]){const leg=box(customerBot,x,.28,0,.19,.55,.22,mats.dark);customerLegs.push(leg);}
+let customerTargetZ=6.8,customerVisible=true,servePulse=0;
+const keys={};
+const keyMap={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowLeft:"arrowleft",ArrowDown:"arrowdown",ArrowRight:"arrowright",ShiftLeft:"shift",ShiftRight:"shift"};
+addEventListener("keydown",e=>{
+  const k=keyMap[e.code] || e.key.toLowerCase();
+  if(k in keys || ["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright","shift"].includes(k)) keys[k]=true;
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  if(e.code==="KeyE" && !e.repeat) interact();
+  if(e.code==="Escape" && active && !e.repeat){setPaused(!paused);}
+});
+addEventListener("keyup",e=>{const k=keyMap[e.code] || e.key.toLowerCase();keys[k]=false;});
+addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused)setPaused(true);});
+let score=0,battery=100,round=0,order=null,hasIngredients=false,prepped=false,active=false,nearest=null,toastTimer,cooking=false,dishReady=false,paused=false,cookTimer=0,nextTimer=0;
+const menu=[{name:"ข้าวผัด",emoji:"🍚",heat:"ไฟแรง",need:"rice"},{name:"ต้มยำ",emoji:"🍲",heat:"ไฟอ่อน",need:"soup"},{name:"ผัดกะเพรา",emoji:"🌶️",heat:"ไฟกลาง",need:"basil"}];
+function say(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.opacity=0,1800);}
+function updateHUD(){document.getElementById('score').textContent=score;document.getElementById('battery').textContent=battery+"%";document.getElementById('round').textContent=round+"/5";}
+function newOrder(){if(round>=5||battery<=0){endGame();return;}order=menu[(round*2+1)%3];hasIngredients=false;prepped=false;cooking=false;dishReady=false;document.getElementById('order').textContent=order.emoji+" "+order.name;document.getElementById('task').textContent="ไปที่ตู้เย็นเพื่อหยิบวัตถุดิบ";say("ออเดอร์ใหม่: "+order.name);updateHUD();}
+function interact(){if(!active||paused||!nearest)return;switch(nearest.action){
+case"fridge":if(hasIngredients){say("หยิบวัตถุดิบมาแล้ว");break;}hasIngredients=true;document.getElementById('task').textContent="วัตถุดิบพร้อมแล้ว ไปเตรียมที่เขียง";say("🧊 รับวัตถุดิบเรียบร้อย");break;
+case"prep":if(!hasIngredients){say("ต้องไปหยิบวัตถุดิบจากตู้เย็นก่อน");break;}prepped=true;document.getElementById('task').textContent="เตรียมวัตถุดิบแล้ว ไปปรุงที่เตา";say("🔪 เตรียมวัตถุดิบเรียบร้อย");break;
+case"stove":
+if(!hasIngredients||!prepped){say("ต้องหยิบวัตถุดิบและเตรียมที่เขียงก่อน");break;}
+if(cooking||dishReady){say("อาหารกำลังปรุงหรือรอเสิร์ฟอยู่");break;}
+cooking=true;stove.flame.intensity=3.5;arms[0].rotation.z=-.8;arms[1].rotation.z=.8;
+say("🔥 กำลังปรุง "+order.name+" ...");
+document.getElementById('task').textContent="กำลังปรุงอาหาร... รอสักครู่";
+cookTimer=1.4;
+break;
+case"serve":
+if(!dishReady){say("ยังไม่มีอาหารพร้อมเสิร์ฟ");break;}
+dishReady=false;score+=20;battery=Math.max(0,battery-20);round++;servePulse=1;
+say("✅ เสิร์ฟ "+order.name+" สำเร็จ! +20 คะแนน");
+customerTargetZ=6.8;updateHUD();
+document.getElementById('task').textContent="รับออเดอร์ถัดไป";
+nextTimer=.9;
+break;
+case"sink":battery=Math.min(100,battery+20);say("🚰 ล้างอุปกรณ์แล้ว ฟื้นพลังงาน +20%");updateHUD();break;
+}}
+function finishCook(){
+ stove.flame.intensity=0;arms.forEach(a=>{a.rotation.z=0;});
+ cooking=false;dishReady=true;servePulse=1;customerTargetZ=5.85;
+ say("🍽️ อาหารพร้อมแล้ว! เดินไปที่เคาน์เตอร์แล้วกด E เพื่อเสิร์ฟ");
+ document.getElementById('task').textContent="ไปที่เคาน์เตอร์เสิร์ฟ แล้วกด E";
+}
+function setPaused(v){if(!active)return;paused=v;if(v){Object.keys(keys).forEach(k=>keys[k]=false);document.getElementById('prompt').style.opacity=0;}say(v?"⏸ หยุดเกมชั่วคราว (กด ESC เพื่อเล่นต่อ)":"▶ เล่นต่อ");}
+function endGame(){active=false;document.getElementById('overlay').innerHTML=`<div class="dialog"><div class="emoji">${round>=5?"🏆":"🔋"}</div><h1>ปิดกะเรียบร้อย!</h1><p>คะแนนรวม <b style="color:#ffbd69;font-size:28px">${score}</b><br>ทำอาหารสำเร็จ ${round}/5 ออเดอร์<br>${score>=80?"เชฟระดับมิชลิน!":score>=40?"เชฟฝีมือดี!":"ฝึกอีกนิดแล้วกลับมาเปิดร้านใหม่!"}</p><button onclick="location.reload()">เล่นอีกครั้ง</button></div>`;document.getElementById('overlay').style.display='grid';}
+document.getElementById('start').onclick=()=>{document.getElementById('overlay').style.display='none';active=true;newOrder();};
+const obstacles=[[0,0,2.4,1.2],[0,5.0,2.475,.675],[6.1,2.7,.75,.675],[-5.7,2.5,1.15,.85],[-4,-3.8,1.33,.86],[4,-3.7,1.225,.825]];
+const R=.35;
+function blocked(x,z){for(const[ox,oz,hw,hd] of obstacles){if(Math.abs(x-ox)<hw+R&&Math.abs(z-oz)<hd+R)return true}return false}
+function moveRobot(dt){if(paused||!active)return;
+if(cooking){legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));return;}let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;const moving=dx||dz;if(moving){const len=Math.hypot(dx,dz);dx/=len;dz/=len;const speed=(keys.shift?6.2:4.1);const nx=THREE.MathUtils.clamp(robot.position.x+dx*speed*dt,-6.8,6.8),nz=THREE.MathUtils.clamp(robot.position.z+dz*speed*dt,-5.1,3.9);if(!blocked(nx,robot.position.z))robot.position.x=nx;if(!blocked(robot.position.x,nz))robot.position.z=nz;robot.rotation.y=Math.atan2(dx,dz);const t=performance.now()*.012;legs[0].rotation.x=Math.sin(t)*.55;legs[1].rotation.x=-Math.sin(t)*.55;arms[0].rotation.x=-Math.sin(t)*.35;arms[1].rotation.x=Math.sin(t)*.35;}else{legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));arms.forEach(a=>a.rotation.x=THREE.MathUtils.damp(a.rotation.x,0,8,dt));}
+head.rotation.y=Math.sin(performance.now()*.001)*.08;
+nearest=null;let min=2.25;for(const s of stations){const d=Math.hypot(robot.position.x-s.x,robot.position.z-s.z);if(d<min){min=d;nearest=s;}}
+document.getElementById('prompt').style.opacity=nearest&&active&&!paused?1:0;
+if(nearest){
+ const hint=nearest.action==="serve"?(dishReady?"กด E เพื่อเสิร์ฟอาหาร":"เคาน์เตอร์เสิร์ฟ"):nearest.name;
+ document.getElementById('prompt').textContent="E · "+nearest.emoji+" "+hint;
+}
+}
+let last=performance.now();function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);last=now;
+ if(active&&!paused){
+  if(cookTimer>0){cookTimer-=dt;if(cookTimer<=0)finishCook();}
+  if(nextTimer>0){nextTimer-=dt;if(nextTimer<=0)newOrder();}
+ }
+ moveRobot(dt);
+ // Customer walks toward the serving counter after the robot finishes cooking.
+ const dz=customerTargetZ-customerBot.position.z;
+ if(Math.abs(dz)>.04){
+   customerBot.position.z+=Math.sign(dz)*Math.min(Math.abs(dz),dt*1.8);
+   const step=Math.sin(now*.012)*.18;
+   customerLegs[0].rotation.x=step;customerLegs[1].rotation.x=-step;
+ }else{customerLegs.forEach(l=>l.rotation.x=0);}
+ if(servePulse>0){servePulse=Math.max(0,servePulse-dt);customerHead.scale.setScalar(1+Math.sin(now*.02)*.06);}
+ else customerHead.scale.setScalar(1);
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
