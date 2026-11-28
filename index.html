@@ -186,6 +186,45 @@ box(scene,0,.55,-1.4,5.6,1.05,2.2,M.wood);box(scene,0,1.12,-1.4,5.8,.18,2.4,M.to
 for(const x of [-2.5,2.5])for(const z of [-2.2,-.6])box(scene,x,.28,z,.16,.55,.16,M.dark);
 cyl(scene,-1.6,1.4,-1.4,.3,.26,.4,M.steel);cyl(scene,-.8,1.36,-1.2,.2,.2,.3,M.gold);cyl(scene,1.2,1.34,-1.5,.35,.35,.26,M.white);sphere(scene,1.2,1.52,-1.5,.2,M.red);
 
+/* ---------- city around the kitchen ---------- */
+const GY=-.41;
+{
+ const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x9aa89c,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);
+ const sw=new THREE.Mesh(new THREE.PlaneGeometry(31,26.2),new THREE.MeshStandardMaterial({color:0xcfc9bc,roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,GY+.01,.2);sw.receiveShadow=true;scene.add(sw);
+ const roadTex=(horiz,len)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3d4348';g.fillRect(0,0,w,h);g.fillStyle='#e8e2c0';if(horiz)g.fillRect(8,h/2-3,w*.5,6);else g.fillRect(w/2-3,8,6,h*.5)},horiz?len/8:1,horiz?1:len/8);
+ const road=(horiz,c,y)=>{const len=160,m=new THREE.Mesh(new THREE.PlaneGeometry(horiz?len:6,horiz?6:len),new THREE.MeshStandardMaterial({map:roadTex(horiz,len),roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(horiz?0:c,GY+y,horiz?c:0);m.receiveShadow=true;scene.add(m)};
+ road(true,17,.02);road(true,-17,.02);road(false,-19,.03);road(false,19,.03);
+ const winTex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#d3c8b6';g.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=Math.random()<.3?'#f6e08c':'#6f93a8';g.fillRect(6+i*30,8+j*28,22,18)}},1,1);
+ const TINTS=[0xffffff,0xffe9d0,0xd8e6ff,0xf3d9d9,0xe0f0dc,0xf0e6c8];
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+ const building=(x,z,w,d,h)=>{const t=winTex.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/3.5)),Math.max(1,Math.round(h/3.5)));
+  const side=new THREE.MeshStandardMaterial({map:t,color:TINTS[Math.floor(Math.random()*TINTS.length)],roughness:.9}),roof=mat(0x7d8790);
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,roof,roof,side,side]);m.position.set(x,GY+h/2,z);scene.add(m)};
+ for(let x=-70;x<50;){const w=rnd(6,10);building(x+w/2,-27-rnd(0,3),w,rnd(8,12),rnd(9,30));x+=w+rnd(.8,2)}          // back (tall)
+ for(let z=-22;z<50;){const d=rnd(6,10);building(-27-rnd(0,3),z+d/2,rnd(8,12),d,rnd(9,26));z+=d+rnd(.8,2)}          // left (tall)
+ for(let x=-60;x<70;){const w=rnd(6,10);building(x+w/2,27+rnd(0,3),w,rnd(7,10),rnd(2.5,6));x+=w+rnd(1,3)}            // front (low)
+ for(let z=-22;z<50;){const d=rnd(6,10);building(27+rnd(0,3),z+d/2,rnd(7,10),d,rnd(2.5,6));z+=d+rnd(1,3)}           // right (low)
+ const tree=(x,z)=>{const g=new THREE.Group();g.position.set(x,GY,z);scene.add(g);cyl(g,0,.6,0,.12,.16,1.2,mat(0x6b4b32));sphere(g,0,1.7,0,.8,M.leaf)};
+ for(let x=-13;x<=13;x+=4.5)tree(x,13.2);for(let z=-11;z<=12;z+=4.6)tree(14.3,z);
+ const lamp=(x,z)=>{const g=new THREE.Group();g.position.set(x,GY,z);scene.add(g);cyl(g,0,2.2,0,.08,.1,4.4,M.dark);sphere(g,0,4.5,0,.25,new THREE.MeshStandardMaterial({color:0xfff2b8,emissive:0xffe9a0,emissiveIntensity:.6}))};
+ for(let x=-12;x<=12;x+=8)lamp(x,-13);for(let z=-9;z<=12;z+=7)lamp(-14.4,z);
+}
+const cars=[];
+{
+ const COLS=[0xd9534f,0x4a90d9,0xf0c24a,0x5fb37c,0xf2f2f2,0x2b2f36,0xb06ad8,0xff8a3d];
+ const makeCar=(color,bus)=>{const g=new THREE.Group();
+  if(bus){box(g,0,.95,0,4.8,1.4,1.5,mat(0xf2b33d,.5,.1),false);box(g,0,1.1,0,4.82,.55,1.52,mat(0x9ec5d6,.3),false)}
+  else{box(g,0,.45,0,2.5,.6,1.15,mat(color,.5,.2),false);box(g,-.1,.95,0,1.3,.5,1.0,mat(0x9ec5d6,.3),false);for(const z of [-.4,.4])box(g,1.26,.5,z,.05,.14,.22,mat(0xfff2b8,.3),false)}
+  const L=bus?1.7:.8;for(const x of [-L,L])for(const z of [-.6,.6]){const w=cyl(g,x,.27,z,.27,.27,.2,M.dark,12);w.rotation.x=Math.PI/2;w.castShadow=false}
+  scene.add(g);return g};
+ for(const [axis,c] of [['x',17],['x',-17],['z',-19],['z',19]])for(const dir of [1,-1]){
+  const sp=rnd2(4,7),lane=c+dir*1.4*(axis==='x'?1:-1);
+  for(let i=0;i<3;i++){const g=makeCar(COLS[Math.floor(Math.random()*COLS.length)],Math.random()<.15);g.rotation.y=axis==='x'?(dir>0?0:Math.PI):(dir>0?-Math.PI/2:Math.PI/2);cars.push({g,axis,lane,dir,pos:-50+i*33+Math.random()*6,speed:sp})}
+ }
+}
+function rnd2(a,b){return a+Math.random()*(b-a)}
+function updateCars(dt){for(const c of cars){c.pos+=c.dir*c.speed*dt;if(c.pos>55)c.pos=-55;else if(c.pos<-55)c.pos=55;c.g.position.set(c.axis==='x'?c.pos:c.lane,GY,c.axis==='x'?c.lane:c.pos)}}
+
 /* ---------- stations ---------- */
 const stations=[];
 function addStation(o){stations.push(Object.assign({busy:null},o));return stations[stations.length-1]}
@@ -825,7 +864,7 @@ if(isTouch){
 
 /* ================= CAMERA / LOOP ================= */
 function fit(){
- const a=innerWidth/innerHeight,k=clamp(Math.max(1.5,2.2/a),1.5,6.5);
+ const a=innerWidth/innerHeight,k=clamp(Math.max(1.75,2.2/a),1.75,6.5);
  camera.aspect=a;camera.far=500;camera.position.set(10*k,13*k,15*k);camera.lookAt(0,0,.4);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  scene.fog.near=21.8*k+10;scene.fog.far=21.8*k+90;
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight)
@@ -841,6 +880,7 @@ function frame(now){
   for(const ch of G.chefs)if(!ch.gone)animChef(ch,dt,T);
   visCustomers(dt);applyFx();updateNav(T);updateChefTags();updateCustTags()
  }
+ updateCars(dt);
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
