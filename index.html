@@ -102,6 +102,13 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .dialog .pk{display:flex;flex-direction:column;gap:2px;padding:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
 .pk b{font-size:22px}.pk span{color:var(--gold);font-weight:800;font-size:14px}
+.age{display:inline-block;font-size:13px;vertical-align:middle;background:#2e9d5b;color:#fff;border-radius:7px;padding:2px 7px;margin-left:6px}
+.aform{display:grid;gap:10px;text-align:left;margin-top:8px}
+.aform label{display:grid;gap:5px;font-size:13px;color:#c3d2df}
+.aform .ti.l{text-align:left;font-size:15px;letter-spacing:0;font-weight:500}
+.aform label.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4}.aform .chk input{margin-top:2px;flex:none;width:auto}
+.acc{display:flex;justify-content:space-between;align-items:center;background:#12202f;border:1px solid #3d566c;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-weight:700}
+.acc a{color:#9fd3ff;font-size:12px;font-weight:500}
 /* touch controls */
 #touchUI{display:none}
 body.touch #touchUI{display:block}
@@ -349,7 +356,92 @@ const MODES={duo:{max:2,min:2,label:'Duo · 2 คน'},team:{max:4,min:3,label:'
 const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving'],MOODS=['','😋','😠'];
 const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[]};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
-const prof={name:''};try{prof.name=localStorage.getItem('rc_name')||''}catch(e){}
+const prof={name:''};
+/* ================= ACCOUNT / AGE GATE (Supabase Auth REST) ================= */
+const MIN_AGE=7,CONSENT_AGE=13;
+const AUTH_URL='https://lgcyuahpbuasryuskahr.supabase.co/auth/v1',AUTH_KEY='sb_publishable_EjI_wGB2Kz79lZdmbER3Fw_4T4wv_Fq';
+const auth={user:null,access:'',refresh:'',exp:0};
+function authSave(){try{localStorage.setItem('rc_session',JSON.stringify({access:auth.access,refresh:auth.refresh,exp:auth.exp,user:auth.user}))}catch(e){}}
+function authClear(){auth.user=null;auth.access=auth.refresh='';auth.exp=0;try{localStorage.removeItem('rc_session');localStorage.removeItem('rc_wallet')}catch(e){}}
+function authSet(j){auth.access=j.access_token;auth.refresh=j.refresh_token;auth.exp=Date.now()/1000+(j.expires_in||3600);if(j.user)auth.user=j.user;authSave()}
+async function authReq(path,body,token){
+ try{const h={'Content-Type':'application/json',apikey:AUTH_KEY};if(token)h.Authorization='Bearer '+token;
+  const r=await fetch(AUTH_URL+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
+ catch(e){return {ok:false,status:0,j:{}}}
+}
+async function authToken(){
+ if(!auth.access)return '';
+ if(auth.exp-Date.now()/1000<60&&auth.refresh){
+  const {ok,status,j}=await authReq('/token?grant_type=refresh_token',{refresh_token:auth.refresh});
+  if(ok&&j.access_token)authSet(j);else if(status>=400&&status<500){authClear();return ''}
+ }
+ return auth.access
+}
+async function initAuth(){
+ try{const s=JSON.parse(localStorage.getItem('rc_session')||'null');if(s&&s.access&&s.user){Object.assign(auth,{access:s.access,refresh:s.refresh,exp:s.exp,user:s.user});await authToken()}}catch(e){}
+ if(auth.user)prof.name=accName()
+}
+const accName=()=>cleanName((auth.user&&auth.user.user_metadata&&auth.user.user_metadata.display_name)||'',0);
+function ageOf(bd){const b=new Date(bd+'T00:00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a}
+function authErr(r){
+ const m=String((r.j&&(r.j.msg||r.j.error_description||r.j.message))||''),c=String((r.j&&r.j.error_code)||'');
+ if(r.status===0)return 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';
+ if(c==='invalid_credentials'||/Invalid login/i.test(m))return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+ if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'ยังไม่ได้ยืนยันอีเมล กรุณาเปิดลิงก์ในอีเมลก่อน';
+ if(c==='weak_password'||/password/i.test(m))return 'รหัสผ่านไม่ปลอดภัยพอ (อย่างน้อย 8 ตัวอักษร)';
+ if(c==='user_already_exists'||/already/i.test(m))return 'อีเมลนี้สมัครไว้แล้ว';
+ if(c==='over_email_send_rate_limit'||r.status===429)return 'ลองบ่อยเกินไป กรุณารอสักครู่';
+ if(r.status>=500||/Database error/i.test(m))return 'สมัครไม่สำเร็จ: ผู้เล่นต้องอายุ 7 ปีขึ้นไป (และอายุต่ำกว่า 13 ปีต้องมีผู้ปกครองยินยอม)';
+ return 'ทำรายการไม่สำเร็จ ('+(c||r.status)+')'
+}
+function showAuth(tab,msg,keep){
+ netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';
+ const ov=$('overlay');ov.style.display='grid';tab=tab||'login';
+ const today=new Date().toISOString().slice(0,10);
+ const k=keep||{};
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">เกมนี้เหมาะสำหรับผู้เล่นอายุ 7 ปีขึ้นไป</div>
+ <div class="tabs"><button data-t="login" class="${tab==='login'?'on':''}">เข้าสู่ระบบ</button><button data-t="signup" class="${tab==='signup'?'on':''}">สมัครสมาชิก</button></div>
+ <form id="af" class="aform" autocomplete="on">
+ ${tab==='signup'?`<label>ชื่อเชฟ (ไม่เกิน 10 ตัวอักษร)<input class="ti l" id="a_name" maxlength="10" value="${esc(k.name||'')}" required></label>`:''}
+ <label>อีเมล<input class="ti l" id="a_email" type="email" autocomplete="email" value="${esc(k.email||'')}" required></label>
+ <label>รหัสผ่าน${tab==='signup'?' (อย่างน้อย 8 ตัว)':''}<input class="ti l" id="a_pass" type="password" minlength="${tab==='signup'?8:1}" autocomplete="${tab==='signup'?'new-password':'current-password'}" required></label>
+ ${tab==='signup'?`<label>วันเกิด<input class="ti l" id="a_bd" type="date" max="${today}" min="1900-01-01" value="${esc(k.bd||'')}" required></label>
+ <label class="chk" id="a_gwrap" style="display:none"><input type="checkbox" id="a_guard"> ฉันเป็นผู้ปกครอง และยินยอมให้เด็กอายุต่ำกว่า 13 ปีใช้บัญชีนี้</label>
+ <label class="chk"><input type="checkbox" id="a_ok" required> ยินยอมให้เก็บอีเมล ชื่อเชฟ และวันเกิด เพื่อใช้บัญชีและตรวจสอบอายุของเกม</label>`:''}
+ <p class="err" id="aerr">${msg?esc(msg):''}</p>
+ <div class="btns"><button type="submit" id="ago">${tab==='signup'?'สมัครสมาชิก':'เข้าสู่ระบบ'}</button></div>
+ ${tab==='login'?'<p class="note"><a href="#" id="forgot" style="color:#9fd3ff">ลืมรหัสผ่าน?</a></p>':''}
+ </form></div>`;
+ ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showAuth(b.dataset.t));
+ const err=m=>{$('aerr').textContent=m};
+ if(tab==='signup'){
+  const bd=$('a_bd'),gw=$('a_gwrap');
+  bd.addEventListener('input',()=>{const a=bd.value?ageOf(bd.value):99;gw.style.display=(a>=MIN_AGE&&a<CONSENT_AGE)?'block':'none';err(bd.value&&a<MIN_AGE?'ขออภัย เกมนี้สำหรับผู้เล่นอายุ 7 ปีขึ้นไป':'')})
+ }
+ if(tab==='login'&&$('forgot'))$('forgot').onclick=async e=>{e.preventDefault();const em=$('a_email').value.trim();if(!em){err('กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน" อีกครั้ง');return}
+  await authReq('/recover',{email:em});err('ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว')};
+ $('af').onsubmit=async e=>{
+  e.preventDefault();const go=$('ago');go.disabled=true;err('');
+  const email=$('a_email').value.trim(),password=$('a_pass').value;
+  if(tab==='login'){
+   const r=await authReq('/token?grant_type=password',{email,password});
+   if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu();handleReturn()}
+   else{err(authErr(r));go.disabled=false}
+   return
+  }
+  const name=cleanName($('a_name').value,0),bd=$('a_bd').value,age=bd?ageOf(bd):-1,guard=$('a_guard').checked;
+  const keepv={name:$('a_name').value,email,bd};
+  if(!bd||age<0){err('กรอกวันเกิดให้ถูกต้อง');go.disabled=false;return}
+  if(age<MIN_AGE){err('ขออภัย เกมนี้สำหรับผู้เล่นอายุ 7 ปีขึ้นไป');go.disabled=false;return}
+  if(age<CONSENT_AGE&&!guard){err('ผู้เล่นอายุต่ำกว่า 13 ปีต้องให้ผู้ปกครองยินยอม');go.disabled=false;return}
+  const r=await authReq('/signup',{email,password,data:{display_name:name,birth_date:bd,guardian_consent:age<CONSENT_AGE?guard:false}});
+  if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu()}
+  else if(r.ok){showAuth('login','สมัครสำเร็จ! กรุณาเปิดลิงก์ยืนยันในอีเมล แล้วเข้าสู่ระบบ',{email})}
+  else{err(authErr(r));go.disabled=false}
+ }
+}
+async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authClear();wallet.coins=0;wallet.owned=['classic','chef'];wallet.skin='classic';prof.name='';showAuth('login')}
+
 /* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
 const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
 const RATE=7;                            // 1 บาท = 7 เหรียญ
@@ -369,7 +461,8 @@ function applyWallet(j){
 }
 async function api(action,extra){          // returns parsed JSON (even for server-side errors) or null if unreachable
  if(!SHOP.apiUrl)return null;
- try{const r=await fetch(SHOP.apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,uid:wallet.uid,...extra})});return await r.json()}
+ const t=await authToken();if(!t)return {error:'unauthorized'};
+ try{const r=await fetch(SHOP.apiUrl,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:AUTH_KEY},body:JSON.stringify({action,...extra})});return await r.json()}
  catch(e){return null}
 }
 async function syncBalance(){const j=await api('get');if(j&&j.ok)applyWallet(j);return !!(j&&j.ok)}
@@ -894,19 +987,19 @@ function showEnd(d){
 }
 
 /* ================= MENU / ROOM / LOBBY SCREENS ================= */
-function saveName(){try{localStorage.setItem('rc_name',prof.name)}catch(e){}}
 function showMenu(msg){
+ if(!auth.user){showAuth('login');return}
  netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';
+ prof.name=accName();
  const ov=$('overlay');ov.style.display='grid';
- ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D</h1><div class="sub">เลือกโหมดการเล่น</div>
- <div class="lbl">ชื่อเชฟของคุณ</div><input class="ti" id="pname" maxlength="10" placeholder="ชื่อเชฟ" value="${esc(prof.name)}">
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">เลือกโหมดการเล่น</div>
+ <div class="acc"><span>👤 ${esc(prof.name)}</span><a href="#" id="logout">ออกจากระบบ</a></div>
  <div class="modes"><button data-m="solo"><b>Solo</b><small>1 คน</small></button><button data-m="duo"><b>Duo</b><small>2 คน ออนไลน์</small></button><button data-m="team"><b>Team</b><small>3–4 คน ออนไลน์</small></button></div>
  <button class="ghost" id="shopbtn" style="width:100%;margin-top:6px">🛒 ร้านค้าสกิน · 🪙 ${wallet.coins}</button>
  <p class="err">${msg?esc(msg):''}</p></div>`;
- const inp=$('pname');inp.addEventListener('input',()=>{prof.name=inp.value;saveName()});
- $('shopbtn').onclick=()=>{prof.name=inp.value;saveName();syncBalance().then(()=>showShop())};
+ $('logout').onclick=e=>{e.preventDefault();doLogout()};
+ $('shopbtn').onclick=()=>{syncBalance().then(()=>showShop())};
  ov.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{
-  prof.name=inp.value;saveName();
   if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],skins:[wallet.skin],me:0,host:true,online:false});
   else showRoom(b.dataset.m)
  })
@@ -989,8 +1082,7 @@ function frame(now){
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
-showMenu();
-syncBalance();handleReturn();
+initAuth().then(async()=>{if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')});
 window.__G=G;window.__net=net;
 </script>
 </body>
