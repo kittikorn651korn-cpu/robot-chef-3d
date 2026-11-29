@@ -1266,8 +1266,11 @@ function showMenu(msg){
   <button id="hshop">🛒 ร้านค้า<small>สกิน · เติมเหรียญ</small></button>
  </div>
  <div class="musicrow"><button id="hmusic"></button><input type="range" id="hvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ <div class="musicrow"><button id="hpick" style="min-width:0">📁 โหลดเพลงจากเครื่อง</button>${music.custom?'<button id="hreset" style="min-width:0">↩ เพลงเริ่มต้น</button>':''}</div>
+ <div class="xpt" id="mnote">${music.custom?'เพลงของคุณ: '+esc(music.custom):'เพลงเริ่มต้น (ในเกม)'}</div>
  <p class="err">${msg?esc(msg):''}</p><a href="#" class="loglink" id="logout">ออกจากระบบ</a></div>`;
  $('logout').onclick=e=>{e.preventDefault();doLogout()};
+ $('hpick').onclick=()=>musicPick(t=>{$('mnote').textContent=t});if($('hreset'))$('hreset').onclick=()=>musicResetDefault(t=>{$('mnote').textContent=t;showMenu()});
  $('hmusic').onclick=()=>musicToggle();$('hvol').value=Math.round(music.vol*100);$('hvol').oninput=e=>musicVolume(e.target.value/100);musicLabels();
  $('hplay').onclick=()=>showPlay();
  $('hdaily').onclick=()=>syncBalance().then(()=>showRewards('daily'));
@@ -1425,7 +1428,8 @@ requestAnimationFrame(frame);
       (AudioBufferSourceNode loop=true วนในระดับ sample ไม่มีช่องว่าง)
    2) ถ้ายังไม่มีไฟล์ → เล่นเพลงลูปที่สังเคราะห์ขึ้นเองในเกม (ทำนองต้นฉบับ ไม่ใช่เพลงของคนอื่น) */
 const MUSIC_FILES=['music/feast-of-the-wanderer.mp3','music/feast-of-the-wanderer.ogg'];
-const music={on:true,vol:.5,ctx:null,master:null,started:false,mode:'',src:null,el:null};
+const music={on:true,vol:.5,ctx:null,master:null,started:false,mode:'',src:null,el:null,ready:null,custom:''};
+try{music.custom=localStorage.getItem('rc_bgm_name')||''}catch(e){}
 try{const q=JSON.parse(localStorage.getItem('rc_music')||'{}');if(typeof q.on==='boolean')music.on=q.on;if(typeof q.vol==='number')music.vol=clamp(q.vol,0,1)}catch(e){}
 const saveMusic=()=>{try{localStorage.setItem('rc_music',JSON.stringify({on:music.on,vol:music.vol}))}catch(e){}};
 function musicLabels(){
@@ -1445,24 +1449,64 @@ document.addEventListener('visibilitychange',musicApply);
 $('btnMusic').onclick=e=>{e.stopPropagation();musicToggle()};
 musicLabels();
 
+function stopAll(){
+ if(music.src){try{music.src.stop()}catch(e){}music.src=null}
+ if(SY.timer){clearInterval(SY.timer);SY.timer=0}
+ if(music.el){music.el.pause();music.el=null}
+}
+function playBuffer(buf,custom){      // วนระดับ sample ไม่มีช่องว่าง
+ stopAll();const ctx=music.ctx,src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(music.master);src.start(0);
+ music.src=src;music.mode=custom?'custom':'file'
+}
 async function musicInit(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  const ctx=music.ctx=new AC();music.master=ctx.createGain();music.master.gain.value=music.on?music.vol*.6:0;
  const comp=ctx.createDynamicsCompressor();music.master.connect(comp);comp.connect(ctx.destination);
  if(!music.on)ctx.suspend().catch(()=>{});
+ music.ready=(async()=>{if(await loadCustom())return;await startDefault()})()
+}
+async function startDefault(){
+ const ctx=music.ctx;
  if(location.protocol==='file:'){                       // เปิดไฟล์จากเครื่อง: fetch ถูกบล็อก → ใช้ <audio loop> แทน (ถ้ามีไฟล์)
   const a=new Audio(MUSIC_FILES[0]);a.loop=true;a.volume=music.vol;
-  a.addEventListener('error',()=>{music.el=null;startSynth()},{once:true});
+  a.addEventListener('error',()=>{if(music.el===a){music.el=null;startSynth()}},{once:true});
   a.addEventListener('playing',()=>{music.mode='file-element'},{once:true});
   music.el=a;if(music.on)a.play().catch(()=>{});return
  }
  for(const url of MUSIC_FILES){
-  try{const r=await fetch(url);if(!r.ok)continue;
-   const buf=await ctx.decodeAudioData(await r.arrayBuffer());
-   const src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.connect(music.master);src.start(0);
-   music.src=src;music.mode='file';return}catch(e){}
+  try{const r=await fetch(url);if(!r.ok)continue;playBuffer(await ctx.decodeAudioData(await r.arrayBuffer()));return}catch(e){}
  }
  startSynth()
+}
+
+/* ---- เพลงของผู้เล่นเอง: เลือกไฟล์จากเครื่อง เก็บไว้ในเบราว์เซอร์ (IndexedDB) ไม่ได้อัปโหลดไปไหน ---- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('rc_music_db',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function bgmGet(){try{const db=await idb();return await new Promise((res,rej)=>{const q=db.transaction('f').objectStore('f').get('bgm');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function bgmPut(v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(v,'bgm');t.oncomplete=res;t.onerror=()=>rej(t.error)});return true}catch(e){return false}}
+async function bgmDel(){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').delete('bgm');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function loadCustom(){
+ const r=await bgmGet();if(!r)return false;
+ try{playBuffer(await music.ctx.decodeAudioData(r.buf.slice(0)),true);music.custom=r.name;return true}catch(e){return false}
+}
+function musicPick(note){
+ const inp=document.createElement('input');inp.type='file';inp.accept='audio/*,.mp3,.ogg,.wav,.m4a,.aac,.flac';
+ inp.onchange=async()=>{
+  const f=inp.files&&inp.files[0];if(!f)return;
+  if(f.size>30*1024*1024){note('ไฟล์ใหญ่เกิน 30 MB');return}
+  note('กำลังโหลดเพลง…');musicKick();if(music.ready)await music.ready;if(!music.ctx){note('เบราว์เซอร์นี้ไม่รองรับเสียง');return}
+  try{
+   const raw=await f.arrayBuffer(),buf=await music.ctx.decodeAudioData(raw.slice(0));
+   playBuffer(buf,true);music.custom=f.name;music.on=true;saveMusic();musicLabels();musicApply();
+   await bgmPut({buf:raw,name:f.name});try{localStorage.setItem('rc_bgm_name',f.name)}catch(e){}
+   note('กำลังเล่นวนซ้ำ: '+f.name);musicLabels()
+  }catch(e){note('เปิดไฟล์เพลงนี้ไม่ได้ (ลอง mp3 / ogg / wav)')}
+ };
+ inp.click()
+}
+async function musicResetDefault(note){
+ await bgmDel();try{localStorage.removeItem('rc_bgm_name')}catch(e){}music.custom='';
+ musicKick();if(music.ready)await music.ready;
+ if(music.ctx){stopAll();await startDefault()}musicLabels();note('กลับไปใช้เพลงเริ่มต้นแล้ว')
 }
 
 /* ---- เพลงสังเคราะห์ (ต้นฉบับ) : A dorian · 112 BPM · 16 ห้อง วนต่อเนื่อง ---- */
