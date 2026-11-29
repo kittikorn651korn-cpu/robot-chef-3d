@@ -36,16 +36,24 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .key.on{display:block}
 .msg{display:none;background:#102234ee;border:1px solid #64849c;font-weight:800;font-size:12px;padding:5px 10px;border-radius:10px;white-space:nowrap}
 .msg.on{display:block}.msg.bad{border-color:var(--red);color:#ffd2cc;background:#3a1714f0}
-.mg{display:none;width:210px;background:#101d2cf2;border:2px solid var(--c);border-radius:14px;padding:8px 10px 9px;box-shadow:0 10px 30px #0008}
-.mg.on{display:block}
-.mgt{font-size:12px;font-weight:800;text-align:center;margin-bottom:6px;white-space:nowrap}
-.track{position:relative;height:24px;border-radius:12px;background:#0a1521;border:1px solid #3b556b;overflow:hidden}
-.zone{position:absolute;top:0;bottom:0;background:linear-gradient(#8cf0c0,#37b585);border-radius:6px;box-shadow:0 0 10px #7fe0b2aa}
+.mini{display:none;background:var(--c);color:#17212c;font-weight:900;font-size:12px;padding:3px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 3px 10px #0006}
+.mini.on{display:block}
+#mgPanel{position:fixed;z-index:4;left:50%;bottom:34px;transform:translateX(-50%);width:min(480px,92vw);display:none;pointer-events:none;background:#0f1c2cf7;border:3px solid var(--c,#ffbd69);border-radius:20px;padding:12px 18px 14px;box-shadow:0 16px 46px #000b}
+#mgPanel.on{display:block}
+.mgt{font-size:17px;font-weight:900;text-align:center;margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:46px;border-radius:23px;background:#0a1521;border:2px solid #3b556b;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;background:linear-gradient(#8cf0c0,#37b585);border-radius:10px;box-shadow:0 0 12px #7fe0b2aa}
 .zone.hit{background:#fff}
-.needle{position:absolute;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fff;border-radius:3px;box-shadow:0 0 8px #fff}
-.pips{display:flex;gap:6px;justify-content:center;margin-top:7px}
-.pip{width:12px;height:12px;border-radius:50%;background:#2c4155}.pip.on{background:var(--gold)}
-.mgs{display:flex;justify-content:space-between;font-size:10px;color:#8fa6b8;margin-top:3px}
+.needle{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;border-radius:4px;box-shadow:0 0 10px #fff}
+.fill{display:none;position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#9deaff,#3aa9d8);border-radius:21px;transition:width .1s}
+.track.wash .zone,.track.wash .needle{display:none}.track.wash .fill{display:block}
+.pips{display:flex;gap:9px;justify-content:center;margin-top:10px}
+.pip{width:16px;height:16px;border-radius:50%;background:#2c4155}.pip.on{background:var(--gold)}
+.mgs{display:flex;justify-content:space-between;font-size:13px;color:#8fa6b8;margin-top:5px}
+.mgh{text-align:center;font-size:12px;color:#9fb5c9;margin-top:7px}
+.sub2{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+.chip b{color:var(--gold)}.chip.warn{border-color:var(--red)}.chip.warn b{color:var(--red)}
 .cb{position:relative;background:#fffdf5;color:#2b3745;border-radius:14px;padding:1px 9px;font-size:24px;border:2px solid #fff;box-shadow:0 4px 12px #0006}
 .cb .cd{position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent}
 .pbar{width:58px;height:8px;border-radius:4px;background:#0d1a28bb;overflow:hidden;border:1px solid #ffffff66}
@@ -99,6 +107,14 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .sw{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;border:2px solid #fff6}
 .dialog .sk button{font-size:13px;padding:8px 12px;margin-top:4px}.dialog .sk button.no{background:#3a4a5a;color:#c0ccd6}
 .tg2{margin-top:4px;color:var(--mint);font-weight:900;font-size:13px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:7px 0 2px}
+.dialog .chips button{padding:10px 14px;font-size:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
+.dialog .chips button.on{background:var(--gold);color:#273344;border-color:#fff8}
+.dialog .chips button.lock{opacity:.45;cursor:not-allowed}
+.sk.lim{border-color:#e0534d;background:linear-gradient(#2a1a22,#12202f)}
+.badge{background:#e0534d;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:2px 7px;letter-spacing:1px}
+.sk .cdn{font-size:11px;color:#ffb3aa}
+.wal2{display:flex;gap:8px}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .dialog .pk{display:flex;flex-direction:column;gap:2px;padding:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
 .pk b{font-size:22px}.pk span{color:var(--gold);font-weight:800;font-size:14px}
@@ -116,6 +132,10 @@ body.touch .hud{padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-
 body.touch .brand b{font-size:13px;white-space:nowrap}body.touch .brand small{display:none}body.touch .brand{padding:9px 12px}
 body.touch .stats{gap:10px;padding:9px 11px;font-size:13px}
 body.touch #toast{top:max(90px,16%);font-size:14px}
+body.touch #mgPanel{bottom:max(22px,env(safe-area-inset-bottom));width:clamp(240px,calc(100vw - 400px),440px);padding:9px 14px 10px}
+body.touch .track{height:40px}body.touch .mgt{font-size:15px}
+@media (orientation:portrait){body.touch #mgPanel{bottom:200px;width:min(92vw,440px)}}
+body.touch .chip{font-size:12px;padding:5px 9px}
 #joy{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:#172638cc;border:2px solid var(--line);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:var(--gold);border:3px solid #fff8;box-shadow:0 4px 14px #0006;pointer-events:none}
 .tbtn{position:fixed;z-index:6;border-radius:50%;border:2px solid var(--line);background:#172638dd;color:#fff;font-weight:900;touch-action:none;display:grid;place-items:center;text-align:center;line-height:1.1}
@@ -135,14 +155,16 @@ body.touch #toast{top:max(90px,16%);font-size:14px}
 <div id="game"></div>
 <div class="hud">
  <div class="top">
-  <div class="brand"><b>🤖 ROBOT CHEF 3D</b><small>TEAM KITCHEN</small></div>
+  <div class="brand"><b>🤖 ROBOT CHEF 3D</b><small id="brandsub">TEAM KITCHEN</small></div>
   <div class="right">
    <div class="stats"><div>⭐ <span id="score">0</span></div><div>🍽️ <span id="served">0/0</span></div><div>😠 <span id="lost">0</span></div></div>
    <button class="pbtn" id="btnPause">⏸</button>
   </div>
  </div>
+ <div class="sub2"><div class="chip" id="chipP">🍽️ จานสะอาด <b id="pclean">10</b>/10 · 🧽 รอล้าง <b id="pdirty">0</b></div></div>
 </div>
 <div id="tags"></div>
+<div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
 <div id="toast"></div>
 <div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div></div>
 <div class="ov" id="overlay"></div>
@@ -163,7 +185,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 $('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f6ff,0x66705f,2));
+const hemi=new THREE.HemisphereLight(0xe8f6ff,0x66705f,2);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-6,16,11);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
 
@@ -208,9 +230,10 @@ cyl(scene,-1.6,1.4,-1.4,.3,.26,.4,M.steel);cyl(scene,-.8,1.36,-1.2,.2,.2,.3,M.go
 
 /* ---------- city around the kitchen ---------- */
 const GY=-.41;
+const CITY={ground:null,walk:null,roofs:[],leaf:mat(0x4f9b62)};
 {
- const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x9aa89c,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);
- const sw=new THREE.Mesh(new THREE.PlaneGeometry(31,26.2),new THREE.MeshStandardMaterial({color:0xcfc9bc,roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,GY+.01,.2);sw.receiveShadow=true;scene.add(sw);
+ const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x9aa89c,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);CITY.ground=gm;
+ const sw=new THREE.Mesh(new THREE.PlaneGeometry(31,26.2),new THREE.MeshStandardMaterial({color:0xcfc9bc,roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,GY+.01,.2);sw.receiveShadow=true;scene.add(sw);CITY.walk=sw;
  const roadTex=(horiz,len)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3d4348';g.fillRect(0,0,w,h);g.fillStyle='#e8e2c0';if(horiz)g.fillRect(8,h/2-3,w*.5,6);else g.fillRect(w/2-3,8,6,h*.5)},horiz?len/8:1,horiz?1:len/8);
  const road=(horiz,c,y)=>{const len=160,m=new THREE.Mesh(new THREE.PlaneGeometry(horiz?len:6,horiz?6:len),new THREE.MeshStandardMaterial({map:roadTex(horiz,len),roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(horiz?0:c,GY+y,horiz?c:0);m.receiveShadow=true;scene.add(m)};
  road(true,17,.02);road(true,-17,.02);road(false,-19,.03);road(false,19,.03);
@@ -218,13 +241,13 @@ const GY=-.41;
  const TINTS=[0xffffff,0xffe9d0,0xd8e6ff,0xf3d9d9,0xe0f0dc,0xf0e6c8];
  const rnd=(a,b)=>a+Math.random()*(b-a);
  const building=(x,z,w,d,h)=>{const t=winTex.clone();t.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/3.5)),Math.max(1,Math.round(h/3.5)));
-  const side=new THREE.MeshStandardMaterial({map:t,color:TINTS[Math.floor(Math.random()*TINTS.length)],roughness:.9}),roof=mat(0x7d8790);
+  const side=new THREE.MeshStandardMaterial({map:t,color:TINTS[Math.floor(Math.random()*TINTS.length)],roughness:.9}),roof=mat(0x7d8790);CITY.roofs.push(roof);
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,roof,roof,side,side]);m.position.set(x,GY+h/2,z);scene.add(m)};
  for(let x=-70;x<50;){const w=rnd(6,10),d=rnd(8,12);building(x+w/2,-24.5-d/2,w,d,rnd(9,30));x+=w+rnd(.8,2)}          // back (tall)
  for(let z=-22;z<22;){const d=rnd(6,10),w=rnd(8,12);building(-24.5-w/2,z+d/2,w,d,rnd(9,26));z+=d+rnd(.8,2)}          // left (tall)
  for(let x=-60;x<70;){const w=rnd(6,10),d=rnd(7,10);building(x+w/2,24.5+d/2,w,d,rnd(2.5,6));x+=w+rnd(1,3)}            // front (low)
  for(let z=-22;z<22;){const d=rnd(6,10),w=rnd(7,10);building(24.5+w/2,z+d/2,w,d,rnd(2.5,6));z+=d+rnd(1,3)}           // right (low)
- const tree=(x,z)=>{const g=new THREE.Group();g.position.set(x,GY,z);scene.add(g);cyl(g,0,.6,0,.12,.16,1.2,mat(0x6b4b32));sphere(g,0,1.7,0,.8,M.leaf)};
+ const tree=(x,z)=>{const g=new THREE.Group();g.position.set(x,GY,z);scene.add(g);cyl(g,0,.6,0,.12,.16,1.2,mat(0x6b4b32));sphere(g,0,1.7,0,.8,CITY.leaf)};
  for(let x=-13;x<=13;x+=4.5)tree(x,13.2);for(let z=-11;z<=12;z+=4.6)tree(14.3,z);
  const lamp=(x,z)=>{const g=new THREE.Group();g.position.set(x,GY,z);scene.add(g);cyl(g,0,2.2,0,.08,.1,4.4,M.dark);sphere(g,0,4.5,0,.25,new THREE.MeshStandardMaterial({color:0xfff2b8,emissive:0xffe9a0,emissiveIntensity:.6}))};
  for(let x=-12;x<=12;x+=8)lamp(x,-13);for(let z=-9;z<=12;z+=7)lamp(-14.4,z);
@@ -245,7 +268,48 @@ const cars=[];
 function rnd2(a,b){return a+Math.random()*(b-a)}
 function updateCars(dt){for(const c of cars){c.pos+=c.dir*c.speed*dt;if(c.pos>55)c.pos=-55;else if(c.pos<-55)c.pos=55;c.g.position.set(c.axis==='x'?c.pos:c.lane,GY,c.axis==='x'?c.lane:c.pos)}}
 
+/* ---------- Christmas / snow stage dressing (hidden unless the snow stage is played) ---------- */
+const XMAS={group:new THREE.Group(),snow:null,pos:null,bulbs:[],on:false};
+scene.add(XMAS.group);XMAS.group.visible=false;
+{
+ const g=XMAS.group,snowM=mat(0xffffff,.9),pine=mat(0x2f7a4d,.85),trunk=mat(0x6b4b32),ORN=[0xe53935,0xffd24a,0x4aa8ff,0xff7aa8];
+ const cone=(p,x,y,z,r,h,m)=>{const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,16),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o};
+ const xtree=(x,y,z,s=1)=>{const t=new THREE.Group();t.position.set(x,y,z);t.scale.setScalar(s);g.add(t);cyl(t,0,.25,0,.14,.18,.5,trunk);
+  cone(t,0,1.1,0,.95,1.3,pine);cone(t,0,1.95,0,.75,1.2,pine);cone(t,0,2.7,0,.52,1.1,pine);
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.2),new THREE.MeshBasicMaterial({color:0xffd24a}));star.position.y=3.4;t.add(star);
+  for(let i=0;i<12;i++){const a=i*2.4,h=.7+i*.2,r=Math.max(.15,.82-h*.2);const o=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),new THREE.MeshBasicMaterial({color:ORN[i%4]}));o.position.set(Math.sin(a)*r,h+.35,Math.cos(a)*r);t.add(o);XMAS.bulbs.push({m:o.material,i})}
+  const cap=cone(t,0,3.0,0,.2,.3,snowM);cap.position.y=3.0};
+ xtree(-10.9,0,5.2,.95);xtree(10.9,0,5.2,.95);xtree(-13.2,GY,6.5,1.25);xtree(13.4,GY,6.5,1.25);xtree(-13.4,GY,-6,1.2);
+ const snowman=(x,z,s=1)=>{const m=new THREE.Group();m.position.set(x,GY,z);m.scale.setScalar(s);g.add(m);
+  sphere(m,0,.55,0,.62,snowM);sphere(m,0,1.4,0,.45,snowM);sphere(m,0,2.05,0,.33,snowM);
+  const nose=cone(m,0,2.05,.4,.07,.34,mat(0xff8a2a));nose.rotation.x=Math.PI/2;nose.position.z=.45;
+  for(const x2 of [-.12,.12])sphere(m,x2,2.14,.29,.04,M.dark);
+  const sc=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,8,18),mat(0xd33a3a));sc.rotation.x=Math.PI/2;sc.position.y=1.78;m.add(sc);
+  cyl(m,0,2.42,0,.22,.22,.28,M.dark);cyl(m,0,2.3,0,.36,.36,.05,M.dark)};
+ snowman(-12.4,11,1);snowman(12.6,10.6,.9);
+ const wr=new THREE.Mesh(new THREE.TorusGeometry(.46,.13,10,26),mat(0x2f7a4d,.8));wr.position.set(-4.7,2.3,ZB+.05);g.add(wr);
+ for(const bx of [-.12,.12]){const b=new THREE.Mesh(new THREE.ConeGeometry(.14,.3,8),mat(0xd33a3a));b.position.set(-4.7+bx*1.4,1.84,ZB+.08);b.rotation.z=bx>0?-1.9:1.9;g.add(b)}
+ for(let i=0;i<44;i++){const x=-11+i*.5,y=3.12-.2*Math.sin(((i%11)/11)*Math.PI);const m=new THREE.MeshBasicMaterial({color:ORN[i%4]});const b=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),m);b.position.set(x,y,ZB+.07);g.add(b);XMAS.bulbs.push({m,i,hue:i%4})}
+ const N=900,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=-34+Math.random()*68;pa[i*3+1]=Math.random()*26;pa[i*3+2]=-30+Math.random()*64}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pa,3));
+ XMAS.snow=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.16,transparent:true,opacity:.9,depthWrite:false}));XMAS.snow.frustumCulled=false;XMAS.snow.visible=false;XMAS.pos=pa;scene.add(XMAS.snow)
+}
+function updateXmas(dt,t){
+ if(!XMAS.on)return;const pa=XMAS.pos;
+ for(let i=0;i<pa.length;i+=3){pa[i+1]-=dt*(1.6+(i%7)*.18);pa[i]+=Math.sin(t*.7+i)*dt*.35;if(pa[i+1]<GY){pa[i+1]=26;pa[i]=-34+Math.random()*68;pa[i+2]=-30+Math.random()*64}}
+ XMAS.snow.geometry.attributes.position.needsUpdate=true;
+ for(const b of XMAS.bulbs)if(b.hue!==undefined)b.m.color.setHSL([0,.13,.58,.92][b.hue],1,.45+.2*Math.sin(t*3+b.i))
+}
+function applyLevel(id){
+ const snow=id==='snow';XMAS.on=snow;XMAS.group.visible=snow;XMAS.snow.visible=snow;
+ const sky=snow?0xc9d8e4:0x9eb8c5;scene.background.setHex(sky);scene.fog.color.setHex(sky);
+ CITY.ground.material.color.setHex(snow?0xf4f8fb:0x9aa89c);CITY.walk.material.color.setHex(snow?0xe3e9ee:0xcfc9bc);
+ CITY.roofs.forEach(m=>m.color.setHex(snow?0xf2f6fa:0x7d8790));CITY.leaf.color.setHex(snow?0x2f7a55:0x4f9b62);
+ hemi.color.setHex(snow?0xdbe8ff:0xe8f6ff);sun.color.setHex(snow?0xe8f0ff:0xffedcf)
+}
+
 /* ---------- stations ---------- */
+const PLATES=10;
 const stations=[];
 function addStation(o){stations.push(Object.assign({busy:null},o));return stations[stations.length-1]}
 function makeStove(x,z){
@@ -271,15 +335,30 @@ function makeFridge(x,z){
  obstacles.push([x,z,.75,.675]);
  return addStation({type:'fridge',x,z,top:3.7,name:'ตู้เย็นวัตถุดิบ',emoji:'🧊'})
 }
+const plateGeo=new THREE.CylinderGeometry(.3,.26,.045,20),plateClean=mat(0xf6f8f6,.35),plateDirty=mat(0xb59d7e,.8);
+function makeStack(parent,x,y,z,m){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);const a=[];for(let i=0;i<PLATES;i++){const o=new THREE.Mesh(plateGeo,m);o.position.y=.03+i*.05;o.castShadow=true;o.visible=false;g.add(o);a.push(o)}return a}
+const setStack=(a,n)=>a.forEach((o,i)=>o.visible=i<n);
 function makeSink(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,.62,0,2.2,1.2,1.6,M.wood);box(g,0,1.26,0,2.3,.15,1.7,M.steel);box(g,0,1.34,0,1.1,.08,.8,mat(0x385767,.3,.5));cyl(g,0,1.7,-.55,.07,.07,.65,M.steel);
- box(g,.75,1.45,.3,.35,.25,.25,mat(0x57d9ed,.3,.3));      // charger block
+ const stack=makeStack(g,.78,1.34,.28,plateDirty);
  obstacles.push([x,z,1.15,.85]);
- return addStation({type:'sink',x,z,top:2.4,name:'อ่างล้าง · ชาร์จแบต',emoji:'🚰'})
+ return addStation({type:'sink',x,z,top:2.4,name:'อ่างล้างจาน',emoji:'🧽',stack})
 }
+function makeCharger(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,.5,0,1.3,1.0,1.1,M.dark);box(g,0,1.03,0,1.4,.1,1.2,M.steel);
+ const glow=new THREE.MeshStandardMaterial({color:0x57d9ed,emissive:0x57d9ed,emissiveIntensity:.8,roughness:.3});
+ box(g,0,1.3,0,.7,.45,.34,glow);box(g,0,1.3,.2,.5,.3,.04,mat(0xffffff,.3));box(g,0,1.58,0,.2,.1,.2,glow);
+ obstacles.push([x,z,.8,.65]);
+ return addStation({type:'charger',x,z,top:2.4,name:'แท่นชาร์จแบต',emoji:'🔋'})
+}
+// clean-plate shelf between the fridges (visual only: plates are handed out with the order)
+const shelf=new THREE.Group();shelf.position.set(10.5,0,-3.1);scene.add(shelf);
+box(shelf,0,.5,0,1.3,1.0,1.1,M.wood);box(shelf,0,1.03,0,1.4,.1,1.2,M.top);
+const shelfStack=makeStack(shelf,0,1.08,0,plateClean);obstacles.push([10.5,-3.1,.65,.55]);
 makeStove(-6.8,-7.3);makeStove(-2.6,-7.3);makeBoard(1.8,-7.3);makeBoard(6.0,-7.3);
-makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,.9);
+makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,.9);makeCharger(-10.4,-5.9);makeCharger(10.4,1.5);
 
 /* ---------- robot & customer rigs ---------- */
 const SKINS=[
@@ -290,7 +369,8 @@ const SKINS=[
  {id:'ice',name:'น้ำแข็ง',desc:'ฟ้าใสเย็นสบาย',price:210,body:0xbfe6f5,head:0xe3f6ff,accent:0x4aa8d8,metal:.1,sw:['#bfe6f5','#4aa8d8']},
  {id:'midnight',name:'มิดไนท์',desc:'ดำเงาแสงนีออน',price:210,body:0x26303d,head:0x2f3b4b,accent:0x57d9ed,emissive:0x57d9ed,sw:['#26303d','#57d9ed']},
  {id:'neon',name:'นีออน',desc:'เรืองแสงเขียว',price:280,body:0x1f2d24,head:0x2b3d31,accent:0x6bff8f,emissive:0x6bff8f,hat:'toque2',sw:['#1f2d24','#6bff8f']},
- {id:'gold',name:'ราชาทองคำ',desc:'โลหะทอง พร้อมมงกุฎ',price:350,body:0xd9a82e,head:0xe8bd4a,accent:0xfff0a0,metal:.9,rough:.25,hat:'crown',sw:['#d9a82e','#fff0a0']}];
+ {id:'gold',name:'ราชาทองคำ',desc:'โลหะทอง พร้อมมงกุฎ',price:350,body:0xd9a82e,head:0xe8bd4a,accent:0xfff0a0,metal:.9,rough:.25,hat:'crown',sw:['#d9a82e','#fff0a0']},
+ {id:'santa',name:'ซานต้าครอส',desc:'ลิมิเต็ด! แลกด้วย Candy จากด่านหิมะ',price:0,candy:12,limited:true,until:'2026-12-25T16:59:59Z',body:0xc62828,head:0xffdcc4,accent:0x9c1c1c,hat:'santa',sw:['#c62828','#ffffff']}];
 const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
 function makeRobot(color,skin){
  const SK=skin||SKINS[0];
@@ -300,12 +380,18 @@ function makeRobot(color,skin){
  const bodyM=mat(SK.body,SK.rough||.38,SK.metal==null?.35:SK.metal),headM=mat(SK.head,SK.rough||.45,SK.metal==null?.2:Math.min(SK.metal,.6));
  const torso=new THREE.Group();root.add(torso);
  box(torso,0,1.02,0,.92,.95,.62,bodyM);box(torso,0,1.05,.33,.48,.35,.05,accent);
+ if(SK.hat==='santa'){const wh=mat(0xffffff,.9);box(torso,0,.78,0,.96,.11,.66,M.dark);box(torso,0,.78,.33,.2,.14,.05,mat(0xffd24a,.3,.8));box(torso,0,1.5,0,1.0,.1,.68,wh);box(torso,0,.55,0,.96,.09,.66,wh)}
  const head=new THREE.Group();head.position.set(0,1.85,0);torso.add(head);
  const hm=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.78),headM);hm.position.y=.2;hm.castShadow=true;head.add(hm);
  box(head,0,.18,.405,.72,.34,.04,M.dark,false);
  const eyeM=SK.emissive?new THREE.MeshStandardMaterial({color:SK.accent,emissive:SK.emissive,emissiveIntensity:1}):mat(0x57d9ed,.25,.2);
  for(const x of [-.2,.2])sphere(head,x,.2,.44,.075,eyeM);
- if(!SK.hat){cyl(head,0,.72,0,.045,.045,.25,M.steel);sphere(head,0,.86,0,.11,pcol)}
+ if(SK.hat==='santa'){const red=mat(0xc62828,.6),wh=mat(0xffffff,.9);
+  cyl(head,0,.62,0,.42,.42,.14,wh);
+  const cn=new THREE.Mesh(new THREE.ConeGeometry(.36,.75,16),red);cn.position.set(-.06,1.06,0);cn.rotation.z=.28;cn.castShadow=true;head.add(cn);
+  sphere(head,-.19,1.46,0,.13,wh);
+  box(head,0,-.08,.4,.9,.26,.12,wh);box(head,0,.03,.45,.5,.09,.06,wh);sphere(head,0,-.28,.38,.14,wh)}
+ else if(!SK.hat){cyl(head,0,.72,0,.045,.045,.25,M.steel);sphere(head,0,.86,0,.11,pcol)}
  else{
   if(SK.hat==='crown'){const cm=mat(0xffd24a,.25,.9);cyl(head,0,.66,0,.36,.4,.16,cm);for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=new THREE.Mesh(new THREE.ConeGeometry(.09,.24,8),cm);c.position.set(Math.sin(a)*.3,.86,Math.cos(a)*.3);c.castShadow=true;head.add(c)}}
   else{const hmM=SK.hat==='toque2'?mat(0x1f2d24,.5):M.white;cyl(head,0,.76,0,.3,.34,.34,hmM);sphere(head,0,1.0,0,.38,hmM);cyl(head,0,.62,0,.36,.36,.08,accent)}
@@ -348,13 +434,32 @@ function makeNav(color){
 const COLORS=[0xffb45f,0x5fe0b0,0xff7aa8,0xa58bff],HEX=['#ffb45f','#5fe0b0','#ff7aa8','#a58bff'];
 const KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],act:['KeyE','Enter','NumpadEnter','Space'],run:['ShiftLeft','ShiftRight']};
 const ALLKEYS=new Set(Object.values(KEYS).flat());
-const menu=[
+const MENU_CITY=[
  {name:'ข้าวผัด',emoji:'🍚',heat:'ไฟแรง',zone:.82,patience:72,color:0xf1d88a},
  {name:'ต้มยำ',emoji:'🍲',heat:'ไฟอ่อน',zone:.18,patience:80,color:0xe0603a},
  {name:'ผัดกะเพรา',emoji:'🌶️',heat:'ไฟกลาง',zone:.5,patience:72,color:0x8a4b2a}];
+const MENU_SNOW=[
+ {name:'ซุปครีมเห็ด',emoji:'🍄',heat:'ไฟอ่อน',zone:.2,patience:80,color:0xd9c7a3},
+ {name:'ซุปฟักทอง',emoji:'🎃',heat:'ไฟอ่อน-กลาง',zone:.36,patience:76,color:0xe8903a},
+ {name:'สตูว์เนื้อ',emoji:'🥘',heat:'ไฟกลาง',zone:.55,patience:78,color:0x8a4b2a},
+ {name:'ซุปมะเขือเทศ',emoji:'🍅',heat:'ไฟแรง',zone:.82,patience:72,color:0xd8452e}];
+let menu=MENU_CITY;
+const XMAS_END=Date.parse('2026-12-25T16:59:59Z');          // สิ้นวันที่ 25 ธ.ค. 2026 เวลาไทย
+const LEVELS={
+ city:{id:'city',name:'ร้านในเมือง',emoji:'🏙️',desc:'ข้าวผัด · ต้มยำ · ผัดกะเพรา',menu:MENU_CITY,open:()=>true},
+ snow:{id:'snow',name:'ด่านหิมะคริสต์มาส',emoji:'❄️',desc:'ซุป & สตูว์ร้อน ๆ · ชนะรับ Candy 🍬 แลกชุดซานต้า',menu:MENU_SNOW,open:()=>Date.now()<XMAS_END}};
+const DIFFS={        // ยิ่งยาก: ลูกค้าเยอะขึ้น มาถี่ขึ้น เวลารอน้อยลง ล้างจานต้องขัดหลายครั้งขึ้น
+ easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',total:n=>3+2*n,conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:30,candy:2},
+ normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',total:n=>4+2*n,conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:60,candy:3},
+ hard:{label:'ยาก',emoji:'🔥',desc:'ลูกค้าเยอะ มาถี่ เวลารอสั้น ล้างจานหนัก — ต้องช่วยกันหลายคน',total:n=>6+3*n,conc:n=>Math.min(5,n+2),gap:[14,3],pat:.7,wash:5,coin:120,candy:5}};
+const WIN_RATIO=.6;
+const pref={level:'city',diff:'normal'};
+try{const q=JSON.parse(localStorage.getItem('rc_pref')||'{}');if(LEVELS[q.level])pref.level=q.level;if(DIFFS[q.diff])pref.diff=q.diff}catch(e){}
+if(!LEVELS[pref.level].open())pref.level='city';
+const savePref=()=>{try{localStorage.setItem('rc_pref',JSON.stringify(pref))}catch(e){}};
 const MODES={duo:{max:2,min:2,label:'Duo · 2 คน'},team:{max:4,min:3,label:'Team · 3–4 คน'}};
 const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving'],MOODS=['','😋','😠'];
-const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[]};
+const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[],level:'city',diff:'normal',plates:{clean:10,dirty:0,eat:[]}};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
 const prof={name:''};
 /* ================= ACCOUNT / AGE GATE (Supabase Auth REST) ================= */
@@ -364,9 +469,9 @@ const auth={user:null,access:'',refresh:'',exp:0};
 function authSave(){try{localStorage.setItem('rc_session',JSON.stringify({access:auth.access,refresh:auth.refresh,exp:auth.exp,user:auth.user}))}catch(e){}}
 function authClear(){auth.user=null;auth.access=auth.refresh='';auth.exp=0;try{localStorage.removeItem('rc_session');localStorage.removeItem('rc_wallet')}catch(e){}}
 function authSet(j){auth.access=j.access_token;auth.refresh=j.refresh_token;auth.exp=Date.now()/1000+(j.expires_in||3600);if(j.user)auth.user=j.user;authSave()}
-async function authReq(path,body,token){
+async function authReq(path,body,token,method='POST'){
  try{const h={'Content-Type':'application/json',apikey:AUTH_KEY};if(token)h.Authorization='Bearer '+token;
-  const r=await fetch(AUTH_URL+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
+  const r=await fetch(AUTH_URL+path,{method,headers:h,body:method==='GET'?undefined:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
  catch(e){return {ok:false,status:0,j:{}}}
 }
 async function authToken(){
@@ -418,8 +523,7 @@ function showAuth(tab,msg,keep){
   const bd=$('a_bd'),gw=$('a_gwrap');
   bd.addEventListener('input',()=>{const a=bd.value?ageOf(bd.value):99;gw.style.display=(a>=MIN_AGE&&a<CONSENT_AGE)?'block':'none';err(bd.value&&a<MIN_AGE?'ขออภัย เกมนี้สำหรับผู้เล่นอายุ 7 ปีขึ้นไป':'')})
  }
- if(tab==='login'&&$('forgot'))$('forgot').onclick=async e=>{e.preventDefault();const em=$('a_email').value.trim();if(!em){err('กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน" อีกครั้ง');return}
-  await authReq('/recover',{email:em});err('ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว')};
+ if(tab==='login'&&$('forgot'))$('forgot').onclick=e=>{e.preventDefault();showForgot('',$('a_email').value.trim())};
  $('af').onsubmit=async e=>{
   e.preventDefault();const go=$('ago');go.disabled=true;err('');
   const email=$('a_email').value.trim(),password=$('a_pass').value;
@@ -440,15 +544,66 @@ function showAuth(tab,msg,keep){
   else{err(authErr(r));go.disabled=false}
  }
 }
+
+const BACK_URL=()=>location.origin+location.pathname;
+function showForgot(msg,email){
+ const ov=$('overlay');ov.style.display='grid';
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🔑</div><h1>ลืมรหัสผ่าน</h1><div class="sub">กรอกอีเมลที่สมัครไว้ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้</div>
+ <form id="ff" class="aform"><label>อีเมล<input class="ti l" id="f_email" type="email" autocomplete="email" value="${esc(email||'')}" required></label>
+ <p class="err" id="ferr">${msg?esc(msg):''}</p>
+ <div class="btns"><button type="submit" id="fgo">ส่งลิงก์รีเซ็ตรหัสผ่าน</button><button type="button" class="ghost" id="fback">ย้อนกลับ</button></div></form></div>`;
+ $('fback').onclick=()=>showAuth('login');
+ $('ff').onsubmit=async e=>{
+  e.preventDefault();const go=$('fgo');go.disabled=true;$('ferr').style.color='';$('ferr').textContent='กำลังส่ง…';
+  const r=await authReq('/recover?redirect_to='+encodeURIComponent(BACK_URL()),{email:$('f_email').value.trim()});
+  if(r.status===0){$('ferr').textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';go.disabled=false}
+  else if(r.status===429){$('ferr').textContent='ขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่';go.disabled=false}
+  else{$('ferr').style.color='#9fe3b5';$('ferr').textContent='ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว (ตรวจกล่องสแปมด้วย) ลิงก์มีอายุจำกัด';go.disabled=false}
+ }
+}
+function showReset(token,msg){
+ const ov=$('overlay');ov.style.display='grid';
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🔑</div><h1>ตั้งรหัสผ่านใหม่</h1><div class="sub">ตั้งรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร</div>
+ <form id="rf" class="aform"><label>รหัสผ่านใหม่<input class="ti l" id="r_p1" type="password" minlength="8" autocomplete="new-password" required></label>
+ <label>ยืนยันรหัสผ่านใหม่<input class="ti l" id="r_p2" type="password" minlength="8" autocomplete="new-password" required></label>
+ <p class="err" id="rerr2">${msg?esc(msg):''}</p><div class="btns"><button type="submit" id="rgo">บันทึกรหัสผ่านใหม่</button></div></form></div>`;
+ $('rf').onsubmit=async e=>{
+  e.preventDefault();const p1=$('r_p1').value,p2=$('r_p2').value,err=m=>{$('rerr2').textContent=m};
+  if(p1.length<8){err('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');return}
+  if(p1!==p2){err('รหัสผ่านสองช่องไม่ตรงกัน');return}
+  $('rgo').disabled=true;err('');
+  const r=await authReq('/user',{password:p1},token,'PUT');
+  if(r.ok){authClear();showAuth('login','ตั้งรหัสผ่านใหม่สำเร็จ! เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย')}
+  else{$('rgo').disabled=false;err(r.status===401||r.status===403?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่':(/same|different/i.test(String(r.j&&r.j.msg))?'รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเดิม':authErr(r)))}
+ }
+}
+// links from emails come back as  #access_token=...&type=recovery|signup  (or #error_code=otp_expired)
+function parseAuthHash(){
+ const h=location.hash.replace(/^#/,'');if(!h.includes('=')||!/(access_token|error)/.test(h))return null;
+ const q=new URLSearchParams(h);
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(q.get('error')||q.get('error_code'))return {type:'error',code:q.get('error_code')||q.get('error')};
+ return {type:q.get('type'),access:q.get('access_token'),refresh:q.get('refresh_token'),expires:+q.get('expires_in')||3600}
+}
+async function handleAuthLink(l){
+ if(l.type==='error'){showAuth('login',l.code==='otp_expired'?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่ (กด "ลืมรหัสผ่าน?")':'ลิงก์ไม่ถูกต้อง กรุณาลองใหม่');return true}
+ if(l.type==='recovery'&&l.access){showReset(l.access);return true}
+ if(l.type==='signup'&&l.access){
+  const r=await authReq('/user',null,l.access,'GET');
+  if(r.ok){authSet({access_token:l.access,refresh_token:l.refresh,expires_in:l.expires,user:r.j});prof.name=accName();await syncBalance();showMenu();return true}
+ }
+ return false
+}
 async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authClear();wallet.coins=0;wallet.owned=['classic','chef'];wallet.skin='classic';prof.name='';showAuth('login')}
 
 /* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
 const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
 const RATE=7;                            // 1 บาท = 7 เหรียญ
-const PACKS=[20,50,100,300],COIN_PER_DISH=10;
-const wallet={coins:0,owned:['classic','chef'],skin:'classic',uid:''};
+const PACKS=[20,50,100,300],COIN_PER_DISH=10;   // ตัวเลขจริงคิดที่เซิร์ฟเวอร์
+const saleOpen=s=>!s.until||Date.now()<Date.parse(s.until);
+const wallet={coins:0,candy:0,owned:['classic','chef'],skin:'classic',uid:''};
 try{const w=JSON.parse(localStorage.getItem('rc_wallet')||'{}');
- if(typeof w.coins==='number')wallet.coins=Math.max(0,Math.floor(w.coins));
+ if(typeof w.coins==='number')wallet.coins=Math.max(0,Math.floor(w.coins));if(typeof w.candy==='number')wallet.candy=Math.max(0,Math.floor(w.candy));
  if(Array.isArray(w.owned))wallet.owned=[...new Set([...wallet.owned,...w.owned.filter(id=>SKINS.some(s=>s.id===id))])];
  if(w.skin)wallet.skin=w.skin;wallet.uid=w.uid||''}catch(e){}
 if(!wallet.owned.includes(wallet.skin))wallet.skin='classic';
@@ -456,7 +611,7 @@ if(!/^[A-Za-z0-9_-]{8,64}$/.test(wallet.uid))wallet.uid='u'+Math.random().toStri
 function saveWallet(){try{localStorage.setItem('rc_wallet',JSON.stringify(wallet))}catch(e){}}
 function applyWallet(j){
  if(!j||typeof j.coins!=='number')return false;
- wallet.coins=j.coins;if(Array.isArray(j.owned))wallet.owned=j.owned.filter(id=>SKINS.some(s=>s.id===id));
+ wallet.coins=j.coins;wallet.candy=Math.max(0,j.candy|0);if(Array.isArray(j.owned))wallet.owned=j.owned.filter(id=>SKINS.some(s=>s.id===id));
  if(j.skin&&wallet.owned.includes(j.skin))wallet.skin=j.skin;saveWallet();return true
 }
 async function api(action,extra){          // returns parsed JSON (even for server-side errors) or null if unreachable
@@ -476,13 +631,16 @@ async function startTopup(baht){
 let shopTab='skins';
 function showShop(note){
  const ov=$('overlay');ov.style.display='grid';
- const skins=SKINS.map(s=>{const own=wallet.owned.includes(s.id),eq=wallet.skin===s.id;
-  return `<div class="sk ${eq?'eq':''}"><div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${
-   own?(eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`):`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${s.price/RATE}</small></button>`}</div>`}).join('');
+ const list=[...SKINS].sort((a,b)=>(b.limited?1:0)-(a.limited?1:0));
+ const skins=list.map(s=>{const own=wallet.owned.includes(s.id),eq=wallet.skin===s.id;let act;
+  if(own)act=eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`;
+  else if(s.candy)act=saleOpen(s)?`<button data-buyc="${s.id}" class="${wallet.candy>=s.candy?'':'no'}">🍬 ${s.candy} Candy</button><span class="cdn">จำหน่ายถึง 25 ธ.ค. 2026</span>`:'<span class="cdn">หมดเวลาจำหน่ายแล้ว</span>';
+  else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${s.price/RATE}</small></button>`;
+  return `<div class="sk ${eq?'eq':''} ${s.limited?'lim':''}">${s.limited?'<span class="badge">LIMITED</span>':''}<div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${act}</div>`}).join('');
  const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
- ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal">🪙 ${wallet.coins}</div></div>
- <div class="sub">อัตราแลก 1 บาท = ${RATE} เหรียญ · เสิร์ฟ 1 จานได้ ${COIN_PER_DISH} เหรียญ</div>
- <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ <div class="sub">เหรียญ: ผ่านด่านรับโบนัส + เสิร์ฟจานละ ${COIN_PER_DISH} (ไม่ผ่านได้จานละ 3) · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
+ <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">ชุด / สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
  ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
  <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
  const err=m=>{$('serr').textContent=m};
@@ -491,12 +649,23 @@ function showShop(note){
   const j=await api('equip',{skin:b.dataset.eq});if(j&&j.ok){applyWallet(j);showShop()}else err('เปลี่ยนสกินไม่สำเร็จ')});
  ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{
   const s=skinById(b.dataset.buy);
-  if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — เติมเงินหรือเล่นเกมเพื่อสะสมเหรียญ');return}
+  if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — ผ่านด่านหรือเติมเงินเพื่อสะสมเหรียญ');return}
   const j=await api('buy',{skin:s.id});
   if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
   if(j.ok){applyWallet(j);showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')}
   else if(j.error==='not_enough_coins'){await syncBalance();showShop('เหรียญไม่พอ')}
   else err('ซื้อไม่สำเร็จ ('+(j.error||'error')+')')
+ });
+ ov.querySelectorAll('[data-buyc]').forEach(b=>b.onclick=async()=>{
+  const s=skinById(b.dataset.buyc);
+  if(!saleOpen(s)){err('ชุดนี้หมดเวลาจำหน่ายแล้ว');return}
+  if(wallet.candy<s.candy){err('Candy ไม่พอ ต้องใช้ 🍬 '+s.candy+' — ชนะด่านหิมะคริสต์มาสเพื่อสะสม Candy');return}
+  const j=await api('buy_candy',{skin:s.id});
+  if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
+  if(j.ok){applyWallet(j);showShop('แลก '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย 🎅')}
+  else if(j.error==='not_enough_candy'){await syncBalance();showShop('Candy ไม่พอ')}
+  else if(j.error==='sale_ended')err('ชุดนี้หมดเวลาจำหน่ายแล้ว')
+  else err('แลกไม่สำเร็จ ('+(j.error||'error')+')')
  });
  ov.querySelectorAll('[data-baht]').forEach(b=>b.onclick=async()=>{b.disabled=true;err('กำลังสร้างรายการชำระเงิน…');const m=await startTopup(+b.dataset.baht);err(m);b.disabled=false});
  $('sback').onclick=()=>showMenu()
@@ -526,7 +695,7 @@ function hostRoom(code,mode){
   const peer=new Peer(PID(code),peerOpts());net.peer=peer;let ok=false;
   const to=setTimeout(()=>{if(!ok)rej('timeout')},10000);
   peer.on('open',()=>{ok=true;clearTimeout(to);net.role='host';net.code=code;
-   net.lobby={mode,max:MODES[mode].max,min:MODES[mode].min,players:[{name:cleanName(prof.name,0),skin:wallet.skin,conn:null}],started:false};
+   net.lobby={mode,max:MODES[mode].max,min:MODES[mode].min,level:pref.level,diff:pref.diff,players:[{name:cleanName(prof.name,0),skin:wallet.skin,conn:null}],started:false};
    peer.on('connection',onGuest);res()});
   peer.on('error',e=>{if(!ok){clearTimeout(to);rej(e.type==='unavailable-id'?'taken':e.type)}else console.warn(e)})
  })})
@@ -543,12 +712,12 @@ function joinRoom(code){
  })})
 }
 function lobbyView(){
- if(net.role==='host'){const L=net.lobby;return {mode:L.mode,max:L.max,min:L.min,names:L.players.map(p=>p.name),you:0,host:true,code:net.code}}
+ if(net.role==='host'){const L=net.lobby;return {mode:L.mode,max:L.max,min:L.min,level:L.level,diff:L.diff,names:L.players.map(p=>p.name),you:0,host:true,code:net.code}}
  return net.lobbyMsg
 }
 function broadcastLobby(){
  const L=net.lobby;if(!L)return;const names=L.players.map(p=>p.name);
- L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'lobby',mode:L.mode,max:L.max,min:L.min,names,you:i,code:net.code})}catch(e){}});
+ L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'lobby',mode:L.mode,max:L.max,min:L.min,level:L.level,diff:L.diff,names,you:i,code:net.code})}catch(e){}});
  if(!G.active)showLobby()
 }
 function onGuest(conn){
@@ -574,9 +743,9 @@ function onGuest(conn){
 function onHostMsg(d){
  if(!d||typeof d!=='object')return;
  switch(d.t){
-  case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,names:d.names,you:d.you,host:false,code:d.code};if(!G.active)showLobby();break;
+  case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,level:d.level,diff:d.diff,names:d.names,you:d.you,host:false,code:d.code};if(!G.active)showLobby();break;
   case 'reject':{const r=d.reason;netReset();showRoom('duo',r);break}
-  case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,total:d.total});break;
+  case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,total:d.total,level:d.level,diff:d.diff});break;
   case 's':applySnap(d);break;
   case 'end':G.active=false;showEnd(d.data);break;
  }
@@ -588,19 +757,21 @@ function onHostGone(){
 function hostStart(){
  const L=net.lobby;if(!L||L.players.length<L.min)return;
  L.players=L.players.filter(p=>!p.conn||(p.conn&&!p.left));
- L.started=true;const names=L.players.map(p=>p.name),total=4+2*names.length;
+ if(!LEVELS[L.level]||!LEVELS[L.level].open())L.level='city';
+ L.started=true;const names=L.players.map(p=>p.name),total=DIFFS[L.diff].total(names.length);
  const skins=L.players.map(p=>p.skin);
- L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,skins,me:i,total})}catch(e){}});
+ L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,skins,me:i,total,level:L.level,diff:L.diff})}catch(e){}});
  net.guests=L.players.filter(p=>p.conn).map(p=>p.conn);
- startGame({names,skins,me:0,host:true,online:true,total})
+ startGame({names,skins,me:0,host:true,online:true,total,level:L.level,diff:L.diff})
 }
+const MGT=['prep','cook','wash'];
 function snapshot(){
  const st=stations;
  return {t:'s',g:[G.score,G.served,G.lost,G.resolved,G.total],
   c:G.chefs.map(ch=>ch.gone?0:[rd(ch.root.position.x),rd(ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
-   ch.mg?[ch.mg.type==='cook'?1:0,st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0]),
+   ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0]),
   q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0)]),
-  b:st.map(s=>s.busy?s.busy.i:-1),e:G.evts}
+  b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],e:G.evts}
 }
 function netTick(dt){
  if(!net.guests.length){G.evts.length=0;return}
@@ -609,7 +780,7 @@ function netTick(dt){
 }
 function applySnap(m){
  if(!G.active||G.host)return;
- [G.score,G.served,G.lost,G.resolved,G.total]=m.g;hud();
+ [G.score,G.served,G.lost,G.resolved,G.total]=m.g;if(m.p){G.plates.clean=m.p[0];G.plates.dirty=m.p[1]}hud();
  const seen=new Set();
  for(const q of m.q){
   const [id,di,slot,x,z,si,pat,max,ci,mi,lt]=q;seen.add(id);
@@ -625,7 +796,7 @@ function applySnap(m){
   const [x,z,ry,si,oid,bat,mv,mg]=e;
   ch.net={x,z,ry,mv:!!mv};ch.stage=STAGES[si];ch.order=oid?G.customers.find(c=>c.id===oid)||null:null;ch.battery=bat;
   if(!ch.placed){ch.root.position.set(x,0,z);ch.placed=true}
-  if(mg){const o={type:mg[0]?'cook':'prep',st:stations[mg[1]],hits:mg[2],need:mg[3],pos:mg[4],center:mg[5],width:mg[6],delay:mg[7],dir:mg[8],speed:mg[9]};
+  if(mg){const o={type:MGT[mg[0]]||'prep',st:stations[mg[1]],hits:mg[2],need:mg[3],pos:mg[4],center:mg[5],width:mg[6],delay:mg[7],dir:mg[8],speed:mg[9]};
    if(!ch.mg){ch.mg=o;showMG(ch)}else Object.assign(ch.mg,o)}
   else if(ch.mg){ch.mg=null;hideMG(ch)}
  });
@@ -676,36 +847,49 @@ const tagsEl=$('tags');let toastT;
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2000)}
 function evt(a){if(G.host&&net.guests.length)G.evts.push(a)}
 function toastAll(t){toast(t);evt(['toast',t])}
-function hud(){$('score').textContent=G.score;$('served').textContent=G.served+'/'+G.total;$('lost').textContent=G.lost}
+function hud(){$('score').textContent=G.score;$('served').textContent=G.served+'/'+G.total;$('lost').textContent=G.lost;
+ const P=G.plates;$('pclean').textContent=P.clean;$('pdirty').textContent=P.dirty;$('chipP').classList.toggle('warn',P.clean<=1)}
 const _v=new THREE.Vector3();
 function place(el,x,y,z){_v.set(x,y,z).project(camera);el.style.transform=`translate(${((_v.x*.5+.5)*innerWidth).toFixed(1)}px,${((-_v.y*.5+.5)*innerHeight).toFixed(1)}px)`;el.style.visibility=_v.z>1?'hidden':'visible'}
 function makeChefTag(ch){
  const el=document.createElement('div');el.className='tg';el.style.setProperty('--c',ch.hex);
- el.innerHTML=`<div class="in"><div class="msg"></div><div class="mg"><div class="mgt"></div><div class="track"><div class="zone"></div><div class="needle"></div></div><div class="mgs"><span>อ่อน</span><span>แรง</span></div><div class="pips"></div></div><div class="key"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
+ el.innerHTML=`<div class="in"><div class="msg"></div><div class="mini"></div><div class="key"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
  tagsEl.appendChild(el);
  const q=s=>el.querySelector(s);
- const t={el,msg:q('.msg'),mg:q('.mg'),mgt:q('.mgt'),zone:q('.zone'),needle:q('.needle'),pips:q('.pips'),mgs:q('.mgs'),key:q('.key'),nn:q('.nn'),dots:q('.dots'),bat:q('.bat'),batb:q('.bat b'),nm:q('.nm')};
+ const t={el,msg:q('.msg'),mini:q('.mini'),key:q('.key'),nn:q('.nn'),dots:q('.dots'),bat:q('.bat'),batb:q('.bat b'),nm:q('.nm')};
  t.nn.textContent=ch.name;return t
 }
 function sayLocal(ch,text,ms=1900,cls=''){if(!text)return;const m=ch.tag.msg;m.textContent=text;m.className='msg on '+cls;clearTimeout(ch.msgT);ch.msgT=setTimeout(()=>m.className='msg',ms)}
 function say(ch,text,ms=1900,cls=''){sayLocal(ch,text,ms,cls);evt(['say',ch.i,text,ms,cls])}
 
 /* ================= MINIGAME + CHEF LOGIC (host) ================= */
-function showMG(ch){
- const mg=ch.mg,t=ch.tag,d=ch.order?ch.order.dish:menu[0];
- t.mg.classList.add('on');
- t.mgt.textContent=(mg.type==='cook'?'🍳 ':'🔪 ')+d.name+(mg.type==='cook'?' · '+d.heat:' · หั่นให้ตรงจังหวะ');
- t.mgs.style.display=mg.type==='cook'?'flex':'none';
- t.pips.innerHTML=Array.from({length:mg.need},()=>'<i class="pip"></i>').join('');
+const MGP={el:$('mgPanel'),title:$('mgTitle'),track:$('mgTrack'),zone:$('mgZone'),needle:$('mgNeedle'),fill:$('mgFill'),scale:$('mgScale'),pips:$('mgPips'),hint:$('mgHint'),t:''};
+function hidePanel(){MGP.el.classList.remove('on');MGP.t=''}
+function showMG(ch){          // ใหญ่เฉพาะจอของเจ้าของ · คนอื่นเห็นแค่ชิปเล็กบนป้ายชื่อ
+ const mg=ch.mg;ch._h=0;
+ if(!ch.local){mgRender(ch);return}
+ const w=mg.type==='wash',d=ch.order?ch.order.dish:menu[0];
+ MGP.el.style.setProperty('--c',ch.hex);MGP.el.classList.add('on');MGP.t='';
+ MGP.track.classList.toggle('wash',w);MGP.scale.style.display=mg.type==='cook'?'flex':'none';
+ MGP.pips.innerHTML=Array.from({length:mg.need},()=>'<i class="pip"></i>').join('');
+ const key=isTouch?'แตะปุ่ม E':'กด E / Space / Enter';
+ MGP.hint.textContent=w?key+' รัว ๆ เพื่อขัดจาน · เดินออกเพื่อหยุด':key+' ตอนเข็มอยู่ในโซนเขียว';
+ MGP.title.dataset.base=w?'':(mg.type==='cook'?'🍳 ':'🔪 ')+d.name+(mg.type==='cook'?' · '+d.heat:' · หั่นให้ตรงจังหวะ');
  mgRender(ch)
 }
-function hideMG(ch){ch.tag.mg.classList.remove('on')}
+function hideMG(ch){ch.tag.mini.classList.remove('on');if(ch.local)hidePanel()}
 function releaseStation(ch){if(ch.mg){if(ch.mg.st&&ch.mg.st.busy===ch)ch.mg.st.busy=null;ch.mg=null;hideMG(ch)}}
 function failOrder(ch,why){releaseStation(ch);ch.stage='claimed';ch.shake=1;evt(['shake',ch.i]);say(ch,why||'💥 พลาด! เริ่มทำใหม่ทั้งหมด',2400,'bad')}
-function dropOrder(ch,why){releaseStation(ch);if(ch.order&&ch.order.chef===ch)ch.order.chef=null;ch.order=null;ch.stage='idle';if(why)say(ch,why,2400,'bad')}
+function dropOrder(ch,why){releaseStation(ch);
+ if(ch.order){if(ch.stage==='dish')G.plates.dirty++;else G.plates.clean++;hud()}      // จานที่ถืออยู่กลับเข้าระบบ
+ if(ch.order&&ch.order.chef===ch)ch.order.chef=null;ch.order=null;ch.stage='idle';if(why)say(ch,why,2400,'bad')}
 function startMG(ch,st,type){
  const mg={type,st,hits:0,need:type==='cook'?4:3,pos:0,dir:1,delay:.8,center:.5,width:.2,speed:1};
  setZone(mg,ch.order.dish);ch.mg=mg;st.busy=ch;showMG(ch)
+}
+function startWash(ch,st){
+ const mg={type:'wash',st,hits:0,need:DIFFS[G.diff].wash,pos:0,dir:1,delay:0,center:0,width:0,speed:0};
+ ch.mg=mg;st.busy=ch;showMG(ch)
 }
 function setZone(mg,dish){       // เตาและเขียงใช้ความเร็วเข็มเท่ากัน
  mg.speed=.55+.12*mg.hits;
@@ -713,20 +897,36 @@ function setZone(mg,dish){       // เตาและเขียงใช้�
  else{mg.width=.28-.02*mg.hits;mg.center=.2+Math.random()*.6}
 }
 function mgRender(ch){
- const mg=ch.mg,t=ch.tag;if(!mg)return;
- t.zone.style.left=((mg.center-mg.width/2)*100).toFixed(1)+'%';t.zone.style.width=(mg.width*100).toFixed(1)+'%';
- t.needle.style.left=(mg.pos*100).toFixed(1)+'%';
- [...t.pips.children].forEach((p,i)=>p.classList.toggle('on',i<mg.hits))
+ const mg=ch.mg,t=ch.tag;if(!mg)return;const w=mg.type==='wash';
+ const mi=(w?'🧽 ':mg.type==='cook'?'🍳 ':'🔪 ')+mg.hits+'/'+mg.need;if(t._mi!==mi){t.mini.textContent=mi;t._mi=mi}
+ t.mini.classList.toggle('on',!ch.local);
+ if(!ch.local)return;
+ if(w){MGP.fill.style.width=(mg.hits/mg.need*100).toFixed(1)+'%';const ti='🧽 ล้างจาน · เหลือจานสกปรก '+G.plates.dirty+' ใบ';if(MGP.t!==ti){MGP.title.textContent=ti;MGP.t=ti}}
+ else{MGP.zone.style.left=((mg.center-mg.width/2)*100).toFixed(1)+'%';MGP.zone.style.width=(mg.width*100).toFixed(1)+'%';MGP.needle.style.left=(mg.pos*100).toFixed(1)+'%';
+  if(MGP.t!==MGP.title.dataset.base){MGP.title.textContent=MGP.title.dataset.base;MGP.t=MGP.title.dataset.base}}
+ [...MGP.pips.children].forEach((p,i)=>p.classList.toggle('on',i<mg.hits));
+ if(!w&&mg.hits>(ch._h||0)){MGP.zone.classList.add('hit');setTimeout(()=>MGP.zone.classList.remove('hit'),120)}
+ ch._h=mg.hits
 }
 function mgStep(mg,dt){
+ if(mg.type==='wash')return;
  if(mg.delay>0){mg.delay-=dt;return}
  mg.pos+=mg.dir*mg.speed*dt;if(mg.pos>=1){mg.pos=1;mg.dir=-1}else if(mg.pos<=0){mg.pos=0;mg.dir=1}
 }
+function washPress(ch){
+ const mg=ch.mg,P=G.plates;
+ if(P.dirty<=0){releaseStation(ch);say(ch,'ไม่มีจานรอล้างแล้ว 👍');return}
+ mg.hits++;
+ if(mg.hits>=mg.need){mg.hits=0;P.dirty--;P.clean++;ch.washed++;ch.battery=Math.max(0,ch.battery-2);hud();
+  if(P.dirty<=0){releaseStation(ch);say(ch,'✨ จานสะอาดครบแล้ว');return}}
+ mgRender(ch)
+}
 function mgPress(ch,cpos){
+ if(ch.mg.type==='wash'){washPress(ch);return}
  const mg=ch.mg;if(mg.delay>0)return;
  const pos=(typeof cpos==='number'&&Math.abs(cpos-mg.pos)<.35)?cpos:mg.pos;   // trust client's displayed needle (latency compensation)
  if(Math.abs(pos-mg.center)<=mg.width/2){
-  mg.hits++;ch.tag.zone.classList.add('hit');setTimeout(()=>ch.tag.zone.classList.remove('hit'),120);
+  mg.hits++;
   if(mg.hits>=mg.need){
    const st=mg.st;
    if(mg.type==='prep'){ch.stage='prepped';ch.battery=Math.max(0,ch.battery-5);say(ch,'🔪 เตรียมเสร็จแล้ว')}
@@ -743,7 +943,8 @@ function act(ch,cpos){
  switch(st.type){
   case 'fridge':
    if(ch.stage==='idle'){const c=G.customers.find(c=>c.state==='waiting'&&!c.chef);if(!c){say(ch,'ยังไม่มีออเดอร์ใหม่');break}
-    c.chef=ch;ch.order=c;ch.stage='hasIng';say(ch,`🧊 รับออเดอร์ ${c.dish.emoji} ${c.dish.name}`)}
+    if(G.plates.clean<=0){say(ch,'🍽️ จานหมด! ไปล้างจานที่อ่างก่อน',2600,'bad');break}
+    G.plates.clean--;hud();c.chef=ch;ch.order=c;ch.stage='hasIng';say(ch,`🧊 รับออเดอร์ ${c.dish.emoji} ${c.dish.name} + หยิบจาน`)}
    else if(ch.stage==='claimed'){ch.stage='hasIng';say(ch,'🧊 หยิบวัตถุดิบใหม่')}
    else say(ch,'มีวัตถุดิบอยู่แล้ว');break;
   case 'prep':
@@ -754,13 +955,17 @@ function act(ch,cpos){
    if(ch.stage!=='prepped'){say(ch,ch.stage==='dish'?'มีอาหารแล้ว ไปเสิร์ฟ':'ต้องเตรียมที่เขียงก่อน');break}
    if(st.busy&&st.busy!==ch){say(ch,'เตาไม่ว่าง');break}
    startMG(ch,st,'cook');break;
-  case 'sink':ch.battery=Math.min(100,ch.battery+25);say(ch,'🔋 ชาร์จ +25%');break;
+  case 'sink':
+   if(G.plates.dirty<=0){say(ch,'ไม่มีจานรอล้าง 👍');break}
+   if(st.busy&&st.busy!==ch){say(ch,'อ่างไม่ว่าง');break}
+   startWash(ch,st);break;
+  case 'charger':ch.battery=Math.min(100,ch.battery+25);say(ch,'🔋 ชาร์จ +25%');break;
   case 'serve':serveDish(ch);break;
  }
 }
 function serveDish(ch){
  const c=ch.order;if(!c||c.state!=='waiting'){dropOrder(ch,'ลูกค้าไม่อยู่แล้ว');return}
- c.state='leaving';c.mood=MOODS[1];c.chef=null;ch.order=null;ch.stage='idle';ch.served++;ch.battery=Math.max(0,ch.battery-4);
+ c.state='leaving';c.mood=MOODS[1];c.chef=null;ch.order=null;ch.stage='idle';ch.served++;G.plates.eat.push(5);ch.battery=Math.max(0,ch.battery-4);
  const bonus=Math.round(10*c.patience/c.max);G.score+=20+bonus;G.served++;G.resolved++;
  say(ch,`✅ เสิร์ฟสำเร็จ +${20+bonus}`);hud();checkEnd()
 }
@@ -783,13 +988,13 @@ function spawnCustomer(){
  const used=new Set(G.customers.filter(c=>c.state!=='leaving').map(c=>c.slot));let slot=-1;
  for(let s=0;s<G.maxConc;s++)if(!used.has(s)){slot=s;break}
  if(slot<0)return false;
- const dish=menu[Math.floor(Math.random()*menu.length)],x=slotX(slot),max=Math.max(44,dish.patience-G.spawned*1.6);
+ const D=DIFFS[G.diff],dish=menu[Math.floor(Math.random()*menu.length)],x=slotX(slot),max=Math.max(44*D.pat,(dish.patience-G.spawned*1.6)*D.pat);
  const c=newCustomerObj(G.nextId++,dish,slot,x,max);c.rig.g.position.set(x,0,ZF-.3);G.customers.push(c);G.spawned++;return true
 }
 function purgeCustomers(){for(const c of G.customers)if(c.dead){scene.remove(c.rig.g);c.el.remove()}G.customers=G.customers.filter(c=>!c.dead)}
 function hostCustomers(dt){
  const active=G.customers.filter(c=>c.state!=='leaving').length;
- if(G.spawned<G.total&&active<G.maxConc){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=23.5+Math.random()*3}}
+ if(G.spawned<G.total&&active<G.maxConc){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=DIFFS[G.diff].gap[0]+Math.random()*DIFFS[G.diff].gap[1]}}
  for(const c of G.customers){
   const p=c.rig.g.position;
   if(c.state==='arriving'){const dz=CUST_Z-p.z;p.z+=Math.sign(dz)*Math.min(Math.abs(dz),dt*2.4);if(Math.abs(dz)<.03)c.state='waiting'}
@@ -834,7 +1039,8 @@ function stationsFor(ch){
 function calcNear(ch){ch.near=null;let min=2.3;const r=ch.root.position;for(const s of stationsFor(ch)){const d=Math.hypot(r.x-s.x,r.z-s.z);if(d<min){min=d;ch.near=s}}}
 function moveChef(ch,dt,inp,sim){
  ch.moving=false;ch.running=false;
- if(ch.mg||!(inp.sx||inp.sy))return;
+ if(ch.mg){if(ch.mg.type!=='wash'||!(inp.sx||inp.sy)||!sim)return;releaseStation(ch)}
+ if(!(inp.sx||inp.sy))return;
  const r=ch.root;let dx=inp.sx*FR-inp.sy*FS,dz=-inp.sx*FS-inp.sy*FR;const l=Math.hypot(dx,dz);if(!l)return;dx/=l;dz/=l;
  const running=inp.run&&ch.battery>0;if(running&&sim)ch.battery=Math.max(0,ch.battery-2.2*dt);
  const speed=(running?6.2:4.1)*(ch.battery<=0?.55:1)*Math.max(.4,inp.mag);
@@ -852,6 +1058,7 @@ function animChef(ch,dt,t){
  if(ch.mg){
   const mg=ch.mg;
   if(mg.type==='cook'){rig.arms.forEach((a,i)=>a.rotation.x=-1.0+Math.sin(t*9+i*Math.PI)*.4);mg.st.pan.position.x=Math.sin(t*14)*.06}
+  else if(mg.type==='wash'){rig.arms[0].rotation.x=-1.1+Math.sin(t*16)*.4;rig.arms[1].rotation.x=-1.1+Math.sin(t*16+2)*.4}
   else{rig.arms[0].rotation.x=-1.0+Math.sin(t*14)*.5;rig.arms[1].rotation.x=-1.0-Math.sin(t*14)*.5}
   r.rotation.y=Math.atan2(mg.st.x-r.position.x,mg.st.z-r.position.z);
   rig.legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt))
@@ -868,9 +1075,11 @@ function animChef(ch,dt,t){
 }
 function hostSim(dt){
  hostCustomers(dt);
+ {const P=G.plates;let ch2=false;for(let i=P.eat.length-1;i>=0;i--){P.eat[i]-=dt;if(P.eat[i]<=0){P.eat.splice(i,1);P.dirty++;ch2=true}}if(ch2)hud()}
  for(const ch of G.chefs){
   if(ch.gone)continue;
   const inp=ch.local?readInput(ch):ch.inp;
+  if(ch.mg&&ch.mg.type==='wash'&&G.plates.dirty<=0)releaseStation(ch);
   if(ch.mg)mgStep(ch.mg,dt);
   moveChef(ch,dt,inp,true);separate(ch);calcNear(ch)
  }
@@ -903,9 +1112,11 @@ function applyFx(){
 function targetOf(ch){
  if(ch.mg||ch.gone)return null;
  const nearestOf=type=>{let best=null,bd=1e9;for(const s of stations){if(s.type!==type)continue;const d=Math.hypot(ch.root.position.x-s.x,ch.root.position.z-s.z)+(s.busy&&s.busy!==ch?60:0);if(d<bd){bd=d;best=s}}return best};
- if(ch.battery<=0)return nearestOf('sink');
+ if(ch.battery<=0)return nearestOf('charger');
  switch(ch.stage){
-  case 'idle':return G.customers.some(c=>c.state==='waiting'&&!c.chef)?nearestOf('fridge'):null;
+  case 'idle':{const need=G.customers.some(c=>c.state==='waiting'&&!c.chef),P=G.plates;
+   if(P.dirty>0&&(P.clean===0||!need))return nearestOf('sink');      // จานหมด / ว่างงาน → ไปล้างจาน
+   return need?nearestOf('fridge'):null}
   case 'claimed':return nearestOf('fridge');
   case 'hasIng':return nearestOf('prep');
   case 'prepped':return nearestOf('stove');
@@ -935,7 +1146,7 @@ function updateChefTags(){
   const showKey=G.active&&!G.paused&&ch.local&&ch.near&&!ch.mg;
   if(showKey){const s='E · '+ch.near.emoji+' '+ch.near.name;if(t._k!==s){t.key.textContent=s;t._k=s}}
   t.key.classList.toggle('on',!!showKey);
-  if(ch.mg)mgRender(ch)
+  if(ch.mg)mgRender(ch);else if(ch.local&&MGP.el.classList.contains('on'))hidePanel()
  }
 }
 
@@ -943,18 +1154,21 @@ function updateChefTags(){
 function clearWorld(){
  for(const ch of G.chefs){scene.remove(ch.root);scene.remove(ch.nav.beacon);scene.remove(ch.nav.pivot)}
  for(const c of G.customers)scene.remove(c.rig.g);
- G.chefs=[];G.customers=[];G.me=null;tagsEl.innerHTML='';
+ G.chefs=[];G.customers=[];G.me=null;tagsEl.innerHTML='';hidePanel();
  for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.ringMat.emissiveIntensity=0;s.pan.position.x=0}}
 }
 function startGame(cfg){
  clearWorld();const n=cfg.names.length;
+ const level=LEVELS[cfg.level]?cfg.level:'city',diff=DIFFS[cfg.diff]?cfg.diff:'normal',D=DIFFS[diff];
+ menu=LEVELS[level].menu;applyLevel(level);_pv='';
  for(let i=0;i<n;i++){
   const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
-  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
+  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
  G.me=G.chefs[cfg.me];
- Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||4+2*n,maxConc:n+1,spawnT:1.2,nextId:1,evts:[]});
+ Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||D.total(n),maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],level,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
+ $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
  $('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud()
 }
@@ -964,43 +1178,56 @@ function setPaused(v){
 }
 function endGame(){
  G.active=false;G.paused=false;
- const data={score:G.score,served:G.served,lost:G.lost,total:G.total,res:G.chefs.map(c=>({name:c.name,served:c.served,hex:c.hex}))};
+ const data={score:G.score,served:G.served,lost:G.lost,total:G.total,level:G.level,diff:G.diff,win:G.served>=Math.ceil(G.total*WIN_RATIO),res:G.chefs.map(c=>({name:c.name,served:c.served,washed:c.washed,hex:c.hex}))};
  if(net.guests.length){const s=snapshot();for(const c of net.guests){try{c.send(s);c.send({t:'end',data})}catch(e){}}}
  showEnd(data)
 }
 function showEnd(d){
- $('btnPause').classList.remove('on');$('pausecard').style.display='none';
+ $('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();
  for(const ch of G.chefs){ch.nav.beacon.visible=false;ch.nav.pivot.visible=false;ch.tag.key.classList.remove('on')}
- const ratio=d.served/d.total,emoji=ratio>=.85?'🏆':ratio>=.5?'👨‍🍳':'🔋';
- const verdict=ratio>=.85?'เชฟระดับมิชลิน!':ratio>=.5?'เชฟฝีมือดี!':'ฝึกอีกนิดแล้วกลับมาเปิดร้านใหม่!';
+ const win=!!d.win,ratio=d.served/d.total,L=LEVELS[d.level]||LEVELS.city,D=DIFFS[d.diff]||DIFFS.normal;
+ const emoji=win?(ratio>=.85?'🏆':'🎉'):'🔋';
+ const verdict=win?(ratio>=.85?'เชฟระดับมิชลิน!':'ผ่านด่านแล้ว เก่งมาก!'):`ต้องเสิร์ฟอย่างน้อย ${Math.ceil(d.total*WIN_RATIO)} จานถึงจะผ่านด่าน — ลองใหม่อีกครั้ง!`;
  const isHost=G.host;
- const mine=d.res[G.me?G.me.i:0],served=mine?mine.served:0;
- if(served>0)api('earn',{served}).then(j=>{const el=$('earnnote');if(!el)return;if(j&&j.ok){applyWallet(j);el.textContent=`🪙 ได้เหรียญ +${j.granted}${j.granted<served*COIN_PER_DISH?' (ถึงเพดานต่อช่วงเวลา)':''} · รวม ${wallet.coins}`}else el.textContent='บันทึกเหรียญไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
- $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>ปิดกะเรียบร้อย!</h1><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
- <p class="note" id="earnnote">${served>0?'🪙 กำลังบันทึกเหรียญ…':'🪙 ไม่ได้เสิร์ฟจานไหนเลย จึงไม่ได้เหรียญ'}</p>
- <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน</span></div>`).join('')}</div>
+ const mine=d.res[G.me?G.me.i:0]||{served:0,washed:0},served=mine.served|0,washed=mine.washed|0,work=served+washed>0;
+ if(work)api('earn',{served,washed,total:d.total,diff:d.diff,level:d.level,win}).then(j=>{const el=$('earnnote');if(!el)return;
+  if(j&&j.ok){applyWallet(j);el.innerHTML=`🪙 +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''} · รวม 🪙 ${wallet.coins} · 🍬 ${wallet.candy}`}
+  else el.textContent='บันทึกรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
+ const hint=win&&d.level==='snow'?(Date.now()<XMAS_END?'ด่านหิมะคริสต์มาส: ชนะแล้วได้ Candy 🍬 ไปแลกชุดซานต้าที่ร้านค้า':'ช่วงคริสต์มาสจบแล้ว จึงไม่ได้ Candy'):'';
+ $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>${win?'ผ่านด่าน!':'ไม่ผ่านด่าน'}</h1><div class="sub">${L.emoji} ${esc(L.name)} · ${D.emoji} ${D.label}</div><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
+ <p class="note" id="earnnote">${work?(win?'🪙 กำลังบันทึกรางวัล…':'🪙 กำลังบันทึกเหรียญ…'):'🪙 ไม่ได้ลงมือทำอะไรเลย จึงไม่ได้รางวัล'}</p>${hint?`<p class="note">${hint}</p>`:''}
+ <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน · ล้าง ${c.washed|0} ใบ</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับเมนู'}</button></div></div>`;
  $('overlay').style.display='grid';
- if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false})};
+ if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else{const lv=LEVELS[d.level]&&LEVELS[d.level].open()?d.level:'city';startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false,level:lv,diff:d.diff})}};
  $('tomenu').onclick=()=>showMenu()
 }
 
 /* ================= MENU / ROOM / LOBBY SCREENS ================= */
+function chipsHTML(level,diff,id){
+ return `<div class="lbl">ด่าน</div><div class="chips" data-k="${id}lv">${Object.values(LEVELS).map(L=>`<button data-lv="${L.id}" class="${level===L.id?'on':''} ${L.open()?'':'lock'}">${L.emoji} ${L.name}${L.open()?'':' (จบแล้ว)'}</button>`).join('')}</div>
+ <div class="lbl">ความยาก</div><div class="chips" data-k="${id}df">${Object.entries(DIFFS).map(([k,D])=>`<button data-df="${k}" class="${diff===k?'on':''}">${D.emoji} ${D.label}</button>`).join('')}</div>
+ <p class="note" style="margin:8px 0 0">${LEVELS[level].emoji} ${LEVELS[level].desc}<br>${DIFFS[diff].emoji} ${DIFFS[diff].desc}</p>`
+}
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
  netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';
  prof.name=accName();
  const ov=$('overlay');ov.style.display='grid';
- ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">เลือกโหมดการเล่น</div>
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">ผ่านด่านเพื่อรับเหรียญ · ช่วยกันล้างจานให้ทัน!</div>
  <div class="acc"><span>👤 ${esc(prof.name)}</span><a href="#" id="logout">ออกจากระบบ</a></div>
+ ${chipsHTML(pref.level,pref.diff,'m')}
+ <div class="lbl">โหมดการเล่น</div>
  <div class="modes"><button data-m="solo"><b>Solo</b><small>1 คน</small></button><button data-m="duo"><b>Duo</b><small>2 คน ออนไลน์</small></button><button data-m="team"><b>Team</b><small>3–4 คน ออนไลน์</small></button></div>
  <button class="ghost" id="shopbtn" style="width:100%;margin-top:6px">🛒 ร้านค้าสกิน · 🪙 ${wallet.coins}</button>
  <p class="err">${msg?esc(msg):''}</p></div>`;
  $('logout').onclick=e=>{e.preventDefault();doLogout()};
  $('shopbtn').onclick=()=>{syncBalance().then(()=>showShop())};
+ ov.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(!LEVELS[b.dataset.lv].open())return;pref.level=b.dataset.lv;savePref();showMenu(msg)});
+ ov.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{pref.diff=b.dataset.df;savePref();showMenu(msg)});
  ov.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{
-  if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],skins:[wallet.skin],me:0,host:true,online:false});
+  if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],skins:[wallet.skin],me:0,host:true,online:false,level:pref.level,diff:pref.diff});
   else showRoom(b.dataset.m)
  })
 }
@@ -1036,9 +1263,12 @@ function showLobby(){
  ov.innerHTML=`<div class="dialog"><div class="sub">${MODES[v.mode].label}</div><div class="lbl">เลขห้อง</div><div class="bigcode">${esc(v.code)}</div>
  <div class="sub">ส่งเลขนี้ให้เพื่อนเพื่อเข้าร่วม · ${v.names.length}/${v.max} คน</div>
  <div class="res">${v.names.map((n,i)=>`<div style="--c:${HEX[i]}"><span>P${i+1} ${esc(n)}${i===0?' 👑':''}</span><span>${i===v.you?'คุณ':''}</span></div>`).join('')}</div>
+ ${v.host?chipsHTML(v.level,v.diff,'l'):`<p class="note"><b>${LEVELS[v.level]?LEVELS[v.level].emoji+' '+LEVELS[v.level].name:''}</b> · <b>${DIFFS[v.diff]?DIFFS[v.diff].emoji+' '+DIFFS[v.diff].label:''}</b></p>`}
  <p class="note">${v.host?(ready?'พร้อมเริ่มได้เลย':`ต้องมีอย่างน้อย ${v.min} คน`):'รอหัวห้องกดเริ่มเกม…'}</p>
  <div class="btns">${v.host?`<button id="lstart" ${ready?'':'disabled'}>เริ่มเกม</button>`:''}<button class="ghost" id="lleave">ออกจากห้อง</button></div></div>`;
- if(v.host)$('lstart').onclick=hostStart;
+ if(v.host){$('lstart').onclick=hostStart;
+  ov.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(!LEVELS[b.dataset.lv].open())return;net.lobby.level=pref.level=b.dataset.lv;savePref();broadcastLobby()});
+  ov.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{net.lobby.diff=pref.diff=b.dataset.df;savePref();broadcastLobby()})}
  $('lleave').onclick=()=>showMenu()
 }
 $('resume').onclick=()=>setPaused(false);
@@ -1069,6 +1299,9 @@ function fit(){
 }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();
 let last=performance.now(),T=0;
+let _pv='';
+function updatePlateViz(){const P=G.plates,key=P.clean+','+P.dirty;if(key===_pv)return;_pv=key;
+ setStack(shelfStack,P.clean);let i=0;for(const s of stations)if(s.type==='sink'){setStack(s.stack,i===0?Math.ceil(P.dirty/2):Math.floor(P.dirty/2));i++}}
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min((now-last)/1000,.05);last=now;
@@ -1076,13 +1309,15 @@ function frame(now){
  if(G.active){
   if(G.host){if(play)hostSim(dt);netTick(dt)}else guestStep(dt);
   for(const ch of G.chefs)if(!ch.gone)animChef(ch,dt,T);
-  visCustomers(dt);applyFx();updateNav(T);updateChefTags();updateCustTags()
+  visCustomers(dt);applyFx();updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
  }
- updateCars(dt);
+ updateCars(dt);if(play)updateXmas(dt,T);
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
-initAuth().then(async()=>{if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')});
+(async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access);return}
+ await initAuth();if(link&&await handleAuthLink(link))return;
+ if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
 window.__G=G;window.__net=net;
 </script>
 </body>
