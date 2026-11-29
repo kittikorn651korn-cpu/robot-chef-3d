@@ -350,8 +350,8 @@ const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','wa
 const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[]};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
 const prof={name:''};try{prof.name=localStorage.getItem('rc_name')||''}catch(e){}
-/* ================= WALLET / SHOP ================= */
-const SHOP=window.SHOP_CONFIG||{};      // { topupUrl, balanceUrl } — ดูคู่มือเชื่อมระบบชำระเงิน
+/* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
+const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
 const RATE=7;                            // 1 บาท = 7 เหรียญ
 const PACKS=[20,50,100,300],COIN_PER_DISH=10;
 const wallet={coins:0,owned:['classic','chef'],skin:'classic',uid:''};
@@ -360,17 +360,25 @@ try{const w=JSON.parse(localStorage.getItem('rc_wallet')||'{}');
  if(Array.isArray(w.owned))wallet.owned=[...new Set([...wallet.owned,...w.owned.filter(id=>SKINS.some(s=>s.id===id))])];
  if(w.skin)wallet.skin=w.skin;wallet.uid=w.uid||''}catch(e){}
 if(!wallet.owned.includes(wallet.skin))wallet.skin='classic';
-if(!wallet.uid)wallet.uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+if(!/^[A-Za-z0-9_-]{8,64}$/.test(wallet.uid))wallet.uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function saveWallet(){try{localStorage.setItem('rc_wallet',JSON.stringify(wallet))}catch(e){}}
-async function syncBalance(){
- if(!SHOP.balanceUrl)return;
- try{const r=await fetch(SHOP.balanceUrl+(SHOP.balanceUrl.includes('?')?'&':'?')+'uid='+encodeURIComponent(wallet.uid));const j=await r.json();if(j&&j.coins>0){wallet.coins+=Math.floor(j.coins);saveWallet()}}catch(e){}
+function applyWallet(j){
+ if(!j||typeof j.coins!=='number')return false;
+ wallet.coins=j.coins;if(Array.isArray(j.owned))wallet.owned=j.owned.filter(id=>SKINS.some(s=>s.id===id));
+ if(j.skin&&wallet.owned.includes(j.skin))wallet.skin=j.skin;saveWallet();return true
 }
+async function api(action,extra){          // returns parsed JSON (even for server-side errors) or null if unreachable
+ if(!SHOP.apiUrl)return null;
+ try{const r=await fetch(SHOP.apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,uid:wallet.uid,...extra})});return await r.json()}
+ catch(e){return null}
+}
+async function syncBalance(){const j=await api('get');if(j&&j.ok)applyWallet(j);return !!(j&&j.ok)}
 async function startTopup(baht){
- if(!SHOP.topupUrl)return 'ยังไม่ได้เชื่อมระบบชำระเงิน จึงยังเติมเงินจริงไม่ได้';
- try{const r=await fetch(SHOP.topupUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:wallet.uid,baht,coins:baht*RATE})});
-  const j=await r.json();if(j&&j.url){location.href=j.url;return ''}return 'ไม่ได้รับลิงก์ชำระเงินจากระบบ'}
- catch(e){return 'เชื่อมต่อระบบชำระเงินไม่ได้'}
+ const j=await api('topup',{baht,return_url:location.href});
+ if(!j)return 'เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้';
+ if(j.url){location.href=j.url;return ''}
+ if(j.error==='payment_not_configured')return 'ร้านยังไม่เปิดรับชำระเงิน (เจ้าของเกมยังไม่ได้ตั้งค่าบัญชีรับเงิน)';
+ return 'สร้างรายการชำระเงินไม่สำเร็จ ('+(j.error||'error')+')'
 }
 let shopTab='skins';
 function showShop(note){
@@ -382,19 +390,33 @@ function showShop(note){
  ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal">🪙 ${wallet.coins}</div></div>
  <div class="sub">อัตราแลก 1 บาท = ${RATE} เหรียญ · เสิร์ฟ 1 จานได้ ${COIN_PER_DISH} เหรียญ</div>
  <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
- ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">${SHOP.topupUrl?'ชำระผ่านระบบของร้าน แล้วเหรียญจะเข้าบัญชีอัตโนมัติ':'⚠️ ยังไม่ได้เชื่อมระบบชำระเงิน ปุ่มเติมเงินจะใช้งานได้เมื่อตั้งค่า SHOP_CONFIG.topupUrl'}</p>`}
+ ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
  <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
+ const err=m=>{$('serr').textContent=m};
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;showShop()});
- ov.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{wallet.skin=b.dataset.eq;saveWallet();showShop()});
- ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+ ov.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{
+  const j=await api('equip',{skin:b.dataset.eq});if(j&&j.ok){applyWallet(j);showShop()}else err('เปลี่ยนสกินไม่สำเร็จ')});
+ ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{
   const s=skinById(b.dataset.buy);
-  if(wallet.coins<s.price){showShop('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — เติมเงินหรือเล่นเกมเพื่อสะสมเหรียญ');return}
-  wallet.coins-=s.price;wallet.owned.push(s.id);wallet.skin=s.id;saveWallet();showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')
+  if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — เติมเงินหรือเล่นเกมเพื่อสะสมเหรียญ');return}
+  const j=await api('buy',{skin:s.id});
+  if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
+  if(j.ok){applyWallet(j);showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')}
+  else if(j.error==='not_enough_coins'){await syncBalance();showShop('เหรียญไม่พอ')}
+  else err('ซื้อไม่สำเร็จ ('+(j.error||'error')+')')
  });
- ov.querySelectorAll('[data-baht]').forEach(b=>b.onclick=async()=>{const m=await startTopup(+b.dataset.baht);if(m)$('serr').textContent=m});
+ ov.querySelectorAll('[data-baht]').forEach(b=>b.onclick=async()=>{b.disabled=true;err('กำลังสร้างรายการชำระเงิน…');const m=await startTopup(+b.dataset.baht);err(m);b.disabled=false});
  $('sback').onclick=()=>showMenu()
 }
-syncBalance();
+async function handleReturn(){            // came back from the payment page
+ const q=new URLSearchParams(location.search),t=q.get('topup');if(!t)return;
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ shopTab='topup';
+ if(t==='cancel'){showShop('ยกเลิกการชำระเงิน');return}
+ showShop('กำลังตรวจสอบการชำระเงิน…');const before=wallet.coins;
+ for(let i=0;i<8;i++){await syncBalance();if(wallet.coins>before)break;await new Promise(r=>setTimeout(r,2000))}
+ shopTab='skins';showShop(wallet.coins>before?'ชำระเงินสำเร็จ! เหรียญเข้าบัญชีแล้ว':'ยังไม่พบยอดชำระ ถ้าชำระแล้วให้รอสักครู่แล้วเปิดร้านค้าอีกครั้ง')
+}
 const cleanName=(n,i)=>String(n||'').trim().slice(0,10)||('เชฟ '+(i+1));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rd=(v,n=2)=>{const m=10**n;return Math.round(v*m)/m};
@@ -859,9 +881,10 @@ function showEnd(d){
  const ratio=d.served/d.total,emoji=ratio>=.85?'🏆':ratio>=.5?'👨‍🍳':'🔋';
  const verdict=ratio>=.85?'เชฟระดับมิชลิน!':ratio>=.5?'เชฟฝีมือดี!':'ฝึกอีกนิดแล้วกลับมาเปิดร้านใหม่!';
  const isHost=G.host;
- const mine=d.res[G.me?G.me.i:0],earn=(mine?mine.served:0)*COIN_PER_DISH;if(earn>0){wallet.coins+=earn;saveWallet()}
+ const mine=d.res[G.me?G.me.i:0],served=mine?mine.served:0;
+ if(served>0)api('earn',{served}).then(j=>{const el=$('earnnote');if(!el)return;if(j&&j.ok){applyWallet(j);el.textContent=`🪙 ได้เหรียญ +${j.granted}${j.granted<served*COIN_PER_DISH?' (ถึงเพดานต่อช่วงเวลา)':''} · รวม ${wallet.coins}`}else el.textContent='บันทึกเหรียญไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
  $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>ปิดกะเรียบร้อย!</h1><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
- <p class="note">🪙 เหรียญที่ได้: +${earn} (รวม ${wallet.coins})</p>
+ <p class="note" id="earnnote">${served>0?'🪙 กำลังบันทึกเหรียญ…':'🪙 ไม่ได้เสิร์ฟจานไหนเลย จึงไม่ได้เหรียญ'}</p>
  <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับเมนู'}</button></div></div>`;
@@ -967,6 +990,7 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 showMenu();
+syncBalance();handleReturn();
 window.__G=G;window.__net=net;
 </script>
 </body>
