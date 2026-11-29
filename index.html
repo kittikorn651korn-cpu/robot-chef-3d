@@ -89,6 +89,19 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .err{color:#ffb3aa;font-size:13px;min-height:18px}
 .bigcode{font-size:44px;font-weight:900;letter-spacing:10px;color:var(--gold);margin:4px 0}
 .dialog button:disabled{opacity:.45;cursor:not-allowed}
+.dialog.wide{width:min(660px,100%)}
+.shophead{display:flex;justify-content:space-between;align-items:center;gap:10px}.shophead h1{margin:0}
+.wal{background:#12202f;border:1px solid #3d566c;border-radius:999px;padding:6px 14px;font-weight:900;color:var(--gold)}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0;text-align:center}
+.sk{background:#12202f;border:2px solid #3d566c;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.sk.eq{border-color:var(--gold)}
+.sk small{color:#9fb5c9;font-size:11px}
+.sw{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:26px;border:2px solid #fff6}
+.dialog .sk button{font-size:13px;padding:8px 12px;margin-top:4px}.dialog .sk button.no{background:#3a4a5a;color:#c0ccd6}
+.tg2{margin-top:4px;color:var(--mint);font-weight:900;font-size:13px}
+.packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.dialog .pk{display:flex;flex-direction:column;gap:2px;padding:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
+.pk b{font-size:22px}.pk span{color:var(--gold);font-weight:800;font-size:14px}
 /* touch controls */
 #touchUI{display:none}
 body.touch #touchUI{display:block}
@@ -262,16 +275,35 @@ makeStove(-6.8,-7.3);makeStove(-2.6,-7.3);makeBoard(1.8,-7.3);makeBoard(6.0,-7.3
 makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,.9);
 
 /* ---------- robot & customer rigs ---------- */
-function makeRobot(color){
+const SKINS=[
+ {id:'classic',name:'Classic',desc:'ชุดมาตรฐาน',price:0,body:0xe8eff0,head:0xf1f4f1,accent:null,sw:['#e8eff0','#3f8da8']},
+ {id:'chef',name:'เชฟขาว',desc:'หมวกเชฟสุดคลาสสิก',price:0,body:0xffffff,head:0xffffff,accent:0xd94f4f,hat:'toque',sw:['#ffffff','#d94f4f']},
+ {id:'sakura',name:'ซากุระ',desc:'โทนชมพูหวาน',price:140,body:0xffd3e0,head:0xffe6ee,accent:0xe0668d,sw:['#ffd3e0','#e0668d']},
+ {id:'tomyum',name:'ต้มยำ',desc:'แดงส้มเผ็ดร้อน',price:140,body:0xe0643c,head:0xf08a4b,accent:0xffd24a,sw:['#e0643c','#ffd24a']},
+ {id:'ice',name:'น้ำแข็ง',desc:'ฟ้าใสเย็นสบาย',price:210,body:0xbfe6f5,head:0xe3f6ff,accent:0x4aa8d8,metal:.1,sw:['#bfe6f5','#4aa8d8']},
+ {id:'midnight',name:'มิดไนท์',desc:'ดำเงาแสงนีออน',price:210,body:0x26303d,head:0x2f3b4b,accent:0x57d9ed,emissive:0x57d9ed,sw:['#26303d','#57d9ed']},
+ {id:'neon',name:'นีออน',desc:'เรืองแสงเขียว',price:280,body:0x1f2d24,head:0x2b3d31,accent:0x6bff8f,emissive:0x6bff8f,hat:'toque2',sw:['#1f2d24','#6bff8f']},
+ {id:'gold',name:'ราชาทองคำ',desc:'โลหะทอง พร้อมมงกุฎ',price:350,body:0xd9a82e,head:0xe8bd4a,accent:0xfff0a0,metal:.9,rough:.25,hat:'crown',sw:['#d9a82e','#fff0a0']}];
+const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
+function makeRobot(color,skin){
+ const SK=skin||SKINS[0];
  const root=new THREE.Group();
- const accent=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.2});
+ const pcol=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.2});            // player colour (ring + antenna ball)
+ const accent=SK.accent==null?pcol:new THREE.MeshStandardMaterial({color:SK.accent,roughness:SK.rough||.4,metalness:SK.metal||.2,emissive:SK.emissive||0,emissiveIntensity:SK.emissive?.6:0});
+ const bodyM=mat(SK.body,SK.rough||.38,SK.metal==null?.35:SK.metal),headM=mat(SK.head,SK.rough||.45,SK.metal==null?.2:Math.min(SK.metal,.6));
  const torso=new THREE.Group();root.add(torso);
- box(torso,0,1.02,0,.92,.95,.62,mat(0xe8eff0,.38,.35));box(torso,0,1.05,.33,.48,.35,.05,accent);
+ box(torso,0,1.02,0,.92,.95,.62,bodyM);box(torso,0,1.05,.33,.48,.35,.05,accent);
  const head=new THREE.Group();head.position.set(0,1.85,0);torso.add(head);
- const hm=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.78),M.white);hm.position.y=.2;hm.castShadow=true;head.add(hm);
+ const hm=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.78),headM);hm.position.y=.2;hm.castShadow=true;head.add(hm);
  box(head,0,.18,.405,.72,.34,.04,M.dark,false);
- for(const x of [-.2,.2])sphere(head,x,.2,.44,.075,mat(0x57d9ed,.25,.2));
- cyl(head,0,.72,0,.045,.045,.25,M.steel);sphere(head,0,.86,0,.11,accent);
+ const eyeM=SK.emissive?new THREE.MeshStandardMaterial({color:SK.accent,emissive:SK.emissive,emissiveIntensity:1}):mat(0x57d9ed,.25,.2);
+ for(const x of [-.2,.2])sphere(head,x,.2,.44,.075,eyeM);
+ if(!SK.hat){cyl(head,0,.72,0,.045,.045,.25,M.steel);sphere(head,0,.86,0,.11,pcol)}
+ else{
+  if(SK.hat==='crown'){const cm=mat(0xffd24a,.25,.9);cyl(head,0,.66,0,.36,.4,.16,cm);for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=new THREE.Mesh(new THREE.ConeGeometry(.09,.24,8),cm);c.position.set(Math.sin(a)*.3,.86,Math.cos(a)*.3);c.castShadow=true;head.add(c)}}
+  else{const hmM=SK.hat==='toque2'?mat(0x1f2d24,.5):M.white;cyl(head,0,.76,0,.3,.34,.34,hmM);sphere(head,0,1.0,0,.38,hmM);cyl(head,0,.62,0,.36,.36,.08,accent)}
+  sphere(head,0,1.42,0,.1,pcol)
+ }
  const arms=[];
  for(const x of [-.62,.62]){const p=new THREE.Group();p.position.set(x,1.35,0);torso.add(p);cyl(p,0,-.28,0,.14,.14,.52,M.steel);sphere(p,0,-.57,.03,.17,accent);arms.push(p)}
  const legs=[];
@@ -282,10 +314,10 @@ function makeRobot(color){
  const food=sphere(plate,0,.12,0,.2,mat(0xf1d88a));food.scale.y=.6;plate.visible=false;
  return {root,head,arms,legs,crate,plate,food}
 }
-const SHIRTS=[0x557b9b,0x9b5f7a,0x6a9b57,0xb98a4a,0x7a65a8,0x4f9a96],SKINS=[0xe4b58b,0xc58c63,0xf0cba5];
+const SHIRTS=[0x557b9b,0x9b5f7a,0x6a9b57,0xb98a4a,0x7a65a8,0x4f9a96],SKIN_TONES=[0xe4b58b,0xc58c63,0xf0cba5];
 function makeCustomer(){
  const g=new THREE.Group();const pick=a=>a[Math.floor(Math.random()*a.length)];
- box(g,0,.95,0,.72,.9,.48,mat(pick(SHIRTS)));sphere(g,0,1.72,0,.42,mat(pick(SKINS)));
+ box(g,0,.95,0,.72,.9,.48,mat(pick(SHIRTS)));sphere(g,0,1.72,0,.42,mat(pick(SKIN_TONES)));
  sphere(g,-.15,1.8,.34,.055,M.dark);sphere(g,.15,1.8,.34,.055,M.dark);box(g,0,2.18,0,.75,.12,.55,mat(0x34485c));
  const legs=[];for(const x of [-.19,.19])legs.push(box(g,x,.28,0,.19,.55,.22,M.dark));
  return {g,legs}
@@ -318,6 +350,51 @@ const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','wa
 const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[]};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
 const prof={name:''};try{prof.name=localStorage.getItem('rc_name')||''}catch(e){}
+/* ================= WALLET / SHOP ================= */
+const SHOP=window.SHOP_CONFIG||{};      // { topupUrl, balanceUrl } — ดูคู่มือเชื่อมระบบชำระเงิน
+const RATE=7;                            // 1 บาท = 7 เหรียญ
+const PACKS=[20,50,100,300],COIN_PER_DISH=10;
+const wallet={coins:0,owned:['classic','chef'],skin:'classic',uid:''};
+try{const w=JSON.parse(localStorage.getItem('rc_wallet')||'{}');
+ if(typeof w.coins==='number')wallet.coins=Math.max(0,Math.floor(w.coins));
+ if(Array.isArray(w.owned))wallet.owned=[...new Set([...wallet.owned,...w.owned.filter(id=>SKINS.some(s=>s.id===id))])];
+ if(w.skin)wallet.skin=w.skin;wallet.uid=w.uid||''}catch(e){}
+if(!wallet.owned.includes(wallet.skin))wallet.skin='classic';
+if(!wallet.uid)wallet.uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function saveWallet(){try{localStorage.setItem('rc_wallet',JSON.stringify(wallet))}catch(e){}}
+async function syncBalance(){
+ if(!SHOP.balanceUrl)return;
+ try{const r=await fetch(SHOP.balanceUrl+(SHOP.balanceUrl.includes('?')?'&':'?')+'uid='+encodeURIComponent(wallet.uid));const j=await r.json();if(j&&j.coins>0){wallet.coins+=Math.floor(j.coins);saveWallet()}}catch(e){}
+}
+async function startTopup(baht){
+ if(!SHOP.topupUrl)return 'ยังไม่ได้เชื่อมระบบชำระเงิน จึงยังเติมเงินจริงไม่ได้';
+ try{const r=await fetch(SHOP.topupUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:wallet.uid,baht,coins:baht*RATE})});
+  const j=await r.json();if(j&&j.url){location.href=j.url;return ''}return 'ไม่ได้รับลิงก์ชำระเงินจากระบบ'}
+ catch(e){return 'เชื่อมต่อระบบชำระเงินไม่ได้'}
+}
+let shopTab='skins';
+function showShop(note){
+ const ov=$('overlay');ov.style.display='grid';
+ const skins=SKINS.map(s=>{const own=wallet.owned.includes(s.id),eq=wallet.skin===s.id;
+  return `<div class="sk ${eq?'eq':''}"><div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${
+   own?(eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`):`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${s.price/RATE}</small></button>`}</div>`}).join('');
+ const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal">🪙 ${wallet.coins}</div></div>
+ <div class="sub">อัตราแลก 1 บาท = ${RATE} เหรียญ · เสิร์ฟ 1 จานได้ ${COIN_PER_DISH} เหรียญ</div>
+ <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
+ ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">${SHOP.topupUrl?'ชำระผ่านระบบของร้าน แล้วเหรียญจะเข้าบัญชีอัตโนมัติ':'⚠️ ยังไม่ได้เชื่อมระบบชำระเงิน ปุ่มเติมเงินจะใช้งานได้เมื่อตั้งค่า SHOP_CONFIG.topupUrl'}</p>`}
+ <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
+ ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;showShop()});
+ ov.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{wallet.skin=b.dataset.eq;saveWallet();showShop()});
+ ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+  const s=skinById(b.dataset.buy);
+  if(wallet.coins<s.price){showShop('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — เติมเงินหรือเล่นเกมเพื่อสะสมเหรียญ');return}
+  wallet.coins-=s.price;wallet.owned.push(s.id);wallet.skin=s.id;saveWallet();showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')
+ });
+ ov.querySelectorAll('[data-baht]').forEach(b=>b.onclick=async()=>{const m=await startTopup(+b.dataset.baht);if(m)$('serr').textContent=m});
+ $('sback').onclick=()=>showMenu()
+}
+syncBalance();
 const cleanName=(n,i)=>String(n||'').trim().slice(0,10)||('เชฟ '+(i+1));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rd=(v,n=2)=>{const m=10**n;return Math.round(v*m)/m};
@@ -334,7 +411,7 @@ function hostRoom(code,mode){
   const peer=new Peer(PID(code),peerOpts());net.peer=peer;let ok=false;
   const to=setTimeout(()=>{if(!ok)rej('timeout')},10000);
   peer.on('open',()=>{ok=true;clearTimeout(to);net.role='host';net.code=code;
-   net.lobby={mode,max:MODES[mode].max,min:MODES[mode].min,players:[{name:cleanName(prof.name,0),conn:null}],started:false};
+   net.lobby={mode,max:MODES[mode].max,min:MODES[mode].min,players:[{name:cleanName(prof.name,0),skin:wallet.skin,conn:null}],started:false};
    peer.on('connection',onGuest);res()});
   peer.on('error',e=>{if(!ok){clearTimeout(to);rej(e.type==='unavailable-id'?'taken':e.type)}else console.warn(e)})
  })})
@@ -346,7 +423,7 @@ function joinRoom(code){
   const to=setTimeout(()=>fail('ไม่พบห้อง หรือเชื่อมต่อไม่ได้'),12000);
   peer.on('error',e=>fail(e.type==='peer-unavailable'?'ไม่พบห้องเลขนี้':'เชื่อมต่อไม่ได้ ('+e.type+')'));
   peer.on('open',()=>{const conn=peer.connect(PID(code),{reliable:true});net.conn=conn;
-   conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);net.role='guest';net.code=code;conn.send({t:'hello',name:cleanName(prof.name,0)});res()});
+   conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);net.role='guest';net.code=code;conn.send({t:'hello',name:cleanName(prof.name,0),skin:wallet.skin});res()});
    conn.on('data',onHostMsg);conn.on('close',onHostGone)})
  })})
 }
@@ -365,7 +442,7 @@ function onGuest(conn){
   if(d.t==='hello'){
    if(conn._p)return;
    if(L.started||L.players.length>=L.max){try{conn.send({t:'reject',reason:L.started?'เกมเริ่มไปแล้ว':'ห้องเต็มแล้ว'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},400);return}
-   const p={name:cleanName(d.name,L.players.length),conn};L.players.push(p);conn._p=p;net.guests.push(conn);broadcastLobby();return
+   const p={name:cleanName(d.name,L.players.length),skin:skinById(d.skin).id,conn};L.players.push(p);conn._p=p;net.guests.push(conn);broadcastLobby();return
   }
   const p=conn._p;if(!p||!G.active||!G.host)return;
   const ch=G.chefs[L.players.indexOf(p)];if(!ch||ch.gone)return;
@@ -384,7 +461,7 @@ function onHostMsg(d){
  switch(d.t){
   case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,names:d.names,you:d.you,host:false,code:d.code};if(!G.active)showLobby();break;
   case 'reject':{const r=d.reason;netReset();showRoom('duo',r);break}
-  case 'start':startGame({names:d.names,me:d.me,host:false,online:true,total:d.total});break;
+  case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,total:d.total});break;
   case 's':applySnap(d);break;
   case 'end':G.active=false;showEnd(d.data);break;
  }
@@ -397,9 +474,10 @@ function hostStart(){
  const L=net.lobby;if(!L||L.players.length<L.min)return;
  L.players=L.players.filter(p=>!p.conn||(p.conn&&!p.left));
  L.started=true;const names=L.players.map(p=>p.name),total=4+2*names.length;
- L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,me:i,total})}catch(e){}});
+ const skins=L.players.map(p=>p.skin);
+ L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,skins,me:i,total})}catch(e){}});
  net.guests=L.players.filter(p=>p.conn).map(p=>p.conn);
- startGame({names,me:0,host:true,online:true,total})
+ startGame({names,skins,me:0,host:true,online:true,total})
 }
 function snapshot(){
  const st=stations;
@@ -756,7 +834,7 @@ function clearWorld(){
 function startGame(cfg){
  clearWorld();const n=cfg.names.length;
  for(let i=0;i<n;i++){
-  const rig=makeRobot(COLORS[i]);rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
+  const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
   const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
@@ -781,12 +859,14 @@ function showEnd(d){
  const ratio=d.served/d.total,emoji=ratio>=.85?'🏆':ratio>=.5?'👨‍🍳':'🔋';
  const verdict=ratio>=.85?'เชฟระดับมิชลิน!':ratio>=.5?'เชฟฝีมือดี!':'ฝึกอีกนิดแล้วกลับมาเปิดร้านใหม่!';
  const isHost=G.host;
+ const mine=d.res[G.me?G.me.i:0],earn=(mine?mine.served:0)*COIN_PER_DISH;if(earn>0){wallet.coins+=earn;saveWallet()}
  $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>ปิดกะเรียบร้อย!</h1><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
+ <p class="note">🪙 เหรียญที่ได้: +${earn} (รวม ${wallet.coins})</p>
  <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับเมนู'}</button></div></div>`;
  $('overlay').style.display='grid';
- if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else startGame({names:[G.me.name],me:0,host:true,online:false})};
+ if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false})};
  $('tomenu').onclick=()=>showMenu()
 }
 
@@ -798,11 +878,13 @@ function showMenu(msg){
  ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D</h1><div class="sub">เลือกโหมดการเล่น</div>
  <div class="lbl">ชื่อเชฟของคุณ</div><input class="ti" id="pname" maxlength="10" placeholder="ชื่อเชฟ" value="${esc(prof.name)}">
  <div class="modes"><button data-m="solo"><b>Solo</b><small>1 คน</small></button><button data-m="duo"><b>Duo</b><small>2 คน ออนไลน์</small></button><button data-m="team"><b>Team</b><small>3–4 คน ออนไลน์</small></button></div>
+ <button class="ghost" id="shopbtn" style="width:100%;margin-top:6px">🛒 ร้านค้าสกิน · 🪙 ${wallet.coins}</button>
  <p class="err">${msg?esc(msg):''}</p></div>`;
  const inp=$('pname');inp.addEventListener('input',()=>{prof.name=inp.value;saveName()});
+ $('shopbtn').onclick=()=>{prof.name=inp.value;saveName();syncBalance().then(()=>showShop())};
  ov.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{
   prof.name=inp.value;saveName();
-  if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],me:0,host:true,online:false});
+  if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],skins:[wallet.skin],me:0,host:true,online:false});
   else showRoom(b.dataset.m)
  })
 }
