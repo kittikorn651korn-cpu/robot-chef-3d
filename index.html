@@ -115,6 +115,33 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .badge{background:#e0534d;color:#fff;font-size:10px;font-weight:900;border-radius:6px;padding:2px 7px;letter-spacing:1px}
 .sk .cdn{font-size:11px;color:#ffb3aa}
 .wal2{display:flex;gap:8px}
+.hubhead{display:flex;gap:14px;align-items:center;text-align:left;background:#12202f;border:1px solid #3d566c;border-radius:16px;padding:12px 14px;margin-top:10px}
+.av{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;border:3px solid var(--gold);flex:none}
+.av.big{width:96px;height:96px;font-size:46px;margin:0 auto}
+.lvb{position:absolute;right:-8px;bottom:-4px;background:var(--gold);color:#273344;font-weight:900;font-size:12px;border-radius:9px;padding:1px 7px;border:2px solid #182a3e}
+.hubinfo{flex:1;min-width:0}.hubinfo .nm2{font-size:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpbar{height:10px;border-radius:5px;background:#0c1825;border:1px solid #3d566c;overflow:hidden;margin-top:6px}
+.xpbar b{display:block;height:100%;background:linear-gradient(90deg,#7fe0b2,#ffd24a)}
+.xpt{font-size:11px;color:#9fb5c9;margin-top:4px}
+.hubgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.dialog .hubgrid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 8px;background:#223a50;color:#fff;border:2px solid #3d566c;position:relative}
+.dialog .hubgrid button small{font-weight:600;font-size:11px;color:#a8bbcb}
+.dialog .hubgrid button.play{grid-column:1/-1;background:var(--gold);color:#273344;border-color:#fff8;font-size:21px;padding:18px}
+.dialog .hubgrid button.play small{color:#4a5a6c}
+.dot{position:absolute;right:8px;top:8px;background:#e0534d;color:#fff;font-size:11px;font-weight:900;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px;font-style:normal}
+.banner{background:linear-gradient(90deg,#1c3a5a,#23506b);border:1px solid #4b7da0;border-radius:12px;padding:8px 12px;font-size:12px;margin-top:10px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stats3 div{background:#12202f;border:1px solid #3d566c;border-radius:12px;padding:10px 4px}
+.stats3 b{display:block;font-size:20px;color:var(--gold)}.stats3 small{font-size:11px;color:#9fb5c9}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.day{background:#12202f;border:2px solid #3d566c;border-radius:10px;padding:8px 2px;font-size:11px;line-height:1.35}
+.day b{display:block;font-size:13px;color:var(--gold)}.day.done{opacity:.55;border-color:var(--mint)}.day.now{border-color:var(--gold);background:#2d3b25}
+.lvlist{display:grid;gap:6px;max-height:300px;overflow:auto;text-align:left;margin:10px 0;touch-action:pan-y}
+.lvr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#12202f;border-left:5px solid #3d566c;border-radius:9px;padding:7px 12px;font-weight:700;font-size:14px}
+.lvr.got{border-left-color:var(--mint)}.lvr.next{border-left-color:var(--gold);background:#2b3a2a}.lvr small{color:#9fb5c9;font-weight:500}
+.owned{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}.owned .sw{width:42px;height:42px;font-size:18px}.owned .sw.off{opacity:.3}
+.lvup{background:#2d3b25;border:1px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;color:var(--gold)}
+.loglink{display:inline-block;margin-top:6px;color:#9fd3ff;font-size:12px}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .dialog .pk{display:flex;flex-direction:column;gap:2px;padding:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
 .pk b{font-size:22px}.pk span{color:var(--gold);font-weight:800;font-size:14px}
@@ -364,12 +391,12 @@ makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,
 const SKINS=[
  {id:'classic',name:'Classic',desc:'ชุดมาตรฐาน',price:0,body:0xe8eff0,head:0xf1f4f1,accent:null,sw:['#e8eff0','#3f8da8']},
  {id:'chef',name:'เชฟขาว',desc:'หมวกเชฟสุดคลาสสิก',price:0,body:0xffffff,head:0xffffff,accent:0xd94f4f,hat:'toque',sw:['#ffffff','#d94f4f']},
- {id:'sakura',name:'ซากุระ',desc:'โทนชมพูหวาน',price:140,body:0xffd3e0,head:0xffe6ee,accent:0xe0668d,sw:['#ffd3e0','#e0668d']},
- {id:'tomyum',name:'ต้มยำ',desc:'แดงส้มเผ็ดร้อน',price:140,body:0xe0643c,head:0xf08a4b,accent:0xffd24a,sw:['#e0643c','#ffd24a']},
- {id:'ice',name:'น้ำแข็ง',desc:'ฟ้าใสเย็นสบาย',price:210,body:0xbfe6f5,head:0xe3f6ff,accent:0x4aa8d8,metal:.1,sw:['#bfe6f5','#4aa8d8']},
- {id:'midnight',name:'มิดไนท์',desc:'ดำเงาแสงนีออน',price:210,body:0x26303d,head:0x2f3b4b,accent:0x57d9ed,emissive:0x57d9ed,sw:['#26303d','#57d9ed']},
- {id:'neon',name:'นีออน',desc:'เรืองแสงเขียว',price:280,body:0x1f2d24,head:0x2b3d31,accent:0x6bff8f,emissive:0x6bff8f,hat:'toque2',sw:['#1f2d24','#6bff8f']},
- {id:'gold',name:'ราชาทองคำ',desc:'โลหะทอง พร้อมมงกุฎ',price:350,body:0xd9a82e,head:0xe8bd4a,accent:0xfff0a0,metal:.9,rough:.25,hat:'crown',sw:['#d9a82e','#fff0a0']},
+ {id:'sakura',name:'ซากุระ',desc:'โทนชมพูหวาน',price:190,body:0xffd3e0,head:0xffe6ee,accent:0xe0668d,sw:['#ffd3e0','#e0668d']},
+ {id:'tomyum',name:'ต้มยำ',desc:'แดงส้มเผ็ดร้อน',price:190,body:0xe0643c,head:0xf08a4b,accent:0xffd24a,sw:['#e0643c','#ffd24a']},
+ {id:'ice',name:'น้ำแข็ง',desc:'ฟ้าใสเย็นสบาย',price:260,body:0xbfe6f5,head:0xe3f6ff,accent:0x4aa8d8,metal:.1,sw:['#bfe6f5','#4aa8d8']},
+ {id:'midnight',name:'มิดไนท์',desc:'ดำเงาแสงนีออน',price:260,body:0x26303d,head:0x2f3b4b,accent:0x57d9ed,emissive:0x57d9ed,sw:['#26303d','#57d9ed']},
+ {id:'neon',name:'นีออน',desc:'เรืองแสงเขียว',price:330,body:0x1f2d24,head:0x2b3d31,accent:0x6bff8f,emissive:0x6bff8f,hat:'toque2',sw:['#1f2d24','#6bff8f']},
+ {id:'gold',name:'ราชาทองคำ',desc:'โลหะทอง พร้อมมงกุฎ',price:400,body:0xd9a82e,head:0xe8bd4a,accent:0xfff0a0,metal:.9,rough:.25,hat:'crown',sw:['#d9a82e','#fff0a0']},
  {id:'santa',name:'ซานต้าครอส',desc:'ลิมิเต็ด! แลกด้วย Candy จากด่านหิมะ',price:0,candy:12,limited:true,until:'2026-12-25T16:59:59Z',body:0xc62828,head:0xffdcc4,accent:0x9c1c1c,hat:'santa',sw:['#c62828','#ffffff']}];
 const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
 function makeRobot(color,skin){
@@ -601,9 +628,12 @@ const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/funct
 const RATE=7;                            // 1 บาท = 7 เหรียญ
 const PACKS=[20,50,100,300],COIN_PER_DISH=10;   // ตัวเลขจริงคิดที่เซิร์ฟเวอร์
 const saleOpen=s=>!s.until||Date.now()<Date.parse(s.until);
-const wallet={coins:0,candy:0,owned:['classic','chef'],skin:'classic',uid:''};
+const wallet={coins:0,candy:0,xp:0,games:0,wins:0,served_total:0,washed_total:0,streak:0,daily_ready:false,daily_day:1,owned:['classic','chef'],skin:'classic',uid:''};
+const LV_MAX=30,lvNeed=L=>50*L*(L-1),lvCoins=L=>10+3*L+(L%5===0?50:0),DAILY=[10,15,20,25,30,40,60];   // เหมือนฝั่งเซิร์ฟเวอร์
+function lvOf(xp){let L=1;while(L<LV_MAX&&xp>=lvNeed(L+1))L++;return L}
+function xpInfo(xp){const L=lvOf(xp),a=lvNeed(L),b=L>=LV_MAX?a:lvNeed(L+1);return {L,cur:xp-a,span:Math.max(1,b-a),max:L>=LV_MAX,pct:L>=LV_MAX?100:Math.round((xp-a)/(b-a)*100)}}
 try{const w=JSON.parse(localStorage.getItem('rc_wallet')||'{}');
- if(typeof w.coins==='number')wallet.coins=Math.max(0,Math.floor(w.coins));if(typeof w.candy==='number')wallet.candy=Math.max(0,Math.floor(w.candy));
+ if(typeof w.coins==='number')wallet.coins=Math.max(0,Math.floor(w.coins));if(typeof w.candy==='number')wallet.candy=Math.max(0,Math.floor(w.candy));for(const k of ['xp','games','wins','served_total','washed_total','streak'])if(typeof w[k]==='number')wallet[k]=Math.max(0,Math.floor(w[k]));
  if(Array.isArray(w.owned))wallet.owned=[...new Set([...wallet.owned,...w.owned.filter(id=>SKINS.some(s=>s.id===id))])];
  if(w.skin)wallet.skin=w.skin;wallet.uid=w.uid||''}catch(e){}
 if(!wallet.owned.includes(wallet.skin))wallet.skin='classic';
@@ -611,7 +641,9 @@ if(!/^[A-Za-z0-9_-]{8,64}$/.test(wallet.uid))wallet.uid='u'+Math.random().toStri
 function saveWallet(){try{localStorage.setItem('rc_wallet',JSON.stringify(wallet))}catch(e){}}
 function applyWallet(j){
  if(!j||typeof j.coins!=='number')return false;
- wallet.coins=j.coins;wallet.candy=Math.max(0,j.candy|0);if(Array.isArray(j.owned))wallet.owned=j.owned.filter(id=>SKINS.some(s=>s.id===id));
+ wallet.coins=j.coins;wallet.candy=Math.max(0,j.candy|0);for(const k of ['xp','games','wins','served_total','washed_total','streak'])if(typeof j[k]==='number')wallet[k]=j[k];
+ if(typeof j.daily_ready==='boolean')wallet.daily_ready=j.daily_ready;if(typeof j.daily_day==='number')wallet.daily_day=j.daily_day;
+ if(Array.isArray(j.owned))wallet.owned=j.owned.filter(id=>SKINS.some(s=>s.id===id));
  if(j.skin&&wallet.owned.includes(j.skin))wallet.skin=j.skin;saveWallet();return true
 }
 async function api(action,extra){          // returns parsed JSON (even for server-side errors) or null if unreachable
@@ -635,7 +667,7 @@ function showShop(note){
  const skins=list.map(s=>{const own=wallet.owned.includes(s.id),eq=wallet.skin===s.id;let act;
   if(own)act=eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`;
   else if(s.candy)act=saleOpen(s)?`<button data-buyc="${s.id}" class="${wallet.candy>=s.candy?'':'no'}">🍬 ${s.candy} Candy</button><span class="cdn">จำหน่ายถึง 25 ธ.ค. 2026</span>`:'<span class="cdn">หมดเวลาจำหน่ายแล้ว</span>';
-  else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${s.price/RATE}</small></button>`;
+  else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${Math.ceil(s.price/RATE)}</small></button>`;
   return `<div class="sk ${eq?'eq':''} ${s.limited?'lim':''}">${s.limited?'<span class="badge">LIMITED</span>':''}<div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${act}</div>`}).join('');
  const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
  ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
@@ -1191,14 +1223,14 @@ function showEnd(d){
  const isHost=G.host;
  const mine=d.res[G.me?G.me.i:0]||{served:0,washed:0},served=mine.served|0,washed=mine.washed|0,work=served+washed>0;
  if(work)api('earn',{served,washed,total:d.total,diff:d.diff,level:d.level,win}).then(j=>{const el=$('earnnote');if(!el)return;
-  if(j&&j.ok){applyWallet(j);el.innerHTML=`🪙 +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''} · รวม 🪙 ${wallet.coins} · 🍬 ${wallet.candy}`}
+  if(j&&j.ok){applyWallet(j);el.innerHTML=`🪙 +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''}${j.xp_granted?` · ⭐ +${j.xp_granted} XP`:''} · รวม 🪙 ${wallet.coins} · 🍬 ${wallet.candy}`+(j.level>j.level_before?`<div class="lvup">⬆️ เลเวลอัป! Lv ${j.level_before} → Lv ${j.level}${j.level_coins?` · 🪙 +${j.level_coins}`:''}</div>`:'')}
   else el.textContent='บันทึกรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
  const hint=win&&d.level==='snow'?(Date.now()<XMAS_END?'ด่านหิมะคริสต์มาส: ชนะแล้วได้ Candy 🍬 ไปแลกชุดซานต้าที่ร้านค้า':'ช่วงคริสต์มาสจบแล้ว จึงไม่ได้ Candy'):'';
  $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>${win?'ผ่านด่าน!':'ไม่ผ่านด่าน'}</h1><div class="sub">${L.emoji} ${esc(L.name)} · ${D.emoji} ${D.label}</div><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
  <p class="note" id="earnnote">${work?(win?'🪙 กำลังบันทึกรางวัล…':'🪙 กำลังบันทึกเหรียญ…'):'🪙 ไม่ได้ลงมือทำอะไรเลย จึงไม่ได้รางวัล'}</p>${hint?`<p class="note">${hint}</p>`:''}
  <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน · ล้าง ${c.washed|0} ใบ</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
- <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับเมนู'}</button></div></div>`;
+ <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับ Lobby'}</button></div></div>`;
  $('overlay').style.display='grid';
  if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else{const lv=LEVELS[d.level]&&LEVELS[d.level].open()?d.level:'city';startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false,level:lv,diff:d.diff})}};
  $('tomenu').onclick=()=>showMenu()
@@ -1210,26 +1242,92 @@ function chipsHTML(level,diff,id){
  <div class="lbl">ความยาก</div><div class="chips" data-k="${id}df">${Object.entries(DIFFS).map(([k,D])=>`<button data-df="${k}" class="${diff===k?'on':''}">${D.emoji} ${D.label}</button>`).join('')}</div>
  <p class="note" style="margin:8px 0 0">${LEVELS[level].emoji} ${LEVELS[level].desc}<br>${DIFFS[diff].emoji} ${DIFFS[diff].desc}</p>`
 }
+function avatarHTML(big){const k=skinById(wallet.skin);return `<div class="av${big?' big':''}" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)">🤖<span class="lvb">Lv ${lvOf(wallet.xp)}</span></div>`}
+function xpBlock(){const x=xpInfo(wallet.xp);return `<div class="xpbar"><b style="width:${x.pct}%"></b></div><div class="xpt">${x.max?'เลเวลสูงสุดแล้ว 🏅':`XP ${x.cur}/${x.span} · อีก ${x.span-x.cur} XP ถึง Lv ${x.L+1}`}</div>`}
+function homeReset(){netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();prof.name=accName()}
+
+/* ---------- Lobby (หน้าหลัก) ---------- */
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
- netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';
- prof.name=accName();
+ homeReset();const ov=$('overlay');ov.style.display='grid';
+ const xmas=LEVELS.snow.open();
+ ov.innerHTML=`<div class="dialog wide"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1>
+ <div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">${esc(prof.name)}</div>${xpBlock()}</div><div style="display:grid;gap:6px"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ ${xmas?'<div class="banner">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
+ <div class="hubgrid">
+  <button class="play" id="hplay">▶ เล่นเกม<small>เลือกด่าน · ความยาก · โหมด</small></button>
+  <button id="hdaily">🎁 รางวัลรายวัน<small>${wallet.daily_ready?'พร้อมรับแล้ว!':'รับแล้ววันนี้'} · ต่อเนื่อง ${wallet.streak} วัน</small>${wallet.daily_ready?'<i class="dot">!</i>':''}</button>
+  <button id="hlevel">⭐ เลเวล & รางวัล<small>ปัจจุบัน Lv ${lvOf(wallet.xp)}</small></button>
+  <button id="hprofile">👤 โปรไฟล์<small>สถิติ · ชุดที่มี</small></button>
+  <button id="hshop">🛒 ร้านค้า<small>สกิน · เติมเหรียญ</small></button>
+ </div>
+ <p class="err">${msg?esc(msg):''}</p><a href="#" class="loglink" id="logout">ออกจากระบบ</a></div>`;
+ $('logout').onclick=e=>{e.preventDefault();doLogout()};
+ $('hplay').onclick=()=>showPlay();
+ $('hdaily').onclick=()=>syncBalance().then(()=>showRewards('daily'));
+ $('hlevel').onclick=()=>syncBalance().then(()=>showRewards('level'));
+ $('hprofile').onclick=()=>syncBalance().then(()=>showProfile());
+ $('hshop').onclick=()=>syncBalance().then(()=>showShop())
+}
+
+/* ---------- เลือกด่าน / ความยาก / โหมด ---------- */
+function showPlay(msg){
  const ov=$('overlay');ov.style.display='grid';
- ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">ผ่านด่านเพื่อรับเหรียญ · ช่วยกันล้างจานให้ทัน!</div>
- <div class="acc"><span>👤 ${esc(prof.name)}</span><a href="#" id="logout">ออกจากระบบ</a></div>
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🎮</div><h1>เริ่มเล่น</h1><div class="sub">ผ่านด่านเพื่อรับเหรียญ · ช่วยกันล้างจานให้ทัน!</div>
  ${chipsHTML(pref.level,pref.diff,'m')}
  <div class="lbl">โหมดการเล่น</div>
  <div class="modes"><button data-m="solo"><b>Solo</b><small>1 คน</small></button><button data-m="duo"><b>Duo</b><small>2 คน ออนไลน์</small></button><button data-m="team"><b>Team</b><small>3–4 คน ออนไลน์</small></button></div>
- <button class="ghost" id="shopbtn" style="width:100%;margin-top:6px">🛒 ร้านค้าสกิน · 🪙 ${wallet.coins}</button>
- <p class="err">${msg?esc(msg):''}</p></div>`;
- $('logout').onclick=e=>{e.preventDefault();doLogout()};
- $('shopbtn').onclick=()=>{syncBalance().then(()=>showShop())};
- ov.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(!LEVELS[b.dataset.lv].open())return;pref.level=b.dataset.lv;savePref();showMenu(msg)});
- ov.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{pref.diff=b.dataset.df;savePref();showMenu(msg)});
+ <p class="err">${msg?esc(msg):''}</p><div class="btns"><button class="ghost" id="pback">← กลับ Lobby</button></div></div>`;
+ $('pback').onclick=()=>showMenu();
+ ov.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{if(!LEVELS[b.dataset.lv].open())return;pref.level=b.dataset.lv;savePref();showPlay(msg)});
+ ov.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{pref.diff=b.dataset.df;savePref();showPlay(msg)});
  ov.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{
   if(b.dataset.m==='solo')startGame({names:[cleanName(prof.name,0)],skins:[wallet.skin],me:0,host:true,online:false,level:pref.level,diff:pref.diff});
   else showRoom(b.dataset.m)
  })
+}
+
+/* ---------- โปรไฟล์ ---------- */
+function showProfile(){
+ const ov=$('overlay');ov.style.display='grid';
+ const rate=wallet.games?Math.round(wallet.wins/wallet.games*100):0,own=SKINS.filter(k=>wallet.owned.includes(k.id));
+ ov.innerHTML=`<div class="dialog wide"><div class="emoji" style="font-size:0">.</div>${avatarHTML(true)}<h1 style="margin-top:10px">${esc(prof.name)}</h1>
+ <div class="sub">${auth.user&&auth.user.email?esc(auth.user.email):''}</div>
+ <div class="hubinfo" style="max-width:340px;margin:8px auto 0;text-align:center">${xpBlock()}</div>
+ <div class="stats3"><div><b>${wallet.games}</b><small>เกมที่เล่น</small></div><div><b>${wallet.wins}</b><small>ผ่านด่าน</small></div><div><b>${rate}%</b><small>อัตราผ่านด่าน</small></div>
+ <div><b>${wallet.served_total}</b><small>จานที่เสิร์ฟ</small></div><div><b>${wallet.washed_total}</b><small>จานที่ล้าง</small></div><div><b>${wallet.streak}</b><small>เข้าเล่นต่อเนื่อง (วัน)</small></div></div>
+ <div class="lbl">ชุดที่มี ${own.length}/${SKINS.length}</div>
+ <div class="owned">${SKINS.map(k=>`<div class="sw ${wallet.owned.includes(k.id)?'':'off'}" title="${esc(k.name)}" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)">${wallet.owned.includes(k.id)?'🤖':'🔒'}</div>`).join('')}</div>
+ <div class="sub">กำลังใช้: ${esc(skinById(wallet.skin).name)} · 🪙 ${wallet.coins} · 🍬 ${wallet.candy}</div>
+ <div class="btns" style="margin-top:14px"><button id="pshop">🛒 เปลี่ยนชุด</button><button class="ghost" id="pback2">← กลับ Lobby</button></div></div>`;
+ $('pshop').onclick=()=>showShop();$('pback2').onclick=()=>showMenu()
+}
+
+/* ---------- รางวัลรายวัน + เลเวล ---------- */
+function showRewards(tab,note){
+ const ov=$('overlay');ov.style.display='grid';const x=xpInfo(wallet.xp);let body='';
+ if(tab==='daily'){
+  const d=wallet.daily_day||1,ready=wallet.daily_ready;
+  body=`<div class="days">${DAILY.map((c,i)=>{const n=i+1,done=n<d||(n===d&&!ready);return `<div class="day ${done?'done':''} ${n===d&&ready?'now':''}">วัน ${n}<b>🪙 ${c}</b>${done?'✓':''}</div>`}).join('')}</div>
+  <p class="note">เข้าเล่นทุกวันต่อเนื่องเพื่อรับรางวัลมากขึ้น · ขาดวันสตรีคเริ่มใหม่ · รีเซ็ตเที่ยงคืนเวลาไทย<br>ต่อเนื่องตอนนี้ ${wallet.streak} วัน</p>
+  <div class="btns"><button id="claim" ${ready?'':'disabled'}>${ready?`🎁 รับรางวัลวันที่ ${d} · 🪙 ${DAILY[d-1]}`:'รับแล้ววันนี้ · พรุ่งนี้มารับใหม่'}</button></div>`
+ }else{
+  const rows=[];for(let L=2;L<=LV_MAX;L++)rows.push(`<div class="lvr ${L<=x.L?'got':L===x.L+1?'next':''}" data-l="${L}"><span>${L<=x.L?'✅':L===x.L+1?'⭐':'🔒'} เลเวล ${L}<br><small>ต้องมี ${lvNeed(L)} XP</small></span><span>🪙 +${lvCoins(L)}${L%5===0?' 🎉 โบนัส':''}</span></div>`);
+  body=`<div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">เลเวล ${x.L}</div>${xpBlock()}</div></div>
+  <p class="note" style="margin-top:10px">ได้ XP: ผ่านด่าน +40 · เสิร์ฟ +5/จาน · ล้างจาน +2/ใบ · ความยาก ปกติ +20 / ยาก +50 · ด่านหิมะ +10<br>เลื่อนเลเวลรับเหรียญอัตโนมัติ</p><div class="lvlist" id="lvlist">${rows.join('')}</div>`
+ }
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🎁 รางวัล</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div></div></div>
+ <div class="tabs"><button data-t="daily" class="${tab==='daily'?'on':''}">🎁 รายวัน${wallet.daily_ready?' •':''}</button><button data-t="level" class="${tab==='level'?'on':''}">⭐ เลเวล</button></div>
+ ${body}<p class="err" id="rerr3">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="rback">← กลับ Lobby</button></div></div>`;
+ ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showRewards(b.dataset.t));
+ $('rback').onclick=()=>showMenu();
+ const nx=ov.querySelector('.lvr.next');if(nx&&nx.scrollIntoView){const l=$('lvlist');l.scrollTop=Math.max(0,nx.offsetTop-l.offsetTop-60)}
+ if($('claim'))$('claim').onclick=async()=>{
+  $('claim').disabled=true;const j=await api('daily');
+  if(j&&j.ok){applyWallet(j);showRewards('daily','ได้รับ 🪙 '+j.granted+' เหรียญแล้ว! พรุ่งนี้มารับรางวัลวันถัดไปนะ')}
+  else if(j&&j.error==='already_claimed'){applyWallet(j);showRewards('daily','วันนี้รับไปแล้ว')}
+  else{$('claim').disabled=false;$('rerr3').textContent='รับรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'}
+ }
 }
 let roomTab='create',roomCode=randCode();
 function showRoom(mode,err){
@@ -1244,7 +1342,7 @@ function showRoom(mode,err){
  codeEl.addEventListener('input',()=>{codeEl.value=codeEl.value.replace(/\D/g,'').slice(0,4);if(roomTab==='create')roomCode=codeEl.value});
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{roomTab=b.dataset.t;showRoom(mode)});
  if($('dice'))$('dice').onclick=()=>{roomCode=randCode();codeEl.value=roomCode};
- $('back').onclick=()=>showMenu();
+ $('back').onclick=()=>showPlay();
  go.onclick=async()=>{
   const code=codeEl.value;if(!/^\d{4}$/.test(code)){errEl.textContent='ใส่เลขห้อง 4 หลัก';return}
   go.disabled=true;errEl.textContent=roomTab==='create'?'กำลังสร้างห้อง…':'กำลังเชื่อมต่อ…';
