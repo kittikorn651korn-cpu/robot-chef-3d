@@ -179,6 +179,21 @@ body.touch .chip{font-size:12px;padding:5px 9px}
  .plist{grid-template-columns:1fr 1fr;margin:8px 0 10px}.pcard .keys{display:none}.count button{height:40px}
 }
 @media(max-width:650px){.brand small{display:none}.stats{gap:10px;padding:9px 11px;font-size:13px}.pcard .keys{display:none}}
+
+.key.sh{background:#ff6b3d;color:#fff;margin-top:3px}
+#btnShove{right:max(34px,env(safe-area-inset-right));bottom:max(150px,calc(env(safe-area-inset-bottom) + 132px));width:64px;height:64px;font-size:28px;background:#d9482b;border-color:#fff8;display:none}
+body.touch.multi #btnShove{display:grid}
+#btnShove.can{box-shadow:0 0 0 4px #ffd24acc,0 0 22px #ff7a1f}
+#btnShove.cd{background:#3a4552;font-size:22px;color:#cfd8df}
+#btnShove.on{transform:scale(.92)}
+#boomFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,55%),#fff6d8f0 0,#ffb85acc 22%,#ff6a1f66 48%,#ff6a1f00 75%)}
+#boomFlash.go{animation:bflash .55s ease-out}
+@keyframes bflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+#boomTxt{position:fixed;z-index:5;left:50%;top:30%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;font-weight:900;font-size:min(16vw,120px);color:#ffd24a;-webkit-text-stroke:4px #8a2a05;paint-order:stroke fill;text-shadow:0 6px 0 #8a2a05,0 0 40px #ff7a1f;white-space:nowrap;letter-spacing:2px}
+#boomTxt.go{animation:bpop 1.1s ease-out}
+@keyframes bpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-10deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(5deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1.05)}}
+@media (orientation:landscape) and (max-height:520px){#btnShove{width:54px;height:54px;font-size:24px;bottom:116px;right:40px}}
+@media (prefers-reduced-motion:reduce){#boomFlash{display:none}}
 </style>
 </head>
 <body tabindex="0">
@@ -196,8 +211,9 @@ body.touch .chip{font-size:12px;padding:5px 9px}
 </div>
 <div id="tags"></div>
 <div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
+<div id="boomFlash"></div><div id="boomTxt">💥 BOOM!</div>
 <div id="toast"></div>
-<div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div></div>
+<div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😈</div></div>
 <div class="ov" id="overlay"></div>
 <div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns"><button id="resume">เล่นต่อ</button></div></div></div>
 
@@ -351,7 +367,7 @@ function makeStove(x,z){
  const pan=new THREE.Group();pan.position.set(0,1.42,0);g.add(pan);cyl(pan,0,0,0,.43,.43,.15,mat(0x3b4148,.3,.7));const h=box(pan,.62,.01,0,.8,.09,.13,M.dark);h.rotation.z=-.08;
  const flame=new THREE.PointLight(0xff7939,0,5);flame.position.set(0,1.7,0);g.add(flame);
  obstacles.push([x,z,1.33,.86]);
- return addStation({type:'stove',x,z,top:1.9,name:'เตาปรุงอาหาร',emoji:'🍳',flame,ringMat,pan})
+ return addStation({type:'stove',x,z,top:1.9,name:'เตาปรุงอาหาร',emoji:'🍳',flame,ringMat,pan,g,rum:0,boomT:-1,vent:0})
 }
 function makeBoard(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -405,7 +421,7 @@ const SKINS=[
 const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
 function makeRobot(color,skin){
  const SK=skin||SKINS[0];
- const root=new THREE.Group();
+ const root=new THREE.Group();root.rotation.order='YXZ';
  const pcol=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.2});            // player colour (ring + antenna ball)
  const accent=SK.accent==null?pcol:new THREE.MeshStandardMaterial({color:SK.accent,roughness:SK.rough||.4,metalness:SK.metal||.2,emissive:SK.emissive||0,emissiveIntensity:SK.emissive?.6:0});
  const bodyM=mat(SK.body,SK.rough||.38,SK.metal==null?.35:SK.metal),headM=mat(SK.head,SK.rough||.45,SK.metal==null?.2:Math.min(SK.metal,.6));
@@ -436,7 +452,11 @@ function makeRobot(color,skin){
  const crate=new THREE.Group();crate.position.set(0,1.2,.7);root.add(crate);box(crate,0,0,0,.5,.22,.36,M.wood);for(let i=0;i<3;i++)sphere(crate,-.15+i*.15,.16,0,.1,M.green);crate.visible=false;
  const plate=new THREE.Group();plate.position.set(0,1.2,.7);root.add(plate);cyl(plate,0,0,0,.3,.3,.05,M.white);
  const food=sphere(plate,0,.12,0,.2,mat(0xf1d88a));food.scale.y=.6;plate.visible=false;
- return {root,head,arms,legs,crate,plate,food}
+ const stars=new THREE.Group();stars.position.set(0,3.65,0);stars.visible=false;root.add(stars);        // ดาวหมุนตอนมึน
+ const stM=new THREE.MeshBasicMaterial({color:0xffe45c});
+ for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.13),stM);const a=i/3*Math.PI*2;st.position.set(Math.sin(a)*.65,0,Math.cos(a)*.65);stars.add(st)}
+ const tints=[bodyM,headM];if(SK.accent!=null)tints.push(accent);
+ return {root,head,arms,legs,crate,plate,food,stars,tints}
 }
 const SHIRTS=[0x557b9b,0x9b5f7a,0x6a9b57,0xb98a4a,0x7a65a8,0x4f9a96],SKIN_TONES=[0xe4b58b,0xc58c63,0xf0cba5];
 function makeCustomer(){
@@ -463,7 +483,7 @@ function makeNav(color){
 
 /* ================= GAME DATA ================= */
 const COLORS=[0xffb45f,0x5fe0b0,0xff7aa8,0xa58bff],HEX=['#ffb45f','#5fe0b0','#ff7aa8','#a58bff'];
-const KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],act:['KeyE','Enter','NumpadEnter','Space'],run:['ShiftLeft','ShiftRight']};
+const KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],act:['KeyE','Enter','NumpadEnter','Space'],run:['ShiftLeft','ShiftRight'],shove:['KeyF','KeyQ']};
 const ALLKEYS=new Set(Object.values(KEYS).flat());
 const MENU_CITY=[
  {name:'ข้าวผัด',emoji:'🍚',heat:'ไฟแรง',zone:.82,patience:72,color:0xf1d88a},
@@ -768,6 +788,7 @@ function onGuest(conn){
   const ch=G.chefs[L.players.indexOf(p)];if(!ch||ch.gone)return;
   if(d.t==='in')ch.inp={sx:clamp(+d.sx||0,-1,1),sy:clamp(+d.sy||0,-1,1),run:!!d.run,mag:clamp(+d.mag||1,0,1)};
   else if(d.t==='act')act(ch,typeof d.pos==='number'?d.pos:undefined)
+  else if(d.t==='shove')doShove(ch)
  });
  conn.on('close',()=>{
   const L=net.lobby;if(!L||!conn._p)return;net.guests=net.guests.filter(c=>c!==conn);
@@ -804,7 +825,7 @@ const MGT=['prep','cook','wash'];
 function snapshot(){
  const st=stations;
  return {t:'s',g:[G.score,G.served,G.lost,G.resolved,G.total],
-  c:G.chefs.map(ch=>ch.gone?0:[rd(ch.root.position.x),rd(ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
+  c:G.chefs.map(ch=>ch.gone?0:[rd(ch.fx?ch.fx.lx:ch.root.position.x),rd(ch.fx?ch.fx.lz:ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
    ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0]),
   q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0)]),
   b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],e:G.evts}
@@ -841,6 +862,7 @@ function applySnap(m){
   if(e[0]==='say'){const ch=G.chefs[e[1]];if(ch)sayLocal(ch,e[2],e[3],e[4])}
   else if(e[0]==='toast')toast(e[1]);
   else if(e[0]==='shake'){const ch=G.chefs[e[1]];if(ch)ch.shake=1}
+  else if(e[0]==='shove'){const sh=G.chefs[e[1]],v=G.chefs[e[2]],st=stations[e[3]];if(sh&&v&&st&&!v.gone)startShoveFx(sh,v,st,+e[4]||0,+e[5]||0)}
  }
 }
 
@@ -858,7 +880,7 @@ function readInput(ch){
  if(pad){let ax=pad.axes[0]||0,ay=-(pad.axes[1]||0);const b=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
   if(b(14))ax=-1;if(b(15))ax=1;if(b(12))ay=1;if(b(13))ay=-1;
   if(!(sx||sy)&&Math.hypot(ax,ay)>.25){const l=Math.hypot(ax,ay);mag=Math.min(1,l);sx=ax/l;sy=ay/l}
-  if(b(1)||b(7))run=true;const a=b(0);if(a&&!ch.padAct)actLocal();ch.padAct=a}
+  if(b(1)||b(7))run=true;const a=b(0);if(a&&!ch.padAct)actLocal();ch.padAct=a;const sv=b(2);if(sv&&!ch.padShove)shoveLocal();ch.padShove=sv}
  if(isTouch){if(!(sx||sy)&&joy.active&&(joy.sx||joy.sy)){sx=joy.sx;sy=joy.sy;mag=Math.min(1,Math.hypot(sx,sy))}if(runOn)run=true}
  return {sx,sy,run,mag}
 }
@@ -866,13 +888,18 @@ function actLocal(){
  if(!G.active||G.paused||!G.me||G.me.gone)return;
  if(G.host)act(G.me);else if(net.conn)try{net.conn.send({t:'act',pos:G.me.mg?G.me.mg.pos:undefined})}catch(e){}
 }
+function shoveLocal(){      // ยัดเพื่อนลงเตา (ออนไลน์: หัวห้องตัดสิน)
+ if(!G.active||G.paused||!G.me||G.me.gone||G.chefs.length<2)return;
+ if(G.host)doShove(G.me);else if(net.conn)try{net.conn.send({t:'shove'})}catch(e){}
+}
 addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT')return;
  if(e.code==='Escape'){if(G.active&&!G.online&&!e.repeat)setPaused(!G.paused);return}
  down.add(e.code);
  if(!G.active)return;
  if(ALLKEYS.has(e.code))e.preventDefault();
- if(!e.repeat&&!G.paused&&KEYS.act.includes(e.code))actLocal()
+ if(!e.repeat&&!G.paused&&KEYS.act.includes(e.code))actLocal();
+ if(!e.repeat&&!G.paused&&KEYS.shove.includes(e.code))shoveLocal()
 });
 addEventListener('keyup',e=>down.delete(e.code));
 addEventListener('blur',()=>down.clear());
@@ -889,10 +916,10 @@ const _v=new THREE.Vector3();
 function place(el,x,y,z){_v.set(x,y,z).project(camera);el.style.transform=`translate(${((_v.x*.5+.5)*innerWidth).toFixed(1)}px,${((-_v.y*.5+.5)*innerHeight).toFixed(1)}px)`;el.style.visibility=_v.z>1?'hidden':'visible'}
 function makeChefTag(ch){
  const el=document.createElement('div');el.className='tg';el.style.setProperty('--c',ch.hex);
- el.innerHTML=`<div class="in"><div class="msg"></div><div class="mini"></div><div class="key"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
+ el.innerHTML=`<div class="in"><div class="msg"></div><div class="mini"></div><div class="key"></div><div class="key sh"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
  tagsEl.appendChild(el);
  const q=s=>el.querySelector(s);
- const t={el,msg:q('.msg'),mini:q('.mini'),key:q('.key'),nn:q('.nn'),dots:q('.dots'),bat:q('.bat'),batb:q('.bat b'),nm:q('.nm')};
+ const t={el,msg:q('.msg'),mini:q('.mini'),key:q('.key'),keysh:q('.key.sh'),nn:q('.nn'),dots:q('.dots'),bat:q('.bat'),batb:q('.bat b'),nm:q('.nm')};
  t.nn.textContent=ch.name;return t
 }
 function sayLocal(ch,text,ms=1900,cls=''){if(!text)return;const m=ch.tag.msg;m.textContent=text;m.className='msg on '+cls;clearTimeout(ch.msgT);ch.msgT=setTimeout(()=>m.className='msg',ms)}
@@ -973,7 +1000,7 @@ function mgPress(ch,cpos){
  }else failOrder(ch)
 }
 function act(ch,cpos){
- if(!G.active||G.paused||!G.host||ch.gone)return;
+ if(!G.active||G.paused||!G.host||ch.gone||ch.stun>0||ch.fx)return;
  if(ch.mg){mgPress(ch,cpos);return}
  const st=ch.near;if(!st)return;
  switch(st.type){
@@ -1086,11 +1113,158 @@ function moveChef(ch,dt,inp,sim){
 }
 function separate(ch){
  const r=ch.root;
- for(const o of G.chefs){if(o===ch||o.gone)continue;const dx=r.position.x-o.root.position.x,dz=r.position.z-o.root.position.z,d=Math.hypot(dx,dz);
+ for(const o of G.chefs){if(o===ch||o.gone||o.fx)continue;const dx=r.position.x-o.root.position.x,dz=r.position.z-o.root.position.z,d=Math.hypot(dx,dz);
   if(d<.95&&d>.001){const px=r.position.x+dx/d*(.95-d)*.5,pz=r.position.z+dz/d*(.95-d)*.5;if(!blocked(px,r.position.z))r.position.x=px;if(!blocked(r.position.x,pz))r.position.z=pz}}
+}
+/* ================= ยัดเพื่อนลงเตา + ระเบิด (การ์ตูนหุ่นยนต์ ไม่มีเลือด) ================= */
+const SHOVE_R=2.1,SHOVE_STOVE=3.2,SHOVE_CD=8,STUN_T=4.0,IMMUNE_T=7,SOOT_T=10;
+const T_IN=.65,T_RUM=.75,T_OUT=.8,T_BNC=.3,T_FX=T_IN+T_RUM+T_OUT+T_BNC;
+const REDUCE=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const FX={cam:0,amp:0,dirty:false,ball:null,ring:null,ballT:-1,ringT:-1,add:[],smoke:[]};
+const camBase=new THREE.Vector3();let camK=1.75;
+const softTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+function mkPool(n,blend){const a=[];for(let i=0;i<n;i++){const m=new THREE.SpriteMaterial({map:softTex,transparent:true,depthWrite:false,blending:blend});const sp=new THREE.Sprite(m);sp.visible=false;scene.add(sp);a.push({s:sp,life:0,max:1,vx:0,vy:0,vz:0,g:0,d:0,s0:1,s1:1,o0:1})}return a}
+FX.add=mkPool(110,THREE.NormalBlending);FX.smoke=mkPool(70,THREE.NormalBlending);
+FX.ball=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0,depthWrite:false}));FX.ball.visible=false;scene.add(FX.ball);
+FX.ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));FX.ring.rotation.x=-Math.PI/2;FX.ring.visible=false;scene.add(FX.ring);
+function spawn(pool,x,y,z,vx,vy,vz,life,s0,s1,o0,col,grav=0,drag=0){
+ for(const p of pool){if(p.life>0)continue;
+  p.life=p.max=life;p.vx=vx;p.vy=vy;p.vz=vz;p.g=grav;p.d=drag;p.s0=s0;p.s1=s1;p.o0=o0;
+  p.s.position.set(x,y,z);p.s.material.color.setHex(col);p.s.material.opacity=o0;p.s.scale.set(s0,s0,1);p.s.visible=true;return p}
+ return null
+}
+function fxParticles(dt){
+ for(const pool of [FX.add,FX.smoke])for(const p of pool){
+  if(p.life<=0)continue;p.life-=dt;
+  if(p.life<=0){p.s.visible=false;continue}
+  const u=1-p.life/p.max,ps=p.s.position;
+  if(p.d){const k=Math.max(0,1-p.d*dt);p.vx*=k;p.vy*=k;p.vz*=k}
+  p.vy-=p.g*dt;ps.x+=p.vx*dt;ps.y+=p.vy*dt;ps.z+=p.vz*dt;
+  if(ps.y<.05&&p.g>0){ps.y=.05;p.vy*=-.35;p.vx*=.7;p.vz*=.7}
+  const sz=p.s0+(p.s1-p.s0)*u;p.s.scale.set(sz,sz,1);p.s.material.opacity=p.o0*(1-u)
+ }
+ if(FX.ballT>=0){FX.ballT+=dt;const u=FX.ballT/.5;
+  if(u>=1){FX.ballT=-1;FX.ball.visible=false}
+  else{FX.ball.scale.setScalar(.5+3.3*(1-(1-u)*(1-u)));FX.ball.material.opacity=.92*(1-u*u);FX.ball.material.color.setHex(u<.2?0xffe9a0:u<.6?0xff6a12:0xc4400f)}}
+ if(FX.ringT>=0){FX.ringT+=dt;const u=FX.ringT/.7;
+  if(u>=1){FX.ringT=-1;FX.ring.visible=false}
+  else{FX.ring.scale.setScalar(.6+9.5*(1-(1-u)*(1-u)));FX.ring.material.opacity=.85*(1-u)}}
+}
+function camShake(dt){
+ if(FX.cam>0){FX.cam=Math.max(0,FX.cam-dt*1.8);const a=FX.cam*FX.amp*camK,r=()=>(Math.random()-.5)*a;
+  camera.position.set(camBase.x+r(),camBase.y+r(),camBase.z+r());camera.updateMatrixWorld();FX.dirty=true}
+ else if(FX.dirty){camera.position.copy(camBase);camera.updateMatrixWorld();FX.dirty=false}
+}
+function fxClear(){
+ for(const pool of [FX.add,FX.smoke])for(const p of pool){p.life=0;p.s.visible=false}
+ FX.ballT=FX.ringT=-1;FX.ball.visible=false;FX.ring.visible=false;FX.cam=0;
+ if(FX.dirty){camera.position.copy(camBase);camera.updateMatrixWorld();FX.dirty=false}
+ for(const id of ['boomFlash','boomTxt'])$(id).classList.remove('go')
+}
+function flashAt(x,y,z){
+ const el=$('boomFlash');if(REDUCE)return;_v.set(x,y,z).project(camera);
+ el.style.setProperty('--fx',((_v.x*.5+.5)*100).toFixed(1)+'%');el.style.setProperty('--fy',((-_v.y*.5+.5)*100).toFixed(1)+'%');
+ el.classList.remove('go');void el.offsetWidth;el.classList.add('go')
+}
+function boomText(){const el=$('boomTxt');el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+const SOOT=new THREE.Color(0x15110f);
+function setSoot(rig,k){for(const m of rig.tints){if(!m.userData.c0)m.userData.c0=m.color.clone();m.color.copy(m.userData.c0).lerp(SOOT,k*.97)}}
+function boomFx(st){
+ const x=st.x,y=1.8,z=st.z,R=Math.random;
+ FX.ball.position.set(x,y,z);FX.ballT=0;FX.ball.visible=true;
+ FX.ring.position.set(x,.12,z);FX.ringT=0;FX.ring.visible=true;
+ spawn(FX.add,x,y,z,0,0,0,.28,2,7,1,0xfff3c0);                                                   // แฟลชแกนกลาง
+ for(let i=0;i<40;i++){const a=R()*6.283,e=R()*1.2+.1,sp=5+R()*9;                                  // ประกายไฟ
+  spawn(FX.add,x,y,z,Math.cos(a)*Math.cos(e)*sp,Math.sin(e)*sp*1.1+3,Math.sin(a)*Math.cos(e)*sp,.55+R()*.6,.38,.08,1,R()<.5?0xffc233:0xff5a12,16,.8)}
+ for(let i=0;i<14;i++){const a=R()*6.283,sp=1.5+R()*4;                                             // ก้อนไฟ
+  spawn(FX.add,x+Math.cos(a)*.3,y,z+Math.sin(a)*.3,Math.cos(a)*sp,2+R()*3,Math.sin(a)*sp,.45+R()*.3,1,2.8,.9,0xff5a14,0,1.5)}
+ for(let i=0;i<18;i++){const a=R()*6.283,sp=.8+R()*3;                                              // ควันดำ
+  spawn(FX.smoke,x,y,z,Math.cos(a)*sp,1.6+R()*3,Math.sin(a)*sp,1.6+R()*1.2,1.2,3.6+R()*1.4,.6,0x2c2c30,0,1.1)}
+ for(let i=0;i<9;i++){const a=R()*6.283,sp=2+R()*5;                                                // น็อต/ชิ้นส่วนกระเด็น
+  spawn(FX.smoke,x,y,z,Math.cos(a)*sp,6+R()*5,Math.sin(a)*sp,1.3,.22,.22,1,0xc9d4d8,18,0)}
+ st.boomT=0;st.vent=2.4;st.rum=0;
+ FX.cam=1;FX.amp=REDUCE?.1:.55;flashAt(x,y,z);boomText();sfx('boom')
+}
+
+/* เสียงเอฟเฟ็กต์ (สังเคราะห์เอง) — ผูกกับปุ่ม 🎵/🔇 */
+const sfxS={ctx:null,gain:null,noise:null};
+function sfxInit(){
+ if(sfxS.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ try{const c=sfxS.ctx=new AC();sfxS.gain=c.createGain();sfxS.gain.gain.value=.8;const comp=c.createDynamicsCompressor();sfxS.gain.connect(comp);comp.connect(c.destination);
+  const n=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sfxS.noise=n}catch(e){sfxS.ctx=null}
+}
+function sfxNoise(t,dur,vel,type,f0,f1){const c=sfxS.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=sfxS.noise;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(sfxS.gain);s.start(t);s.stop(t+dur+.05)}
+function sfxTone(t,dur,vel,type,f0,f1){const c=sfxS.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ g.gain.setValueAtTime(vel,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(sfxS.gain);o.start(t);o.stop(t+dur+.05)}
+function sfx(k){
+ if(!sfxS.ctx||!music.on||document.hidden)return;const c=sfxS.ctx;if(c.state==='suspended')c.resume().catch(()=>{});const t=c.currentTime+.01;
+ if(k==='shove'){sfxNoise(t,.28,.5,'bandpass',500,2200);sfxTone(t,.18,.5,'sine',160,60)}
+ else if(k==='sizzle'){sfxNoise(t,.75,.28,'highpass',2500,7000);sfxTone(t,.75,.12,'sawtooth',200,700)}
+ else if(k==='boom'){sfxTone(t,.9,1,'sine',110,28);sfxNoise(t,.9,.9,'lowpass',2400,120);sfxNoise(t,.35,.35,'highpass',3000,9000);sfxTone(t,.25,.4,'square',300,60)}
+ else if(k==='bonk'){sfxTone(t,.12,.5,'triangle',220,90);sfxTone(t+.22,.14,.22,'triangle',880,880);sfxTone(t+.4,.14,.22,'triangle',660,660)}
+}
+
+/* กติกา: ต้องยืนใกล้เพื่อน (≤2.1) และเพื่อนอยู่ใกล้เตา (≤3.2) · คูลดาวน์ 8 วิ · เพื่อนมึน 4 วิ แล้วกันซ้ำ 7 วิ */
+function shoveTarget(ch){
+ if(ch.gone||ch.stun>0||ch.shoveCd>0||ch.mg||ch.fx)return null;
+ let best=null,bd=1e9;const p=ch.root.position;
+ for(const o of G.chefs){
+  if(o===ch||o.gone||o.stun>0||o.fx||o.immune>0)continue;
+  const q=o.root.position,d=Math.hypot(q.x-p.x,q.z-p.z);if(d>SHOVE_R||d>=bd)continue;
+  let st=null,sd=SHOVE_STOVE;for(const s of stations){if(s.type!=='stove')continue;const e=Math.hypot(q.x-s.x,q.z-s.z);if(e<sd){sd=e;st=s}}
+  if(st){best={v:o,st};bd=d}
+ }
+ return best
+}
+function doShove(ch){            // host เท่านั้น
+ if(!G.active||G.paused||!G.host||ch.gone||ch.stun>0||ch.fx)return;
+ if(ch.shoveCd>0){say(ch,'⏳ รออีก '+Math.ceil(ch.shoveCd)+' วิ',1200);return}
+ if(ch.mg){say(ch,'วางงานก่อนค่อยยัดเพื่อน 😅',1500);return}
+ const t=shoveTarget(ch);if(!t){say(ch,'ไม่มีเพื่อนอยู่ใกล้เตา 🔥',1600);return}
+ const v=t.v,st=t.st;
+ releaseStation(v);if(v.order)v.stage='claimed';v.moving=false;                      // งานในมือพัง ต้องเริ่มใหม่
+ const lx=rd(clamp(v.root.position.x,st.x-1.1,st.x+1.1)),lz=-4.7;
+ evt(['shove',ch.i,v.i,stations.indexOf(st),lx,lz]);
+ startShoveFx(ch,v,st,lx,lz)
+}
+function startShoveFx(sh,v,st,lx,lz){        // ทุกเครื่องเล่นไทม์ไลน์เดียวกันจาก event
+ const p=v.root.position;
+ v.fx={t:0,st,fx:p.x,fz:p.z,lx,lz,boomed:false,sizzled:false,landed:false,yaw0:Math.atan2(st.x-p.x,st.z-p.z)};
+ v.stun=STUN_T;v.immune=IMMUNE_T;v.moving=false;
+ if(sh){sh.push=.55;sh.shoveCd=SHOVE_CD;sh.root.rotation.y=Math.atan2(p.x-sh.root.position.x,p.z-sh.root.position.z)}
+ sayLocal(v,'😵 โดนยัดลงเตา!',2600,'bad');toast('😈 '+(sh?sh.name:'?')+' ยัด '+v.name+' ลงเตา!');sfx('shove')
+}
+function fxChef(ch,dt,t){
+ const f=ch.fx,r=ch.root,rig=ch.rig,st=f.st;f.t+=dt;const T=f.t;ch.moving=false;
+ rig.arms.forEach((a,i)=>a.rotation.x=Math.sin(T*22+i*2)*1.3);rig.legs.forEach((l,i)=>l.rotation.x=Math.sin(T*18+i*3)*.9);
+ if(T<T_IN){                                                    // ถูกยกขึ้นแล้วโยนหัวทิ่มเข้าเตา
+  const u=T/T_IN,e=u*u*(3-2*u);
+  r.position.set(f.fx+(st.x-f.fx)*e,e*1.55+Math.sin(Math.PI*u)*2.4,f.fz+(st.z-f.fz)*e);
+  r.rotation.set(e*2.5,f.yaw0,0);r.scale.setScalar(1-.45*e);r.visible=true
+ }else if(T<T_IN+T_RUM){                                        // อยู่ในเตา เตาสั่น
+  if(!f.sizzled){f.sizzled=true;st.rum=T_RUM;sfx('sizzle')}
+  r.visible=false;r.position.set(st.x,1.5,st.z)
+ }else if(T<T_IN+T_RUM+T_OUT){                                  // ตูม! ลอยกลับออกมาหมุนติ้ว
+  if(!f.boomed){f.boomed=true;boomFx(st);ch.soot=SOOT_T;r.visible=true}
+  const u=(T-T_IN-T_RUM)/T_OUT;
+  r.position.set(st.x+(f.lx-st.x)*u,1.5*(1-u)+Math.sin(Math.PI*u)*4.2,st.z+(f.lz-st.z)*u);
+  r.rotation.set(-(1-u)*(Math.PI*4+.6),f.yaw0*(1-u),0);r.scale.setScalar(Math.min(1,.55+u*1.8))
+ }else if(T<T_FX){                                              // ตกพื้นแล้วเด้ง
+  if(!f.landed){f.landed=true;sfx('bonk');
+   for(let i=0;i<7;i++){const a=Math.random()*6.283,sp=1+Math.random()*2;spawn(FX.smoke,f.lx,.2,f.lz,Math.cos(a)*sp,.6+Math.random(),Math.sin(a)*sp,.7,.4,1.3,.5,0x9a9187,0,2)}}
+  const u=(T-(T_FX-T_BNC))/T_BNC;
+  r.position.set(f.lx,Math.abs(Math.sin(u*Math.PI*1.5))*.45*(1-u),f.lz);r.rotation.set(0,0,0);r.scale.setScalar(1)
+ }else{
+  r.position.set(f.lx,0,f.lz);r.rotation.x=0;r.scale.setScalar(1);r.visible=true;ch.fx=null;return false
+ }
+ return true
 }
 function animChef(ch,dt,t){
  const r=ch.root,rig=ch.rig;
+ if(ch.fx&&fxChef(ch,dt,t))return;
  if(ch.mg){
   const mg=ch.mg;
   if(mg.type==='cook'){rig.arms.forEach((a,i)=>a.rotation.x=-1.0+Math.sin(t*9+i*Math.PI)*.4);mg.st.pan.position.x=Math.sin(t*14)*.06}
@@ -1108,6 +1282,13 @@ function animChef(ch,dt,t){
  if(ch.shake>0){ch.shake=Math.max(0,ch.shake-dt*2);r.rotation.z=Math.sin(t*60)*.16*ch.shake}else r.rotation.z=0;
  rig.crate.visible=ch.stage==='hasIng'||ch.stage==='prepped';rig.plate.visible=ch.stage==='dish';
  if(ch.order&&rig.plate.visible)rig.food.material.color.setHex(ch.order.dish.color)
+ if(ch.push>0){ch.push-=dt;rig.arms.forEach(a=>a.rotation.x=-1.5)}                       // ท่าผลัก
+ const diz=ch.stun>0;rig.stars.visible=diz;
+ if(diz){rig.stars.rotation.y+=dt*6;rig.stars.position.y=3.65+Math.sin(t*5)*.06;r.rotation.z=Math.sin(t*4.2)*.13;rig.head.rotation.z=Math.sin(t*6.5)*.22}
+ else if(rig.head.rotation.z)rig.head.rotation.z=0
+ if(ch.soot>0)ch.soot=Math.max(0,ch.soot-dt);
+ const sk=clamp(ch.soot/4,0,1);if(Math.abs(sk-ch._sk)>.01||(sk===0&&ch._sk!==0)){setSoot(rig,sk);ch._sk=sk}
+ if(ch.soot>3&&Math.random()<dt*3)spawn(FX.smoke,r.position.x,3.0,r.position.z,(Math.random()-.5)*.6,1.2,(Math.random()-.5)*.6,1.1,.45,1.3,.5,0x333338,0,.4)
 }
 function hostSim(dt){
  hostCustomers(dt);
@@ -1117,7 +1298,9 @@ function hostSim(dt){
   const inp=ch.local?readInput(ch):ch.inp;
   if(ch.mg&&ch.mg.type==='wash'&&G.plates.dirty<=0)releaseStation(ch);
   if(ch.mg)mgStep(ch.mg,dt);
-  moveChef(ch,dt,inp,true);separate(ch);calcNear(ch)
+  if(ch.stun>0)ch.stun-=dt;if(ch.shoveCd>0)ch.shoveCd-=dt;if(ch.immune>0)ch.immune-=dt;
+  if(ch.stun>0||ch.fx){ch.moving=false;ch.running=false}else moveChef(ch,dt,inp,true);
+  if(!ch.fx)separate(ch);calcNear(ch)
  }
  if(G.ending){G.endT-=dt;if(G.endT<=0)endGame()}
 }
@@ -1126,8 +1309,9 @@ function guestStep(dt){
   if(ch.gone||!ch.net)continue;
   const r=ch.root,n=ch.net;
   if(ch.mg)mgStep(ch.mg,dt);
+  if(ch.stun>0)ch.stun-=dt;if(ch.shoveCd>0)ch.shoveCd-=dt;if(ch.immune>0)ch.immune-=dt;
   if(ch.local){
-   const inp=readInput(ch);moveChef(ch,dt,inp,false);calcNear(ch);
+   const inp=readInput(ch);if(ch.stun>0||ch.fx){ch.moving=false;ch.running=false}else moveChef(ch,dt,inp,false);calcNear(ch);
    const ex=n.x-r.position.x,ez=n.z-r.position.z,e=Math.hypot(ex,ez);
    if(e>3){r.position.x=n.x;r.position.z=n.z}
    else{const k=ch.moving?(e>1.2?3:0):4,f=Math.min(1,k*dt);r.position.x+=ex*f;r.position.z+=ez*f}
@@ -1139,9 +1323,26 @@ function guestStep(dt){
   }
  }
 }
-function applyFx(){
+function applyFx(dt,t){
  for(const s of stations){if(s.type!=='stove')continue;const b=s.busy,on=!!(b&&b.mg&&b.mg.type==='cook'&&b.mg.st===s);
-  s.flame.intensity=on?3.2:0;s.ringMat.emissiveIntensity=on?.9:0;if(!on)s.pan.position.x=0}
+  let fl=on?3.2:0,em=on?.9:0;
+  if(s.rum>0){                                    // เตาสั่น ร้อนจัด ก่อนระเบิด
+   s.rum-=dt;const k=1-Math.max(0,s.rum)/T_RUM;fl=Math.max(fl,1+6*k);em=Math.max(em,.5+1.6*k);
+   s.pan.position.x=Math.sin(t*55)*.06*(.4+k);s.pan.position.z=Math.cos(t*47)*.05*(.4+k);s.g.rotation.z=Math.sin(t*61)*.014*(.3+k);
+   if(Math.random()<dt*(10+20*k))spawn(FX.smoke,s.x+(Math.random()-.5)*.6,1.9,s.z+(Math.random()-.5)*.4,(Math.random()-.5)*.8,1.4+Math.random(),(Math.random()-.5)*.8,.9,.4,1.2,.5,0x55555a,0,.5);
+   if(s.rum<=0){s.pan.position.z=0;s.g.rotation.z=0}
+  }else if(!on&&s.boomT<0)s.pan.position.x=0;
+  if(s.boomT>=0){                                 // ตูม! กระทะลอยขึ้น ไฟวาบ
+   s.boomT+=dt;const u=s.boomT;
+   fl=Math.max(fl,45*Math.max(0,1-u/.45));em=Math.max(em,2.2*Math.max(0,1-u/.9));
+   const y=7*u-4.9*u*u;
+   if(y>0){s.pan.position.set(Math.sin(u*5)*.35,1.42+y,Math.cos(u*4)*.3);s.pan.rotation.set(u*9,0,u*13)}
+   else{s.pan.position.set(0,1.42,0);s.pan.rotation.set(0,0,0);s.boomT=-1}
+  }
+  s.flame.distance=s.boomT>=0&&s.boomT<.6?10:5;
+  if(s.vent>0){s.vent-=dt;if(Math.random()<dt*14)spawn(FX.smoke,s.x+(Math.random()-.5)*.8,2.0,s.z+(Math.random()-.5)*.5,(Math.random()-.5)*.6,1.6+Math.random()*1.4,(Math.random()-.5)*.6,1.4,.6,1.9,.45,0x2a2a2e,0,.6)}
+  s.flame.intensity=fl;s.ringMat.emissiveIntensity=em
+ }
 }
 
 /* ================= NAV ARROWS + TAGS ================= */
@@ -1171,6 +1372,7 @@ function updateNav(t){
  }
 }
 const STG={claimed:0,hasIng:1,prepped:2,dish:3};
+const btnShove=$('btnShove');
 function updateChefTags(){
  for(const ch of G.chefs){
   if(ch.gone)continue;
@@ -1182,6 +1384,10 @@ function updateChefTags(){
   const showKey=G.active&&!G.paused&&ch.local&&ch.near&&!ch.mg;
   if(showKey){const s='E · '+ch.near.emoji+' '+ch.near.name;if(t._k!==s){t.key.textContent=s;t._k=s}}
   t.key.classList.toggle('on',!!showKey);
+  const tg=(G.active&&!G.paused&&ch.local&&!ch.mg&&!ch.fx&&!(ch.stun>0))?shoveTarget(ch):null;
+  if(tg){const sx=(isTouch?'😈 ':'F · 😈 ')+'ยัด '+tg.v.name+' ลงเตา';if(t._s!==sx){t.keysh.textContent=sx;t._s=sx}}
+  t.keysh.classList.toggle('on',!!tg);
+  if(ch.local&&btnShove){const cd=ch.shoveCd>0?Math.ceil(ch.shoveCd):0,tx=cd?String(cd):'😈';if(btnShove._t!==tx){btnShove.textContent=tx;btnShove._t=tx}btnShove.classList.toggle('cd',cd>0);btnShove.classList.toggle('can',!!tg)}
   if(ch.mg)mgRender(ch);else if(ch.local&&MGP.el.classList.contains('on'))hidePanel()
  }
 }
@@ -1191,7 +1397,8 @@ function clearWorld(){
  for(const ch of G.chefs){scene.remove(ch.root);scene.remove(ch.nav.beacon);scene.remove(ch.nav.pivot)}
  for(const c of G.customers)scene.remove(c.rig.g);
  G.chefs=[];G.customers=[];G.me=null;tagsEl.innerHTML='';hidePanel();
- for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.ringMat.emissiveIntensity=0;s.pan.position.x=0}}
+ for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.flame.distance=5;s.ringMat.emissiveIntensity=0;s.pan.position.set(0,1.42,0);s.pan.rotation.set(0,0,0);s.g.rotation.z=0;s.rum=0;s.boomT=-1;s.vent=0}}
+ fxClear()
 }
 function startGame(cfg){
  clearWorld();const n=cfg.names.length;
@@ -1199,14 +1406,14 @@ function startGame(cfg){
  menu=LEVELS[level].menu;applyLevel(level);_pv='';
  for(let i=0;i<n;i++){
   const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
-  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
+  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,padShove:false,stun:0,shoveCd:0,immune:0,fx:null,soot:0,_sk:0,push:0,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
  G.me=G.chefs[cfg.me];
  Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||D.total(n),maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],level,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
  $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
- $('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud()
+ document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud()
 }
 function setPaused(v){
  if(!G.active||G.online)return;G.paused=v;down.clear();joy.active=false;joy.sx=joy.sy=0;
@@ -1220,7 +1427,7 @@ function endGame(){
 }
 function showEnd(d){
  $('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();
- for(const ch of G.chefs){ch.nav.beacon.visible=false;ch.nav.pivot.visible=false;ch.tag.key.classList.remove('on')}
+ for(const ch of G.chefs){ch.nav.beacon.visible=false;ch.nav.pivot.visible=false;ch.tag.key.classList.remove('on');ch.tag.keysh.classList.remove('on')}
  const win=!!d.win,ratio=d.served/d.total,L=LEVELS[d.level]||LEVELS.city,D=DIFFS[d.diff]||DIFFS.normal;
  const emoji=win?(ratio>=.85?'🏆':'🎉'):'🔋';
  const verdict=win?(ratio>=.85?'เชฟระดับมิชลิน!':'ผ่านด่านแล้ว เก่งมาก!'):`ต้องเสิร์ฟอย่างน้อย ${Math.ceil(d.total*WIN_RATIO)} จานถึงจะผ่านด่าน — ลองใหม่อีกครั้ง!`;
@@ -1392,6 +1599,8 @@ if(isTouch){
  for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,e=>{if(e.pointerId===pid||ev==='lostpointercapture')endJoy()});
  const a=$('btnAct');a.addEventListener('pointerdown',e=>{e.preventDefault();a.classList.add('on');actLocal();if(navigator.vibrate)navigator.vibrate(15)});
  for(const ev of['pointerup','pointercancel','pointerleave'])a.addEventListener(ev,()=>a.classList.remove('on'));
+ const sh=$('btnShove');sh.addEventListener('pointerdown',e=>{e.preventDefault();sh.classList.add('on');shoveLocal();if(navigator.vibrate)navigator.vibrate(25)});
+ for(const ev of['pointerup','pointercancel','pointerleave'])sh.addEventListener(ev,()=>sh.classList.remove('on'));
  const run=$('btnRun');run.addEventListener('pointerdown',e=>{e.preventDefault();runOn=!runOn;run.classList.toggle('on',runOn)});
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.dialog'))e.preventDefault()},{passive:false});
@@ -1400,7 +1609,7 @@ if(isTouch){
 /* ================= CAMERA / LOOP ================= */
 function fit(){
  const a=innerWidth/innerHeight,k=clamp(Math.max(1.75,2.2/a),1.75,6.5);
- camera.aspect=a;camera.far=500;camera.position.set(10*k,13*k,15*k);camera.lookAt(0,0,.4);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+ camera.aspect=a;camera.far=500;camera.position.set(10*k,13*k,15*k);camBase.copy(camera.position);camK=k;camera.lookAt(0,0,.4);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  scene.fog.near=21.8*k+10;scene.fog.far=21.8*k+90;
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight)
 }
@@ -1416,9 +1625,10 @@ function frame(now){
  if(G.active){
   if(G.host){if(play)hostSim(dt);netTick(dt)}else guestStep(dt);
   for(const ch of G.chefs)if(!ch.gone)animChef(ch,dt,T);
-  visCustomers(dt);applyFx();updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
+  visCustomers(dt);applyFx(dt,T);updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
  }
  updateCars(dt);if(play)updateXmas(dt,T);
+ fxParticles(dt);camShake(dt);
  renderer.render(scene,camera)
 }
 requestAnimationFrame(frame);
@@ -1443,7 +1653,7 @@ function musicApply(){
 }
 function musicToggle(){music.on=!music.on;saveMusic();musicLabels();musicKick();musicApply()}
 function musicVolume(v){music.vol=clamp(v,0,1);saveMusic();musicApply()}
-function musicKick(){if(music.started)return;music.started=true;musicInit()}
+function musicKick(){if(music.started)return;music.started=true;musicInit();sfxInit()}
 for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,musicKick,{capture:true,once:true,passive:true});
 document.addEventListener('visibilitychange',musicApply);
 $('btnMusic').onclick=e=>{e.stopPropagation();musicToggle()};
@@ -1551,7 +1761,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
-window.__G=G;window.__net=net;window.__music=music;window.__SY=SY;
+window.__G=G;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;
 </script>
 </body>
 </html>
