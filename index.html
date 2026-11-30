@@ -724,7 +724,7 @@ async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authC
 /* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
 const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
 const RATE=7;                            // 1 บาท = 7 เหรียญ
-const PACKS=[20,50,100,300],COIN_PER_DISH=10;   // ตัวเลขจริงคิดที่เซิร์ฟเวอร์
+const PACKS=[20,50,100,300],COIN_PER_DISH=20;   // ตัวเลขจริงคิดที่เซิร์ฟเวอร์
 const saleOpen=s=>!s.until||Date.now()<Date.parse(s.until);
 const wallet={coins:0,candy:0,xp:0,games:0,wins:0,served_total:0,washed_total:0,streak:0,daily_ready:false,daily_day:1,owned:['classic','chef'],skin:'classic',uid:''};
 const LV_MAX=30,lvNeed=L=>50*L*(L-1),lvCoins=L=>10+3*L+(L%5===0?50:0),DAILY=[10,15,20,25,30,40,60];   // เหมือนฝั่งเซิร์ฟเวอร์
@@ -769,7 +769,7 @@ function showShop(note){
   return `<div class="sk ${eq?'eq':''} ${s.limited?'lim':''}">${s.limited?'<span class="badge">LIMITED</span>':''}<div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${act}</div>`}).join('');
  const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
  ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
- <div class="sub">เหรียญ: ผ่านด่านรับโบนัส + เสิร์ฟจานละ ${COIN_PER_DISH} (ไม่ผ่านได้จานละ 3) · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
+ <div class="sub">เหรียญ: ผ่านด่านรับโบนัส + เสิร์ฟจานละ ${COIN_PER_DISH} (ไม่ผ่านได้จานละ ${COIN_PER_DISH*3/10}) · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
  <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">ชุด / สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
  ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
  <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
