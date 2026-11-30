@@ -554,10 +554,11 @@ function authErr(r,ctx){
  if(c==='same_password'||/different from the old/i.test(m))return 'รหัสผ่านใหม่ต้องไม่ซ้ำรหัสเดิม';
  if(c==='weak_password'||/at least \d+ characters|weak/i.test(m))return 'รหัสผ่านไม่ปลอดภัยพอ (อย่างน้อย 8 ตัวอักษร)';
  if(c==='user_already_exists'||/already (registered|exists)/i.test(m))return 'อีเมลนี้สมัครไว้แล้ว';
+ if(c==='over_email_send_rate_limit'&&/rate limit exceeded/i.test(m))return 'ระบบส่งอีเมลเต็มโควต้าของชั่วโมงนี้ กรุณาลองใหม่ภายหลัง (ผู้ดูแลเกมตั้งค่าอีเมลของระบบเพิ่มได้)';
  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||r.status===429)return 'ลองบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่';
  if(c==='otp_expired')return 'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่';
  if(c==='email_address_invalid'||c==='validation_failed')return 'รูปแบบอีเมลไม่ถูกต้อง';
- if(r.status>=500||/Database error/i.test(m))return ctx==='signup'?'สมัครไม่สำเร็จ: ผู้เล่นต้องอายุ 7 ปีขึ้นไป (และอายุต่ำกว่า 13 ปีต้องมีผู้ปกครองยินยอม)':'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง';
+ if(r.status>=500||/Database error/i.test(m))return ctx==='signup'?'สมัครไม่สำเร็จ — ตรวจวันเกิดอีกครั้ง (ต้องอายุ 7 ปีขึ้นไป) หรือลองใหม่ภายหลัง ถ้ายังไม่ได้ให้แจ้งผู้ดูแลเกม':'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง';
  return 'ทำรายการไม่สำเร็จ ('+(c||r.status)+')'
 }
 const BACK_URL=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
@@ -654,7 +655,7 @@ function showForgot(msg,email,openLink){
   const r=await authReq(withBack('/recover'),{email:$('f_email').value.trim()});
   if(r.status===0){$('ferr').textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';go.disabled=false}
   else if(r.status===429){$('ferr').textContent='ขอบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่';go.disabled=false}
-  else{$('ferr').style.color='#9fe3b5';$('ferr').textContent='ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว (ตรวจกล่องสแปมด้วย) ลิงก์มีอายุจำกัดและใช้ได้ครั้งเดียว — ถ้ากดแล้วหน้าเว็บไม่ขึ้น ให้ใช้ช่อง "วางลิงก์" ด้านล่าง';$('f_link').closest('details').open=true;setTimeout(()=>{go.disabled=false},30000)}
+  else{$('ferr').style.color='#9fe3b5';$('ferr').textContent='ถ้าอีเมลนี้มีบัญชี เราได้ส่งลิงก์ตั้งรหัสผ่านใหม่ให้แล้ว (ตรวจกล่องสแปมด้วย) ลิงก์ใช้ได้ครั้งเดียว · ถ้าไม่เคยสมัครสำเร็จจะไม่มีบัญชีให้รีเซ็ต ให้กลับไปแท็บ "สมัครสมาชิก" · ถ้ากดลิงก์แล้วหน้าเว็บไม่ขึ้น ใช้ช่อง "วางลิงก์" ด้านล่าง';$('f_link').closest('details').open=true;setTimeout(()=>{go.disabled=false},30000)}
  }
 }
 function showReset(token,msg,refresh,expires){
