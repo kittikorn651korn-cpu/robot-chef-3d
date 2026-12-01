@@ -151,6 +151,7 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .age{display:inline-block;font-size:13px;vertical-align:middle;background:#2e9d5b;color:#fff;border-radius:7px;padding:2px 7px;margin-left:6px}
 .aform{display:grid;gap:10px;text-align:left;margin-top:8px}
 .aform label{display:grid;gap:5px;font-size:13px;color:#c3d2df}
+.aform .btns{position:sticky;bottom:0;z-index:2;padding:14px 0 4px;margin-bottom:-4px;background:linear-gradient(#182a3e00,#182a3e 30%)}
 .aform .ti.l{text-align:left;font-size:15px;letter-spacing:0;font-weight:500}
 .aform label.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4}.aform .chk input{margin-top:2px;flex:none;width:auto}
 .acc{display:flex;justify-content:space-between;align-items:center;background:#12202f;border:1px solid #3d566c;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-weight:700}
@@ -528,9 +529,12 @@ function authSave(){try{localStorage.setItem('rc_session',JSON.stringify({access
 function authClear(){auth.user=null;auth.access=auth.refresh='';auth.exp=0;try{localStorage.removeItem('rc_session');localStorage.removeItem('rc_wallet')}catch(e){}}
 function authSet(j){auth.access=j.access_token;auth.refresh=j.refresh_token;auth.exp=Date.now()/1000+(j.expires_in||3600);if(j.user)auth.user=j.user;authSave()}
 async function authReq(path,body,token,method='POST'){
+ let tm=0;
  try{const h={'Content-Type':'application/json',apikey:AUTH_KEY};if(token)h.Authorization='Bearer '+token;
-  const r=await fetch(AUTH_URL+path,{method,headers:h,body:method==='GET'?undefined:JSON.stringify(body||{})});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
+  const ac=typeof AbortController==='function'?new AbortController():null;if(ac)tm=setTimeout(()=>ac.abort(),20000);
+  const r=await fetch(AUTH_URL+path,{method,headers:h,body:method==='GET'?undefined:JSON.stringify(body||{}),signal:ac?ac.signal:undefined});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
  catch(e){return {ok:false,status:0,j:{}}}
+ finally{clearTimeout(tm)}
 }
 async function authToken(){
  if(!auth.access)return '';
@@ -558,7 +562,9 @@ function authErr(r,ctx){
  if(c==='over_email_send_rate_limit'||c==='over_request_rate_limit'||r.status===429)return 'ลองบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่';
  if(c==='otp_expired')return 'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่';
  if(c==='email_address_invalid'||c==='validation_failed')return 'รูปแบบอีเมลไม่ถูกต้อง';
- if(r.status>=500||/Database error/i.test(m))return ctx==='signup'?'สมัครไม่สำเร็จ — ตรวจวันเกิดอีกครั้ง (ต้องอายุ 7 ปีขึ้นไป) หรือลองใหม่ภายหลัง ถ้ายังไม่ได้ให้แจ้งผู้ดูแลเกม':'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง';
+ if(c==='email_address_not_authorized'||/not authorized/i.test(m))return 'ระบบอีเมลของเกมยังส่งหาอีเมลนี้ไม่ได้ (ผู้ดูแลต้องตั้งค่า SMTP ใน Supabase) — แจ้งผู้ดูแลเกม';
+ if(/sending (confirmation|recovery|invite|magic|email)|smtp/i.test(m))return 'ส่งอีเมลไม่สำเร็จ — ระบบอีเมลของเกมตั้งค่าไม่ถูกต้อง (ผู้ดูแลต้องตั้งค่า SMTP ใน Supabase) · รหัส '+r.status;
+ if(r.status>=500||/Database error/i.test(m))return ctx==='signup'?'สมัครไม่สำเร็จ — เซิร์ฟเวอร์ขัดข้อง (รหัส '+r.status+') ลองใหม่ภายหลัง ถ้ายังไม่ได้ให้แจ้งผู้ดูแลเกม':'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง';
  return 'ทำรายการไม่สำเร็จ ('+(c||r.status)+')'
 }
 const BACK_URL=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'';
@@ -579,7 +585,7 @@ function showAuth(tab,msg,keep){
  const k=keep||{};
  ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1><div class="sub">เกมนี้เหมาะสำหรับผู้เล่นอายุ 7 ปีขึ้นไป</div>
  <div class="tabs"><button data-t="login" class="${tab==='login'?'on':''}">เข้าสู่ระบบ</button><button data-t="signup" class="${tab==='signup'?'on':''}">สมัครสมาชิก</button></div>
- <form id="af" class="aform" autocomplete="on">
+ <form id="af" class="aform" autocomplete="on" novalidate>
  ${tab==='signup'?`<label>ชื่อเชฟ (ไม่เกิน 10 ตัวอักษร)<input class="ti l" id="a_name" maxlength="10" value="${esc(k.name||'')}" required></label>`:''}
  <label>อีเมล<input class="ti l" id="a_email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(k.email||'')}" required></label>
  <label>รหัสผ่าน${tab==='signup'?' (อย่างน้อย 8 ตัว)':''}${pwBox('a_pass',tab==='signup'?'new-password':'current-password',tab==='signup'?8:1)}</label>
@@ -593,7 +599,8 @@ function showAuth(tab,msg,keep){
  </form></div>`;
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showAuth(b.dataset.t));
  wireEyes(ov);
- const err=(m,ok)=>{const e=$('aerr');e.textContent=m;e.style.color=ok?'#9fe3b5':''};
+ const err=(m,ok)=>{const e=$('aerr');e.textContent=m;e.style.color=ok?'#9fe3b5':'';if(m)try{e.scrollIntoView({block:'center'})}catch(_){}};
+ const bad=(m,id)=>{err(m);const f=id&&$(id);try{if(f&&f.type!=='checkbox')f.focus()}catch(_){}};
  if(k.ok&&msg)$('aerr').style.color='#9fe3b5';
  const extra=(id,label,fn)=>{$('aextra').innerHTML=`<button type="button" class="ghost" id="${id}">${label}</button>`;$(id).onclick=fn};
  const resendBtn=()=>extra('aresend','📧 ส่งอีเมลยืนยันอีกครั้ง',()=>resendConfirm($('a_email').value.trim(),err,$('aresend')));
@@ -609,9 +616,18 @@ function showAuth(tab,msg,keep){
   $('pastelnk').onclick=e=>{e.preventDefault();showForgot('',$('a_email').value.trim(),true)}
  }
  let fails=0;
- $('af').onsubmit=async e=>{
-  e.preventDefault();const go=$('ago');go.disabled=true;err('');$('aextra').innerHTML='';
+ $('af').onsubmit=e=>{e.preventDefault();submitAuth().catch(x=>{console.error(x);const g=$('ago');if(g)g.disabled=false;err('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง')})};
+ const submitAuth=async()=>{
+  const go=$('ago');
+  if(go.disabled)return;
   const email=$('a_email').value.trim(),password=$('a_pass').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return bad('กรอกอีเมลให้ถูกต้อง เช่น name@gmail.com','a_email');
+  if(tab==='login'){if(!password)return bad('กรอกรหัสผ่าน','a_pass')}
+  else{
+   if(!$('a_name').value.trim())return bad('กรอกชื่อเชฟ','a_name');
+   if(password.length<8)return bad('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร','a_pass');
+  }
+  go.disabled=true;err('');$('aextra').innerHTML='';
   if(tab==='login'){
    const r=await authReq('/token?grant_type=password',{email,password});
    if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu();handleReturn()}
@@ -628,7 +644,8 @@ function showAuth(tab,msg,keep){
   const keepv={name:$('a_name').value,email,bd};
   if(!bd||age<0){err('กรอกวันเกิดให้ถูกต้อง');go.disabled=false;return}
   if(age<MIN_AGE){err('ขออภัย เกมนี้สำหรับผู้เล่นอายุ 7 ปีขึ้นไป');go.disabled=false;return}
-  if(age<CONSENT_AGE&&!guard){err('ผู้เล่นอายุต่ำกว่า 13 ปีต้องให้ผู้ปกครองยินยอม');go.disabled=false;return}
+  if(age<CONSENT_AGE&&!guard){bad('ผู้เล่นอายุต่ำกว่า 13 ปีต้องให้ผู้ปกครองยินยอม (ติ๊กช่องผู้ปกครองด้านบน)');go.disabled=false;return}
+  if(!$('a_ok').checked){bad('กรุณาติ๊กช่อง "ยินยอมให้เก็บอีเมล ชื่อเชฟ และวันเกิด" ก่อนสมัคร');go.disabled=false;return}
   const r=await authReq(withBack('/signup'),{email,password,data:{display_name:name,birth_date:bd,guardian_consent:age<CONSENT_AGE?guard:false}});
   if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu()}
   else if(r.ok){
@@ -641,7 +658,7 @@ function showAuth(tab,msg,keep){
 function showForgot(msg,email,openLink){
  const ov=$('overlay');ov.style.display='grid';
  ov.innerHTML=`<div class="dialog"><div class="emoji">🔑</div><h1>ลืมรหัสผ่าน</h1><div class="sub">กรอกอีเมลที่สมัครไว้ เราจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ให้</div>
- <form id="ff" class="aform"><label>อีเมล<input class="ti l" id="f_email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(email||'')}" required></label>
+ <form id="ff" class="aform" novalidate><label>อีเมล<input class="ti l" id="f_email" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(email||'')}" required></label>
  <p class="err" id="ferr">${msg?esc(msg):''}</p>
  <div class="btns"><button type="submit" id="fgo">ส่งลิงก์รีเซ็ตรหัสผ่าน</button><button type="button" class="ghost" id="fback">ย้อนกลับ</button></div></form>
  <details class="lnk" ${openLink?'open':''}><summary>เปิดลิงก์ในอีเมลแล้วขึ้นหน้าผิด / เปิดไม่ติด? วางลิงก์ที่นี่</summary>
@@ -651,7 +668,9 @@ function showForgot(msg,email,openLink){
  const say=m=>{$('ferr').style.color='';$('ferr').textContent=m};
  $('f_use').onclick=()=>useAuthLink($('f_link').value,say);
  $('ff').onsubmit=async e=>{
-  e.preventDefault();const go=$('fgo');go.disabled=true;$('ferr').style.color='';$('ferr').textContent='กำลังส่ง…';
+  e.preventDefault();const go=$('fgo');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('f_email').value.trim())){$('ferr').style.color='';$('ferr').textContent='กรอกอีเมลให้ถูกต้อง เช่น name@gmail.com';return}
+  go.disabled=true;$('ferr').style.color='';$('ferr').textContent='กำลังส่ง…';
   const r=await authReq(withBack('/recover'),{email:$('f_email').value.trim()});
   if(r.status===0){$('ferr').textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้';go.disabled=false}
   else if(r.status===429){$('ferr').textContent='ขอบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่';go.disabled=false}
@@ -661,7 +680,7 @@ function showForgot(msg,email,openLink){
 function showReset(token,msg,refresh,expires){
  const ov=$('overlay');ov.style.display='grid';
  ov.innerHTML=`<div class="dialog"><div class="emoji">🔑</div><h1>ตั้งรหัสผ่านใหม่</h1><div class="sub">ตั้งรหัสผ่านใหม่อย่างน้อย 8 ตัวอักษร</div>
- <form id="rf" class="aform"><label>รหัสผ่านใหม่${pwBox('r_p1','new-password',8)}</label>
+ <form id="rf" class="aform" novalidate><label>รหัสผ่านใหม่${pwBox('r_p1','new-password',8)}</label>
  <label>ยืนยันรหัสผ่านใหม่${pwBox('r_p2','new-password',8)}</label>
  <p class="err" id="rerr2">${msg?esc(msg):''}</p><div class="btns"><button type="submit" id="rgo">บันทึกรหัสผ่านใหม่</button></div></form></div>`;
  wireEyes(ov);
