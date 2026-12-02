@@ -763,9 +763,9 @@ const LEVELS={
  snow:{id:'snow',name:'ด่านหิมะคริสต์มาส',emoji:'❄️',desc:'ซุป & สตูว์ร้อน ๆ · ชนะรับ Candy 🍬 แลกชุดซานต้า',menu:MENU_SNOW,open:()=>Date.now()<XMAS_END,
   pal:{ground:0xf4f8fb,walk:0xe3e9ee,roof:0xf2f6fa,leaf:0x2f7a55},weathers:['snow','blizzard','snownight','snowclear']}};
 const DIFFS={        // ยิ่งยาก: ลูกค้าเยอะขึ้น มาถี่ขึ้น เวลารอน้อยลง ล้างจานต้องขัดหลายครั้งขึ้น
- easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',total:n=>3+2*n,conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:30,candy:2},
- normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',total:n=>4+2*n,conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:60,candy:3},
- hard:{label:'ยาก',emoji:'🔥',desc:'ลูกค้าเยอะ มาถี่ เวลารอสั้น ล้างจานหนัก — ต้องช่วยกันหลายคน',total:n=>6+3*n,conc:n=>Math.min(5,n+2),gap:[14,3],pat:.7,wash:5,coin:120,candy:5}};
+ easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',total:n=>3+2*n,conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:20,candy:2},
+ normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',total:n=>4+2*n,conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:25,candy:3},
+ hard:{label:'ยาก',emoji:'🔥',desc:'ลูกค้าเยอะ มาถี่ เวลารอสั้น ล้างจานหนัก — ต้องช่วยกันหลายคน',total:n=>6+3*n,conc:n=>Math.min(5,n+2),gap:[14,3],pat:.7,wash:5,coin:30,candy:5}};
 const WIN_RATIO=.6;
 const pref={level:'city',diff:'normal',weather:'rand'};
 const wxOK=(lv,w)=>w==='rand'||!!(LEVELS[lv]&&LEVELS[lv].weathers.includes(w));
@@ -1000,7 +1000,7 @@ async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authC
 /* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
 const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
 const RATE=7;                            // 1 บาท = 7 เหรียญ
-const PACKS=[20,50,100,300],COIN_PER_DISH=20;   // ตัวเลขจริงคิดที่เซิร์ฟเวอร์
+const PACKS=[20,50,100,300];   // ตัวเลขเหรียญต่อเกมจริงคิดที่เซิร์ฟเวอร์ (ผ่านด่าน: ง่าย 20 / ปกติ 25 / ยาก 30 · ไม่ผ่าน 5)
 const saleOpen=s=>!s.until||Date.now()<Date.parse(s.until);
 let bpState=null;
 const wallet={coins:0,candy:0,xp:0,games:0,wins:0,served_total:0,washed_total:0,streak:0,daily_ready:false,daily_day:1,owned:['classic','chef'],skin:'classic',uid:''};
@@ -1048,7 +1048,7 @@ function showShop(note){
   return `<div class="sk ${eq?'eq':''} ${s.limited?'lim':''}">${s.limited?'<span class="badge">LIMITED</span>':s.bp?'<span class="badge bpb2">BP</span>':''}<div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${act}</div>`}).join('');
  const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
  ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
- <div class="sub">เหรียญ: ผ่านด่านรับโบนัส + เสิร์ฟจานละ ${COIN_PER_DISH} (ไม่ผ่านได้จานละ ${COIN_PER_DISH*3/10}) · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
+ <div class="sub">เหรียญ: ผ่านด่านได้เกมละ 20–30 (ง่าย 20 · ปกติ 25 · ยาก 30) · ไม่ผ่านได้ 5 · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
  <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">ชุด / สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
  ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
  <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
