@@ -208,13 +208,18 @@ body.touch.multi #btnShove{display:grid}
 #btnShove.can{box-shadow:0 0 0 4px #ffd24acc,0 0 22px #ff7a1f}
 #btnShove.cd{background:#3a4552;font-size:22px;color:#cfd8df}
 #btnShove.on{transform:scale(.92)}
+#btnPeel{right:max(128px,calc(env(safe-area-inset-right) + 118px));bottom:max(104px,calc(env(safe-area-inset-bottom) + 88px));width:58px;height:58px;font-size:26px;background:#e8b923;border-color:#fff8;display:none;animation:peelglow 1.2s ease-in-out infinite}
+body.touch.multi.haspeel #btnPeel{display:grid}
+#btnPeel.cd{background:#3a4552;animation:none;opacity:.7}
+#btnPeel.on{transform:scale(.92)}
+@keyframes peelglow{0%,100%{box-shadow:0 0 0 0 #ffd24a99}50%{box-shadow:0 0 0 8px #ffd24a00,0 0 18px #ffd24a}}
 #boomFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,55%),#fff6d8f0 0,#ffb85acc 22%,#ff6a1f66 48%,#ff6a1f00 75%)}
 #boomFlash.go{animation:bflash .55s ease-out}
 @keyframes bflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 #boomTxt{position:fixed;z-index:5;left:50%;top:30%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;font-weight:900;font-size:min(16vw,120px);color:#ffd24a;-webkit-text-stroke:4px #8a2a05;paint-order:stroke fill;text-shadow:0 6px 0 #8a2a05,0 0 40px #ff7a1f;white-space:nowrap;letter-spacing:2px}
 #boomTxt.go{animation:bpop 1.1s ease-out}
 @keyframes bpop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-10deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(5deg)}30%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1.05)}}
-@media (orientation:landscape) and (max-height:520px){#btnShove{width:54px;height:54px;font-size:24px;bottom:116px;right:40px}}
+@media (orientation:landscape) and (max-height:520px){#btnShove{width:54px;height:54px;font-size:24px;bottom:116px;right:40px}#btnPeel{width:50px;height:50px;font-size:22px;bottom:92px;right:120px}}
 @media (prefers-reduced-motion:reduce){#boomFlash{display:none}}
 
 .pw{position:relative}.pw .ti{padding-right:46px}
@@ -242,7 +247,7 @@ details.lnk .ti{margin-top:8px;font-size:13px}.dialog details.lnk button{margin-
 <div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
 <div id="boomFlash"></div><div id="boomTxt">💥 BOOM!</div>
 <div id="toast"></div>
-<div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😈</div></div>
+<div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😈</div><div class="tbtn" id="btnPeel">🍌</div></div>
 <div class="ov" id="overlay"></div>
 <div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns"><button id="resume">เล่นต่อ</button></div></div></div>
 
@@ -657,6 +662,30 @@ const shelfStack=makeStack(shelf,0,1.08,0,plateClean);obstacles.push([10.5,-3.1,
 makeStove(-6.8,-7.3);makeStove(-2.6,-7.3);makeBoard(1.8,-7.3);makeBoard(6.0,-7.3);
 makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,.9);makeCharger(-10.4,-5.9);makeCharger(10.4,1.5);
 
+/* ---------- เปลือกกล้วย 🍌 (ไว้แกล้งเพื่อน: หยิบจากโต๊ะ → วางพื้น → คนเดินมาเหยียบจะลื่นล้ม) ---------- */
+const peelSph=new THREE.SphereGeometry(1,12,8);
+const peelM=new THREE.MeshStandardMaterial({color:0xffd83a,roughness:.5,emissive:0x6b5200,emissiveIntensity:.35}),
+      peelM2=new THREE.MeshStandardMaterial({color:0xf0bd22,roughness:.55,emissive:0x5a4300,emissiveIntensity:.3}),
+      peelTipM=mat(0x5a3d17,.8);
+function makePeel(){
+ const g=new THREE.Group();
+ const part=(sx,sy,sz,x,y,z,ry,rz,m)=>{const o=new THREE.Mesh(peelSph,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.rotation.set(0,ry,rz);o.castShadow=true;g.add(o);return o};
+ part(.17,.05,.12,0,.05,0,0,0,peelM2);                                       // ตรงกลาง
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+.45;part(.27,.032,.075,Math.cos(a)*.23,.055,Math.sin(a)*.23,-a,.1,i%2?peelM:peelM2)}   // กลีบเปลือก 4 แฉก
+ part(.04,.05,.04,0,.1,0,0,0,peelTipM);                                      // ก้านสีน้ำตาล
+ return g
+}
+function makeBananaTable(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,0,.55,0,1.9,1.1,1.3,M.wood);box(g,0,1.15,0,2.0,.12,1.4,M.top);
+ box(g,0,1.36,0,1.45,.3,.9,mat(0xc9a15c,.8));                                  // ลังไม้
+ for(let i=0;i<4;i++){const q=makePeel();q.position.set(-.48+i*.32,1.5,(i%2?.14:-.14));q.rotation.y=i*1.7;q.scale.setScalar(.95);g.add(q)}
+ sphere(g,.78,1.32,.42,.13,peelM);sphere(g,.62,1.3,.5,.1,peelM2);               // กล้วยหล่น
+ obstacles.push([x,z,1.0,.7]);
+ return addStation({type:'banana',x,z,top:2.4,name:'โต๊ะเปลือกกล้วย',emoji:'🍌'})
+}
+makeBananaTable(-6.6,.5);
+
 /* ---------- robot & customer rigs ---------- */
 const SKINS=[
  {id:'classic',name:'Classic',desc:'ชุดมาตรฐาน',price:0,body:0xe8eff0,head:0xf1f4f1,accent:null,sw:['#e8eff0','#3f8da8']},
@@ -706,11 +735,12 @@ function makeRobot(color,skin){
  const crate=new THREE.Group();crate.position.set(0,1.2,.7);root.add(crate);box(crate,0,0,0,.5,.22,.36,M.wood);for(let i=0;i<3;i++)sphere(crate,-.15+i*.15,.16,0,.1,M.green);crate.visible=false;
  const plate=new THREE.Group();plate.position.set(0,1.2,.7);root.add(plate);cyl(plate,0,0,0,.3,.3,.05,M.white);
  const food=sphere(plate,0,.12,0,.2,mat(0xf1d88a));food.scale.y=.6;plate.visible=false;
+ const peelH=makePeel();peelH.position.set(.34,1.0,.82);peelH.rotation.set(.35,.6,0);peelH.scale.setScalar(.75);peelH.visible=false;root.add(peelH);   // เปลือกกล้วยในมือ
  const stars=new THREE.Group();stars.position.set(0,3.65,0);stars.visible=false;root.add(stars);        // ดาวหมุนตอนมึน
  const stM=new THREE.MeshBasicMaterial({color:0xffe45c});
  for(let i=0;i<3;i++){const st=new THREE.Mesh(new THREE.OctahedronGeometry(.13),stM);const a=i/3*Math.PI*2;st.position.set(Math.sin(a)*.65,0,Math.cos(a)*.65);stars.add(st)}
  const tints=[bodyM,headM];if(SK.accent!=null)tints.push(accent);
- return {root,head,arms,legs,crate,plate,food,stars,tints}
+ return {root,head,arms,legs,crate,plate,food,stars,tints,peel:peelH}
 }
 const SHIRTS=[0x557b9b,0x9b5f7a,0x6a9b57,0xb98a4a,0x7a65a8,0x4f9a96],SKIN_TONES=[0xe4b58b,0xc58c63,0xf0cba5];
 function makeCustomer(){
@@ -737,7 +767,7 @@ function makeNav(color){
 
 /* ================= GAME DATA ================= */
 const COLORS=[0xffb45f,0x5fe0b0,0xff7aa8,0xa58bff],HEX=['#ffb45f','#5fe0b0','#ff7aa8','#a58bff'];
-const KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],act:['KeyE','Enter','NumpadEnter','Space'],run:['ShiftLeft','ShiftRight'],shove:['KeyF','KeyQ']};
+const KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],act:['KeyE','Enter','NumpadEnter','Space'],run:['ShiftLeft','ShiftRight'],shove:['KeyF','KeyQ'],peel:['KeyR','KeyB']};
 const ALLKEYS=new Set(Object.values(KEYS).flat());
 const MENU_CITY=[
  {name:'ข้าวผัด',emoji:'🍚',heat:'ไฟแรง',zone:.82,patience:72,color:0xf1d88a},
@@ -775,7 +805,7 @@ if(!wxOK(pref.level,pref.weather))pref.weather='rand';
 const savePref=()=>{try{localStorage.setItem('rc_pref',JSON.stringify(pref))}catch(e){}};
 const MODES={duo:{max:2,min:2,label:'Duo · 2 คน'},team:{max:4,min:3,label:'Team · 3–4 คน'}};
 const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving'],MOODS=['','😋','😠'];
-const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[],level:'city',weather:'clear',diff:'normal',plates:{clean:10,dirty:0,eat:[]}};
+const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[],peels:[],nextPeel:1,level:'city',weather:'clear',diff:'normal',plates:{clean:10,dirty:0,eat:[]}};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
 const prof={name:''};
 /* ================= ACCOUNT / AGE GATE (Supabase Auth REST) ================= */
@@ -1142,6 +1172,7 @@ function onGuest(conn){
   if(d.t==='in')ch.inp={sx:clamp(+d.sx||0,-1,1),sy:clamp(+d.sy||0,-1,1),run:!!d.run,mag:clamp(+d.mag||1,0,1)};
   else if(d.t==='act')act(ch,typeof d.pos==='number'?d.pos:undefined)
   else if(d.t==='shove')doShove(ch)
+  else if(d.t==='peel')doPeel(ch)
  });
  conn.on('close',()=>{
   const L=net.lobby;if(!L||!conn._p)return;net.guests=net.guests.filter(c=>c!==conn);
@@ -1180,9 +1211,9 @@ function snapshot(){
  const st=stations;
  return {t:'s',g:[G.score,G.served,G.lost,G.resolved,G.total],
   c:G.chefs.map(ch=>ch.gone?0:[rd(ch.fx?ch.fx.lx:ch.root.position.x),rd(ch.fx?ch.fx.lz:ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
-   ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0]),
+   ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0,ch.peel?1:0]),
   q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0)]),
-  b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],e:G.evts}
+  b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],k:G.peels.map(q=>[q.id,q.x,q.z]),e:G.evts}
 }
 function netTick(dt){
  if(!net.guests.length){G.evts.length=0;return}
@@ -1204,19 +1235,22 @@ function applySnap(m){
  m.c.forEach((e,i)=>{
   const ch=G.chefs[i];if(!ch)return;
   if(!e){if(!ch.gone){ch.gone=true;ch.root.visible=false;ch.tag.el.style.display='none'}return}
-  const [x,z,ry,si,oid,bat,mv,mg]=e;
-  ch.net={x,z,ry,mv:!!mv};ch.stage=STAGES[si];ch.order=oid?G.customers.find(c=>c.id===oid)||null:null;ch.battery=bat;
+  const [x,z,ry,si,oid,bat,mv,mg,pl]=e;
+  ch.net={x,z,ry,mv:!!mv};ch.peel=pl?1:0;ch.stage=STAGES[si];ch.order=oid?G.customers.find(c=>c.id===oid)||null:null;ch.battery=bat;
   if(!ch.placed){ch.root.position.set(x,0,z);ch.placed=true}
   if(mg){const o={type:MGT[mg[0]]||'prep',st:stations[mg[1]],hits:mg[2],need:mg[3],pos:mg[4],center:mg[5],width:mg[6],delay:mg[7],dir:mg[8],speed:mg[9]};
    if(!ch.mg){ch.mg=o;showMG(ch)}else Object.assign(ch.mg,o)}
   else if(ch.mg){ch.mg=null;hideMG(ch)}
  });
  m.b.forEach((b,i)=>{stations[i].busy=b>=0?G.chefs[b]||null:null});
+ if(m.k){const ids=new Set();for(const q of m.k){ids.add(q[0]);if(!G.peels.some(p=>p.id===q[0]))peelAdd(q[0],q[1],q[2],-1)}
+  for(const p of G.peels.slice())if(!ids.has(p.id))peelRemove(p)}
  for(const e of m.e||[]){
   if(e[0]==='say'){const ch=G.chefs[e[1]];if(ch)sayLocal(ch,e[2],e[3],e[4])}
   else if(e[0]==='toast')toast(e[1]);
   else if(e[0]==='zap')zapLocal();
   else if(e[0]==='shake'){const ch=G.chefs[e[1]];if(ch)ch.shake=1}
+  else if(e[0]==='slip'){const v=G.chefs[e[1]];if(v&&!v.gone&&!v.fx)startSlipFx(v,e[2],+e[3]||0,+e[4]||0,+e[5]||0,+e[6]||0)}
   else if(e[0]==='shove'){const sh=G.chefs[e[1]],v=G.chefs[e[2]],st=stations[e[3]];if(sh&&v&&st&&!v.gone)startShoveFx(sh,v,st,+e[4]||0,+e[5]||0)}
  }
 }
@@ -1235,7 +1269,7 @@ function readInput(ch){
  if(pad){let ax=pad.axes[0]||0,ay=-(pad.axes[1]||0);const b=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
   if(b(14))ax=-1;if(b(15))ax=1;if(b(12))ay=1;if(b(13))ay=-1;
   if(!(sx||sy)&&Math.hypot(ax,ay)>.25){const l=Math.hypot(ax,ay);mag=Math.min(1,l);sx=ax/l;sy=ay/l}
-  if(b(1)||b(7))run=true;const a=b(0);if(a&&!ch.padAct)actLocal();ch.padAct=a;const sv=b(2);if(sv&&!ch.padShove)shoveLocal();ch.padShove=sv}
+  if(b(1)||b(7))run=true;const a=b(0);if(a&&!ch.padAct)actLocal();ch.padAct=a;const sv=b(2);if(sv&&!ch.padShove)shoveLocal();ch.padShove=sv;const pv=b(3);if(pv&&!ch.padPeel)peelLocal();ch.padPeel=pv}
  if(isTouch){if(!(sx||sy)&&joy.active&&(joy.sx||joy.sy)){sx=joy.sx;sy=joy.sy;mag=Math.min(1,Math.hypot(sx,sy))}if(runOn)run=true}
  return {sx,sy,run,mag}
 }
@@ -1254,7 +1288,8 @@ addEventListener('keydown',e=>{
  if(!G.active)return;
  if(ALLKEYS.has(e.code))e.preventDefault();
  if(!e.repeat&&!G.paused&&KEYS.act.includes(e.code))actLocal();
- if(!e.repeat&&!G.paused&&KEYS.shove.includes(e.code))shoveLocal()
+ if(!e.repeat&&!G.paused&&KEYS.shove.includes(e.code))shoveLocal();
+ if(!e.repeat&&!G.paused&&KEYS.peel.includes(e.code))peelLocal()
 });
 addEventListener('keyup',e=>down.delete(e.code));
 addEventListener('blur',()=>down.clear());
@@ -1378,6 +1413,10 @@ function act(ch,cpos){
    if(st.busy&&st.busy!==ch){say(ch,'อ่างไม่ว่าง');break}
    startWash(ch,st);break;
   case 'charger':ch.battery=Math.min(100,ch.battery+25);say(ch,'🔋 ชาร์จ +25%');break;
+  case 'banana':
+   if(G.chefs.length<2){say(ch,'🍌 ไว้แกล้งเพื่อน (ต้องเล่นหลายคน)',2400);break}
+   if(ch.peel){say(ch,'ถือเปลือกกล้วยอยู่แล้ว กด R/🍌 วาง',2200);break}
+   ch.peel=1;sfx('plop');say(ch,'🍌 ได้เปลือกกล้วยแล้ว! กด R/🍌 วาง',2600);break;
   case 'serve':serveDish(ch);break;
  }
 }
@@ -1560,6 +1599,9 @@ function sfx(k){
  else if(k==='sizzle'){sfxNoise(t,.75,.28,'highpass',2500,7000);sfxTone(t,.75,.12,'sawtooth',200,700)}
  else if(k==='boom'){sfxTone(t,.9,1,'sine',110,28);sfxNoise(t,.9,.9,'lowpass',2400,120);sfxNoise(t,.35,.35,'highpass',3000,9000);sfxTone(t,.25,.4,'square',300,60)}
  else if(k==='thunder'){sfxNoise(t+.05,2.8,.9,'lowpass',700,50);sfxTone(t+.05,2.1,.6,'sine',62,26);sfxNoise(t+1,2,.45,'lowpass',500,40)}
+ else if(k==='plop'){sfxTone(t,.1,.3,'sine',640,240)}
+ else if(k==='slip'){sfxTone(t,.45,.38,'sine',1800,300);sfxTone(t+.02,.45,.16,'triangle',900,150)}
+ else if(k==='thud'){sfxTone(t,.18,.7,'sine',150,40);sfxNoise(t,.15,.4,'lowpass',1200,200);sfxTone(t+.2,.14,.22,'triangle',520,900)}
  else if(k==='bonk'){sfxTone(t,.12,.5,'triangle',220,90);sfxTone(t+.22,.14,.22,'triangle',880,880);sfxTone(t+.4,.14,.22,'triangle',660,660)}
 }
 
@@ -1618,9 +1660,93 @@ function fxChef(ch,dt,t){
  }
  return true
 }
+/* ================= เปลือกกล้วย: วางกับดัก / ลื่นล้ม ================= */
+/* กติกา: หยิบที่โต๊ะกล้วย (E) ถือได้ทีละ 1 อัน · กด R / ปุ่ม 🍌 วางหน้าตัว · วางบนพื้นได้พร้อมกัน 4 อัน · อยู่ 40 วิ
+   คนที่เดินมาเหยียบ (รวมคนวางเองหลังผ่านไป 3 วิ) ไถลไปข้างหน้าแล้วล้มหงาย ~2.4 วิ ของในมือหล่น แล้วกันซ้ำ ~4 วิ */
+const PEEL_MAX=4,PEEL_LIFE=40,PEEL_ARM=.9,PEEL_OWN=3.2,PEEL_R=.72,PEEL_CD=2.5;
+const T_SL1=.75,T_SL2=1.15,T_SL3=.45,T_SLIP=T_SL1+T_SL2+T_SL3,SLIP_T=T_SLIP+.45,SLIP_GRACE=1.4;
+function peelAdd(id,x,z,own){
+ const mesh=makePeel();mesh.position.set(x,.02,z);mesh.rotation.y=(id*2.4)%6.283;mesh.scale.setScalar(.01);scene.add(mesh);
+ const p={id,x,z,own,age:0,vt:0,mesh};G.peels.push(p);if(G.active)sfx('plop');return p
+}
+function peelRemove(p){scene.remove(p.mesh);G.peels=G.peels.filter(q=>q!==p)}
+function peelLocal(){      // วางเปลือกกล้วย (ออนไลน์: หัวห้องตัดสิน)
+ if(!G.active||G.paused||!G.me||G.me.gone||G.chefs.length<2)return;
+ if(G.host)doPeel(G.me);else if(net.conn)try{net.conn.send({t:'peel'})}catch(e){}
+}
+function doPeel(ch){       // host เท่านั้น
+ if(!G.active||G.paused||!G.host||ch.gone||ch.stun>0||ch.fx||ch.mg)return;
+ if(!ch.peel){say(ch,'ไปหยิบเปลือกกล้วยที่โต๊ะก่อน 🍌',1800);return}
+ if(ch.peelCd>0)return;
+ if(G.peels.length>=PEEL_MAX){say(ch,'เปลือกกล้วยเต็มพื้นแล้ว 😅',1800);return}
+ const r=ch.root.position,yaw=ch.root.rotation.y;
+ let x=clamp(r.x+Math.sin(yaw)*.95,-10.6,10.6),z=clamp(r.z+Math.cos(yaw)*.95,-8.3,3.7);
+ if(blocked(x,z)){x=r.x;z=r.z}
+ for(const q of G.peels)if(Math.hypot(q.x-x,q.z-z)<1.0){say(ch,'ตรงนี้มีเปลือกกล้วยแล้ว',1400);return}
+ ch.peel=0;ch.peelCd=PEEL_CD;peelAdd(G.nextPeel++,rd(x),rd(z),ch.i)
+}
+function hostPeels(dt){
+ for(const p of G.peels.slice()){
+  p.age+=dt;
+  if(p.age>PEEL_LIFE){peelRemove(p);continue}
+  if(p.age<PEEL_ARM)continue;
+  for(const ch of G.chefs){
+   if(ch.gone||!ch.moving||ch.stun>0||ch.fx||ch.mg||ch.slipImm>0)continue;
+   if(ch.i===p.own&&p.age<PEEL_OWN)continue;
+   const q=ch.root.position;
+   if(Math.hypot(q.x-p.x,q.z-p.z)<PEEL_R){doSlip(ch,p);break}
+  }
+ }
+}
+function doSlip(ch,p){
+ releaseStation(ch);if(ch.order)ch.stage='claimed';                 // จาน/วัตถุดิบในมือหล่น ต้องเริ่มใหม่
+ const yaw=ch.root.rotation.y,dx=Math.sin(yaw),dz=Math.cos(yaw);let lx=ch.root.position.x,lz=ch.root.position.z;
+ for(let k=0;k<14;k++){const nx=clamp(lx+dx*.22,-10.6,10.6),nz=clamp(lz+dz*.22,-8.3,3.7);if(blocked(nx,nz))break;lx=nx;lz=nz}
+ lx=rd(lx);lz=rd(lz);const px=rd(p.x),pz=rd(p.z),own=p.own;
+ peelRemove(p);evt(['slip',ch.i,own,lx,lz,px,pz]);startSlipFx(ch,own,lx,lz,px,pz)
+}
+function startSlipFx(v,own,lx,lz,px,pz){      // ทุกเครื่องเล่นไทม์ไลน์เดียวกันจาก event
+ const r=v.root.position,o=G.chefs[own];
+ v.fx={slip:true,t:0,fx:r.x,fz:r.z,lx,lz,yaw:v.root.rotation.y,hit:false};
+ v.stun=SLIP_T;v.slipImm=SLIP_T+SLIP_GRACE;v.moving=false;
+ if(v.rig.plate.visible||v.rig.crate.visible)for(let i=0;i<7;i++){const a=Math.random()*6.283,sp=1.5+Math.random()*2;spawn(FX.add,r.x,1.3,r.z,Math.cos(a)*sp,2+Math.random()*2,Math.sin(a)*sp,.8,.3,.12,1,0xf6f8f6,9,0)}
+ v.rig.plate.visible=false;v.rig.crate.visible=false;
+ for(let i=0;i<8;i++){const a=Math.random()*6.283,sp=1.2+Math.random()*2;spawn(FX.add,px,.2,pz,Math.cos(a)*sp,2+Math.random()*2.5,Math.sin(a)*sp,.7,.3,.1,1,i%2?0xffd83a:0xf0bd22,9,0)}
+ sayLocal(v,'🍌 ลื่นแล้ว!',2400,'bad');
+ toast(o&&o!==v?'🍌 '+o.name+' วางกับดัก — '+v.name+' ลื่นล้ม!':'🤣 '+v.name+' ลื่นเปลือกกล้วยเอง!');
+ sfx('slip');return v.fx
+}
+function slipChef(ch,dt){
+ const f=ch.fx,r=ch.root,rig=ch.rig,H=Math.PI/2;f.t+=dt;const T=f.t;ch.moving=false;rig.stars.visible=false;
+ if(T<T_SL1){                                                     // ไถลไปข้างหน้า ตีลังกาหงายหลัง
+  const u=T/T_SL1,e=1-(1-u)*(1-u);
+  r.position.set(f.fx+(f.lx-f.fx)*e,Math.sin(Math.PI*Math.min(1,u*1.1))*.9+.34*e,f.fz+(f.lz-f.fz)*e);
+  r.rotation.set(-e*(Math.PI*2+H),f.yaw,0);r.visible=true;
+  rig.arms.forEach((a,i)=>a.rotation.x=-2.7+Math.sin(T*30+i*3)*.6);rig.legs.forEach((l,i)=>l.rotation.x=Math.sin(T*26+i*3)*1.1)
+ }else if(T<T_SL1+T_SL2){                                         // นอนหงาย ขาดิ้น
+  if(!f.hit){f.hit=true;sfx('thud');for(let i=0;i<7;i++){const a=Math.random()*6.283,sp=1+Math.random()*2;spawn(FX.smoke,f.lx,.2,f.lz,Math.cos(a)*sp,.6+Math.random(),Math.sin(a)*sp,.7,.4,1.3,.5,0x9a9187,0,2)}}
+  const k=T-T_SL1;r.position.set(f.lx,.34+Math.max(0,.2*(1-k*5)),f.lz);r.rotation.set(-H,f.yaw,0);
+  f.sp=(f.sp||0)-dt;if(f.sp<=0){f.sp=.09;const ang=T*9;spawn(FX.add,f.lx+Math.cos(ang)*.75,.95,f.lz+Math.sin(ang)*.75,0,.5,0,.5,.3,.12,1,0xffe45c,0,0)}   // ดาวหมุนรอบหัว
+  rig.arms.forEach((a,i)=>a.rotation.x=-1.2+Math.sin(T*9+i*2)*.35);rig.legs.forEach((l,i)=>l.rotation.x=Math.sin(T*8+i*3)*.3)
+ }else if(T<T_SLIP){                                              // ลุกขึ้น
+  const u=(T-T_SL1-T_SL2)/T_SL3,e=u*u*(3-2*u);
+  r.position.set(f.lx,.34*(1-e),f.lz);r.rotation.set(-H*(1-e),f.yaw,0);
+  rig.arms.forEach(a=>a.rotation.x*=.85);rig.legs.forEach(l=>l.rotation.x*=.85)
+ }else{
+  r.position.set(f.lx,0,f.lz);r.rotation.set(0,f.yaw,0);ch.fx=null;return false
+ }
+ return true
+}
+function peelVis(dt,t){
+ for(const p of G.peels){
+  p.vt+=dt;const u=Math.min(1,p.vt/.3);
+  p.mesh.scale.setScalar(Math.max(.01,1.6*(u<1?(1-Math.pow(1-u,3))*(1+.3*Math.sin(u*Math.PI)):1)));
+  p.mesh.visible=PEEL_LIFE-p.vt>4||Math.floor(t*8)%2===0
+ }
+}
 function animChef(ch,dt,t){
  const r=ch.root,rig=ch.rig;
- if(ch.fx&&fxChef(ch,dt,t))return;
+ if(ch.fx&&(ch.fx.slip?slipChef(ch,dt):fxChef(ch,dt,t)))return;
  if(ch.mg){
   const mg=ch.mg;
   if(mg.type==='cook'){rig.arms.forEach((a,i)=>a.rotation.x=-1.0+Math.sin(t*9+i*Math.PI)*.4);mg.st.pan.position.x=Math.sin(t*14)*.06}
@@ -1636,7 +1762,7 @@ function animChef(ch,dt,t){
  }
  rig.head.rotation.y=Math.sin(t*1.0+ch.i)*.08;
  if(ch.shake>0){ch.shake=Math.max(0,ch.shake-dt*2);r.rotation.z=Math.sin(t*60)*.16*ch.shake}else r.rotation.z=0;
- rig.crate.visible=ch.stage==='hasIng'||ch.stage==='prepped';rig.plate.visible=ch.stage==='dish';
+ rig.crate.visible=ch.stage==='hasIng'||ch.stage==='prepped';rig.plate.visible=ch.stage==='dish';rig.peel.visible=ch.peel>0;
  if(ch.order&&rig.plate.visible)rig.food.material.color.setHex(ch.order.dish.color)
  if(ch.push>0){ch.push-=dt;rig.arms.forEach(a=>a.rotation.x=-1.5)}                       // ท่าผลัก
  const diz=ch.stun>0;rig.stars.visible=diz;
@@ -1654,10 +1780,11 @@ function hostSim(dt){
   const inp=ch.local?readInput(ch):ch.inp;
   if(ch.mg&&ch.mg.type==='wash'&&G.plates.dirty<=0)releaseStation(ch);
   if(ch.mg)mgStep(ch.mg,dt);
-  if(ch.stun>0)ch.stun-=dt;if(ch.shoveCd>0)ch.shoveCd-=dt;if(ch.immune>0)ch.immune-=dt;
+  if(ch.stun>0)ch.stun-=dt;if(ch.shoveCd>0)ch.shoveCd-=dt;if(ch.immune>0)ch.immune-=dt;if(ch.peelCd>0)ch.peelCd-=dt;if(ch.slipImm>0)ch.slipImm-=dt;
   if(ch.stun>0||ch.fx){ch.moving=false;ch.running=false}else moveChef(ch,dt,inp,true);
   if(!ch.fx)separate(ch);calcNear(ch)
  }
+ hostPeels(dt);
  if(G.ending){G.endT-=dt;if(G.endT<=0)endGame()}
 }
 function guestStep(dt){
@@ -1728,7 +1855,7 @@ function updateNav(t){
  }
 }
 const STG={claimed:0,hasIng:1,prepped:2,dish:3};
-const btnShove=$('btnShove');
+const btnShove=$('btnShove'),btnPeel=$('btnPeel');
 function updateChefTags(){
  for(const ch of G.chefs){
   if(ch.gone)continue;
@@ -1741,8 +1868,10 @@ function updateChefTags(){
   if(showKey){const s='E · '+ch.near.emoji+' '+ch.near.name;if(t._k!==s){t.key.textContent=s;t._k=s}}
   t.key.classList.toggle('on',!!showKey);
   const tg=(G.active&&!G.paused&&ch.local&&!ch.mg&&!ch.fx&&!(ch.stun>0))?shoveTarget(ch):null;
-  if(tg){const sx=(isTouch?'😈 ':'F · 😈 ')+'ยัด '+tg.v.name+' ลงเตา';if(t._s!==sx){t.keysh.textContent=sx;t._s=sx}}
-  t.keysh.classList.toggle('on',!!tg);
+  const pk=!tg&&ch.local&&ch.peel>0&&G.active&&!G.paused&&!ch.mg&&!ch.fx&&!(ch.stun>0);
+  if(tg||pk){const sx=tg?(isTouch?'😈 ':'F · 😈 ')+'ยัด '+tg.v.name+' ลงเตา':(isTouch?'🍌 ':'R · 🍌 ')+'วางเปลือกกล้วย';if(t._s!==sx){t.keysh.textContent=sx;t._s=sx}}
+  t.keysh.classList.toggle('on',!!(tg||pk));
+  if(ch.local&&btnPeel){const has=G.active&&ch.peel>0;document.body.classList.toggle('haspeel',has);btnPeel.classList.toggle('cd',has&&ch.peelCd>0)}
   if(ch.local&&btnShove){const cd=ch.shoveCd>0?Math.ceil(ch.shoveCd):0,tx=cd?String(cd):'😈';if(btnShove._t!==tx){btnShove.textContent=tx;btnShove._t=tx}btnShove.classList.toggle('cd',cd>0);btnShove.classList.toggle('can',!!tg)}
   if(ch.mg)mgRender(ch);else if(ch.local&&MGP.el.classList.contains('on'))hidePanel()
  }
@@ -1752,6 +1881,7 @@ function updateChefTags(){
 function clearWorld(){
  for(const ch of G.chefs){scene.remove(ch.root);scene.remove(ch.nav.beacon);scene.remove(ch.nav.pivot)}
  for(const c of G.customers)scene.remove(c.rig.g);
+ for(const p of G.peels)scene.remove(p.mesh);G.peels=[];
  G.chefs=[];G.customers=[];G.me=null;tagsEl.innerHTML='';hidePanel();
  for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.flame.distance=5;s.ringMat.emissiveIntensity=0;s.pan.position.set(0,1.42,0);s.pan.rotation.set(0,0,0);s.g.rotation.z=0;s.rum=0;s.boomT=-1;s.vent=0}}
  fxClear()
@@ -1763,14 +1893,15 @@ function startGame(cfg){
  menu=LEVELS[level].menu;applyScene(level,wxId);_pv='';
  for(let i=0;i<n;i++){
   const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
-  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,padShove:false,stun:0,shoveCd:0,immune:0,fx:null,soot:0,_sk:0,push:0,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
+  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,padShove:false,stun:0,shoveCd:0,immune:0,peel:0,peelCd:0,slipImm:0,padPeel:false,fx:null,soot:0,_sk:0,push:0,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
  G.me=G.chefs[cfg.me];
- Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||D.total(n),maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
+ Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||D.total(n),maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],peels:[],nextPeel:1,level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
  $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label+' · '+WEATHERS[wxId].emoji;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
- document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud()
+ document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud();
+ if(n>1)try{const k='rcBananaHint',c=+(localStorage.getItem(k)||0);if(c<3){localStorage.setItem(k,c+1);setTimeout(()=>{if(G.active)toast('🍌 ใหม่! หยิบเปลือกกล้วยที่โต๊ะ แล้ววางแกล้งเพื่อน')},2200)}}catch(e){}
 }
 function setPaused(v){
  if(!G.active||G.online)return;G.paused=v;down.clear();joy.active=false;joy.sx=joy.sy=0;
@@ -2021,6 +2152,8 @@ if(isTouch){
  for(const ev of['pointerup','pointercancel','pointerleave'])a.addEventListener(ev,()=>a.classList.remove('on'));
  const sh=$('btnShove');sh.addEventListener('pointerdown',e=>{e.preventDefault();sh.classList.add('on');shoveLocal();if(navigator.vibrate)navigator.vibrate(25)});
  for(const ev of['pointerup','pointercancel','pointerleave'])sh.addEventListener(ev,()=>sh.classList.remove('on'));
+ const pb=$('btnPeel');pb.addEventListener('pointerdown',e=>{e.preventDefault();pb.classList.add('on');peelLocal();if(navigator.vibrate)navigator.vibrate(20)});
+ for(const ev of['pointerup','pointercancel','pointerleave'])pb.addEventListener(ev,()=>pb.classList.remove('on'));
  const run=$('btnRun');run.addEventListener('pointerdown',e=>{e.preventDefault();runOn=!runOn;run.classList.toggle('on',runOn)});
  document.addEventListener('contextmenu',e=>e.preventDefault());
  document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.dialog'))e.preventDefault()},{passive:false});
@@ -2045,7 +2178,7 @@ function frame(now){
  if(G.active){
   if(G.host){if(play)hostSim(dt);netTick(dt)}else guestStep(dt);
   for(const ch of G.chefs)if(!ch.gone)animChef(ch,dt,T);
-  visCustomers(dt);applyFx(dt,T);updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
+  visCustomers(dt);peelVis(dt,T);applyFx(dt,T);updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
  }
  updateCars(dt);if(!G.paused)updateXmas(dt,now/1000);
  weatherStep(dt);if(BEACH.group.visible)updateBeach(dt,now/1000);wxDraw(dt);ambTick();
@@ -2152,7 +2285,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
-window.__G=G;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;
+window.__G=G;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;
 </script>
 </body>
 </html>
