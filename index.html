@@ -99,6 +99,8 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .dialog button:disabled{opacity:.45;cursor:not-allowed}
 .dialog.wide{width:min(660px,100%)}
 .shophead{display:flex;justify-content:space-between;align-items:center;gap:10px}.shophead h1{margin:0}
+.cn{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.14em;background:radial-gradient(circle at 34% 28%,#fff6bd 0,#ffd84a 38%,#e0a21c 78%,#b97a0e 100%);box-shadow:inset 0 0 0 .09em #b9790f,inset 0 0 0 .17em #ffe88a,0 .04em .08em #0006;position:relative}
+.cn::after{content:'';position:absolute;left:30%;top:24%;width:.4em;height:.52em;border-radius:.1em;background:linear-gradient(135deg,#c98a12,#a8690a);opacity:.55}
 .wal{background:#12202f;border:1px solid #3d566c;border-radius:999px;padding:6px 14px;font-weight:900;color:var(--gold)}
 .skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:12px 0;text-align:center}
 .sk{background:#12202f;border:2px solid #3d566c;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px}
@@ -635,7 +637,7 @@ function makeFridge(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,1.45,0,1.5,2.9,1.35,mat(0xd9e7e9,.35));box(g,-.05,1.48,.7,.08,2.6,.06,M.steel);box(g,-.52,1.4,.76,.07,.65,.09,M.steel);box(g,.52,1.4,.76,.07,.65,.09,M.steel);
  obstacles.push([x,z,.75,.675]);
- return addStation({type:'fridge',x,z,top:3.7,name:'ตู้เย็นวัตถุดิบ',emoji:'🧊'})
+ return addStation({type:'fridge',x,z,top:3.7,name:'ตู้เย็นวัตถุดิบ',emoji:'❄️'})
 }
 const plateGeo=new THREE.CylinderGeometry(.3,.26,.045,20),plateClean=mat(0xf6f8f6,.35),plateDirty=mat(0xb59d7e,.8);
 function makeStack(parent,x,y,z,m){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);const a=[];for(let i=0;i<PLATES;i++){const o=new THREE.Mesh(plateGeo,m);o.position.y=.03+i*.05;o.castShadow=true;o.visible=false;g.add(o);a.push(o)}return a}
@@ -1029,6 +1031,7 @@ async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authC
 
 /* ================= WALLET / SHOP (server-authoritative via Supabase) ================= */
 const SHOP=Object.assign({apiUrl:'https://lgcyuahpbuasryuskahr.supabase.co/functions/v1/shop'},window.SHOP_CONFIG||{});
+const COIN='<i class="cn"></i>';          // ไอคอนเหรียญวาดด้วย CSS (อีโมจิเหรียญขึ้นเป็นกล่องบน Windows รุ่นเก่า)
 const RATE=7;                            // 1 บาท = 7 เหรียญ
 const PACKS=[20,50,100,300];   // ตัวเลขเหรียญต่อเกมจริงคิดที่เซิร์ฟเวอร์ (ผ่านด่าน: ง่าย 20 / ปกติ 25 / ยาก 30 · ไม่ผ่าน 5)
 const saleOpen=s=>!s.until||Date.now()<Date.parse(s.until);
@@ -1074,10 +1077,10 @@ function showShop(note){
   if(own)act=eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`;
   else if(s.candy)act=saleOpen(s)?`<button data-buyc="${s.id}" class="${wallet.candy>=s.candy?'':'no'}">🍬 ${s.candy} Candy</button><span class="cdn">จำหน่ายถึง 25 ธ.ค. 2026</span>`:'<span class="cdn">หมดเวลาจำหน่ายแล้ว</span>';
   else if(s.bp)act='<span class="cdn" style="color:#c9b8ff">🎟️ ปลดล็อกจาก Battle Pass</span>';
-  else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">🪙 ${s.price} <small>≈฿${Math.ceil(s.price/RATE)}</small></button>`;
+  else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">${COIN} ${s.price} <small>≈฿${Math.ceil(s.price/RATE)}</small></button>`;
   return `<div class="sk ${eq?'eq':''} ${s.limited?'lim':''}">${s.limited?'<span class="badge">LIMITED</span>':s.bp?'<span class="badge bpb2">BP</span>':''}<div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${esc(s.desc)}</small>${act}</div>`}).join('');
- const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>🪙 ${b*RATE}</span></button>`).join('');
- ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ const packs=PACKS.map(b=>`<button class="pk" data-baht="${b}"><b>฿${b}</b><span>${COIN} ${b*RATE}</span></button>`).join('');
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
  <div class="sub">เหรียญ: ผ่านด่านได้เกมละ 20–30 (ง่าย 20 · ปกติ 25 · ยาก 30) · ไม่ผ่านได้ 5 · 1 บาท = ${RATE} เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
  <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">ชุด / สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
  ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
@@ -1088,7 +1091,7 @@ function showShop(note){
   const j=await api('equip',{skin:b.dataset.eq});if(j&&j.ok){applyWallet(j);showShop()}else err('เปลี่ยนสกินไม่สำเร็จ')});
  ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{
   const s=skinById(b.dataset.buy);
-  if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ 🪙 '+s.price+' — ผ่านด่านหรือเติมเงินเพื่อสะสมเหรียญ');return}
+  if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ '+s.price+' เหรียญ — ผ่านด่านหรือเติมเงินเพื่อสะสมเหรียญ');return}
   const j=await api('buy',{skin:s.id});
   if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
   if(j.ok){applyWallet(j);showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')}
@@ -1397,8 +1400,8 @@ function act(ch,cpos){
   case 'fridge':
    if(ch.stage==='idle'){const c=G.customers.find(c=>c.state==='waiting'&&!c.chef);if(!c){say(ch,'ยังไม่มีออเดอร์ใหม่');break}
     if(G.plates.clean<=0){say(ch,'🍽️ จานหมด! ไปล้างจานที่อ่างก่อน',2600,'bad');break}
-    G.plates.clean--;hud();c.chef=ch;ch.order=c;ch.stage='hasIng';say(ch,`🧊 รับออเดอร์ ${c.dish.emoji} ${c.dish.name} + หยิบจาน`)}
-   else if(ch.stage==='claimed'){ch.stage='hasIng';say(ch,'🧊 หยิบวัตถุดิบใหม่')}
+    G.plates.clean--;hud();c.chef=ch;ch.order=c;ch.stage='hasIng';say(ch,`❄️ รับออเดอร์ ${c.dish.emoji} ${c.dish.name} + หยิบจาน`)}
+   else if(ch.stage==='claimed'){ch.stage='hasIng';say(ch,'❄️ หยิบวัตถุดิบใหม่')}
    else say(ch,'มีวัตถุดิบอยู่แล้ว');break;
   case 'prep':
    if(ch.stage!=='hasIng'){say(ch,ch.stage==='idle'||ch.stage==='claimed'?'ต้องหยิบวัตถุดิบก่อน':'เตรียมเสร็จแล้ว');break}
@@ -1922,11 +1925,11 @@ function showEnd(d){
  const isHost=G.host;
  const mine=d.res[G.me?G.me.i:0]||{served:0,washed:0},served=mine.served|0,washed=mine.washed|0,work=served+washed>0;
  if(work)api('earn',{served,washed,total:d.total,diff:d.diff,level:d.level,win}).then(j=>{const el=$('earnnote');if(!el)return;
-  if(j&&j.ok){applyWallet(j);bpAddXp(j.bp_granted);el.innerHTML=`🪙 +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''}${j.xp_granted?` · ⭐ +${j.xp_granted} XP`:''}${j.bp_granted?` · 🎟️ +${j.bp_granted} BP`:''} · รวม 🪙 ${wallet.coins} · 🍬 ${wallet.candy}`+(j.level>j.level_before?`<div class="lvup">⬆️ เลเวลอัป! Lv ${j.level_before} → Lv ${j.level}${j.level_coins?` · 🪙 +${j.level_coins}`:''}</div>`:'')}
+  if(j&&j.ok){applyWallet(j);bpAddXp(j.bp_granted);el.innerHTML=`${COIN} +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''}${j.xp_granted?` · ⭐ +${j.xp_granted} XP`:''}${j.bp_granted?` · 🎟️ +${j.bp_granted} BP`:''} · รวม ${COIN} ${wallet.coins} · 🍬 ${wallet.candy}`+(j.level>j.level_before?`<div class="lvup">⬆️ เลเวลอัป! Lv ${j.level_before} → Lv ${j.level}${j.level_coins?` · ${COIN} +${j.level_coins}`:''}</div>`:'')}
   else el.textContent='บันทึกรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
  const hint=win&&d.level==='snow'?(Date.now()<XMAS_END?'ด่านหิมะคริสต์มาส: ชนะแล้วได้ Candy 🍬 ไปแลกชุดซานต้าที่ร้านค้า':'ช่วงคริสต์มาสจบแล้ว จึงไม่ได้ Candy'):'';
  $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>${win?'ผ่านด่าน!':'ไม่ผ่านด่าน'}</h1><div class="sub">${L.emoji} ${esc(L.name)} · ${D.emoji} ${D.label}</div><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
- <p class="note" id="earnnote">${work?(win?'🪙 กำลังบันทึกรางวัล…':'🪙 กำลังบันทึกเหรียญ…'):'🪙 ไม่ได้ลงมือทำอะไรเลย จึงไม่ได้รางวัล'}</p>${hint?`<p class="note">${hint}</p>`:''}
+ <p class="note" id="earnnote">${work?(win?COIN+' กำลังบันทึกรางวัล…':COIN+' กำลังบันทึกเหรียญ…'):COIN+' ไม่ได้ลงมือทำอะไรเลย จึงไม่ได้รางวัล'}</p>${hint?`<p class="note">${hint}</p>`:''}
  <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน · ล้าง ${c.washed|0} ใบ</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับ Lobby'}</button></div></div>`;
@@ -1953,7 +1956,7 @@ function showMenu(msg){
  homeReset();const ov=$('overlay');ov.style.display='grid';
  const xmas=LEVELS.snow.open();
  ov.innerHTML=`<div class="dialog wide"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1>
- <div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">${esc(prof.name)}</div>${xpBlock()}</div><div style="display:grid;gap:6px"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ <div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">${esc(prof.name)}</div>${xpBlock()}</div><div style="display:grid;gap:6px"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
  ${xmas?'<div class="banner">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
  <div class="hubgrid">
   <button class="play" id="hplay">▶ เล่นเกม<small>เลือกด่าน · ความยาก · โหมด</small></button>
@@ -2004,7 +2007,7 @@ function showProfile(){
  <div><b>${wallet.served_total}</b><small>จานที่เสิร์ฟ</small></div><div><b>${wallet.washed_total}</b><small>จานที่ล้าง</small></div><div><b>${wallet.streak}</b><small>เข้าเล่นต่อเนื่อง (วัน)</small></div></div>
  <div class="lbl">ชุดที่มี ${own.length}/${SKINS.length}</div>
  <div class="owned">${SKINS.map(k=>`<div class="sw ${wallet.owned.includes(k.id)?'':'off'}" title="${esc(k.name)}" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)">${wallet.owned.includes(k.id)?'🤖':'🔒'}</div>`).join('')}</div>
- <div class="sub">กำลังใช้: ${esc(skinById(wallet.skin).name)} · 🪙 ${wallet.coins} · 🍬 ${wallet.candy}</div>
+ <div class="sub">กำลังใช้: ${esc(skinById(wallet.skin).name)} · ${COIN} ${wallet.coins} · 🍬 ${wallet.candy}</div>
  <div class="btns" style="margin-top:14px"><button id="pshop">🛒 เปลี่ยนชุด</button><button class="ghost" id="pback2">← กลับ Lobby</button></div></div>`;
  $('pshop').onclick=()=>showShop();$('pback2').onclick=()=>showMenu()
 }
@@ -2014,15 +2017,15 @@ function showRewards(tab,note){
  const ov=$('overlay');ov.style.display='grid';const x=xpInfo(wallet.xp);let body='';
  if(tab==='daily'){
   const d=wallet.daily_day||1,ready=wallet.daily_ready;
-  body=`<div class="days">${DAILY.map((c,i)=>{const n=i+1,done=n<d||(n===d&&!ready);return `<div class="day ${done?'done':''} ${n===d&&ready?'now':''}">วัน ${n}<b>🪙 ${c}</b>${done?'✓':''}</div>`}).join('')}</div>
+  body=`<div class="days">${DAILY.map((c,i)=>{const n=i+1,done=n<d||(n===d&&!ready);return `<div class="day ${done?'done':''} ${n===d&&ready?'now':''}">วัน ${n}<b>${COIN} ${c}</b>${done?'✓':''}</div>`}).join('')}</div>
   <p class="note">เข้าเล่นทุกวันต่อเนื่องเพื่อรับรางวัลมากขึ้น · ขาดวันสตรีคเริ่มใหม่ · รีเซ็ตเที่ยงคืนเวลาไทย<br>ต่อเนื่องตอนนี้ ${wallet.streak} วัน</p>
-  <div class="btns"><button id="claim" ${ready?'':'disabled'}>${ready?`🎁 รับรางวัลวันที่ ${d} · 🪙 ${DAILY[d-1]}`:'รับแล้ววันนี้ · พรุ่งนี้มารับใหม่'}</button></div>`
+  <div class="btns"><button id="claim" ${ready?'':'disabled'}>${ready?`🎁 รับรางวัลวันที่ ${d} · ${COIN} ${DAILY[d-1]}`:'รับแล้ววันนี้ · พรุ่งนี้มารับใหม่'}</button></div>`
  }else{
-  const rows=[];for(let L=2;L<=LV_MAX;L++)rows.push(`<div class="lvr ${L<=x.L?'got':L===x.L+1?'next':''}" data-l="${L}"><span>${L<=x.L?'✅':L===x.L+1?'⭐':'🔒'} เลเวล ${L}<br><small>ต้องมี ${lvNeed(L)} XP</small></span><span>🪙 +${lvCoins(L)}${L%5===0?' 🎉 โบนัส':''}</span></div>`);
+  const rows=[];for(let L=2;L<=LV_MAX;L++)rows.push(`<div class="lvr ${L<=x.L?'got':L===x.L+1?'next':''}" data-l="${L}"><span>${L<=x.L?'✅':L===x.L+1?'⭐':'🔒'} เลเวล ${L}<br><small>ต้องมี ${lvNeed(L)} XP</small></span><span>${COIN} +${lvCoins(L)}${L%5===0?' 🎉 โบนัส':''}</span></div>`);
   body=`<div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">เลเวล ${x.L}</div>${xpBlock()}</div></div>
   <p class="note" style="margin-top:10px">ได้ XP: ผ่านด่าน +40 · เสิร์ฟ +5/จาน · ล้างจาน +2/ใบ · ความยาก ปกติ +20 / ยาก +50 · ด่านหิมะ +10<br>เลื่อนเลเวลรับเหรียญอัตโนมัติ</p><div class="lvlist" id="lvlist">${rows.join('')}</div>`
  }
- ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🎁 รางวัล</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div></div></div>
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🎁 รางวัล</h1><div class="wal2"><div class="wal">${COIN} ${wallet.coins}</div></div></div>
  <div class="tabs"><button data-t="daily" class="${tab==='daily'?'on':''}">🎁 รายวัน${wallet.daily_ready?' •':''}</button><button data-t="level" class="${tab==='level'?'on':''}">⭐ เลเวล</button></div>
  ${body}<p class="err" id="rerr3">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="rback">← กลับ Lobby</button></div></div>`;
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showRewards(b.dataset.t));
@@ -2030,7 +2033,7 @@ function showRewards(tab,note){
  const nx=ov.querySelector('.lvr.next');if(nx&&nx.scrollIntoView){const l=$('lvlist');l.scrollTop=Math.max(0,nx.offsetTop-l.offsetTop-60)}
  if($('claim'))$('claim').onclick=async()=>{
   $('claim').disabled=true;const j=await api('daily');
-  if(j&&j.ok){applyWallet(j);bpAddXp(j.bp_granted);showRewards('daily','ได้รับ 🪙 '+j.granted+' เหรียญ'+(j.bp_granted?' · 🎟️ +'+j.bp_granted+' BP XP':'')+' แล้ว! พรุ่งนี้มารับรางวัลวันถัดไปนะ')}
+  if(j&&j.ok){applyWallet(j);bpAddXp(j.bp_granted);showRewards('daily','ได้รับ '+j.granted+' เหรียญ'+(j.bp_granted?' · 🎟️ +'+j.bp_granted+' BP XP':'')+' แล้ว! พรุ่งนี้มารับรางวัลวันถัดไปนะ')}
   else if(j&&j.error==='already_claimed'){applyWallet(j);showRewards('daily','วันนี้รับไปแล้ว')}
   else{$('claim').disabled=false;$('rerr3').textContent='รับรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'}
  }
@@ -2051,7 +2054,7 @@ function bpHubBtn(){
 const BP_ERR={tier_locked:'ยังไม่ถึงชั้นนี้',premium_required:'ต้องปลดล็อกพรีเมียมก่อน',already_claimed:'รับไปแล้ว',nothing_to_claim:'ไม่มีรางวัลให้รับตอนนี้',season_ended:'ซีซันนี้จบแล้ว',no_season:'ตอนนี้ยังไม่มีซีซัน',not_enough_coins:'เหรียญไม่พอสำหรับพรีเมียม',already_premium:'เป็นพรีเมียมอยู่แล้ว',unauthorized:'กรุณาเข้าสู่ระบบใหม่'};
 function bpCell(rw,tier,track,b){
  if(!rw)return '<div class="bpc"></div>';
- const parts=[];if(rw.coins)parts.push('🪙 '+rw.coins);if(rw.candy)parts.push('🍬 '+rw.candy);
+ const parts=[];if(rw.coins)parts.push(COIN+' '+rw.coins);if(rw.candy)parts.push('🍬 '+rw.candy);
  if(rw.skin){const sk=skinById(rw.skin);parts.push(`<span class="bpsw" style="background:linear-gradient(135deg,${sk.sw[0]} 50%,${sk.sw[1]} 50%)"></span>${esc(sk.name)}`)}
  const reached=tier<=bpTier(b),prem=track==='premium',claimed=(prem?b.claimed_prem:b.claimed_free).includes(tier),canClaim=Date.now()<Date.parse(b.claim_until);
  let cls='bpc'+(prem?' pm':'');
@@ -2068,11 +2071,11 @@ async function showBP(note,ok){
  }
  const t=bpTier(b),max=t>=b.tiers,into=b.xp-t*b.tier_xp,u=bpUnclaimed(b),claimable=Date.now()<Date.parse(b.claim_until),buyable=Date.now()<Date.parse(b.ends_at);
  const rows=b.rewards.map(r=>`<div class="bprow ${r.tier===t+1?'cur':''}" data-r="${r.tier}"><div class="bpt">${r.tier}</div>${bpCell(r.free,r.tier,'free',b)}${bpCell(r.premium,r.tier,'premium',b)}</div>`).join('');
- ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🎟️ Battle Pass</h1><div class="wal2"><div class="wal">🪙 ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🎟️ Battle Pass</h1><div class="wal2"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
  <div class="bphead"><div class="t">${esc(b.name)} · ชั้น ${t}/${b.tiers}${b.premium?' · 👑 พรีเมียม':''}</div><div class="s">${bpLeft(b)}</div>
   <div class="bpbar"><b style="width:${max?100:Math.round(into/b.tier_xp*100)}%"></b></div>
   <div class="s" style="margin-top:4px">${max?'ครบทุกชั้นแล้ว 🏆':`BP XP ${into}/${b.tier_xp} · อีก ${b.tier_xp-into} ถึงชั้น ${t+1}`}</div></div>
- <div class="bpact">${u&&claimable?`<button id="bpall">🎁 รับทั้งหมด (${u})</button>`:''}${!b.premium&&buyable?`<button class="prem" id="bpbuy">👑 ปลดล็อกพรีเมียม · 🪙 ${b.premium_price}</button>`:''}</div>
+ <div class="bpact">${u&&claimable?`<button id="bpall">🎁 รับทั้งหมด (${u})</button>`:''}${!b.premium&&buyable?`<button class="prem" id="bpbuy">👑 ปลดล็อกพรีเมียม · ${COIN} ${b.premium_price}</button>`:''}</div>
  <p class="note">ได้ BP XP เท่ากับ XP ที่ได้ในแต่ละเกม + รับรางวัลรายวัน +60 · แตะช่องเรืองแสงเพื่อรับรางวัล · ช่อง 👑 ต้องปลดล็อกพรีเมียมก่อน (ซื้อย้อนหลังได้ รับรางวัลชั้นที่ผ่านมาแล้วได้ทันที)</p>
  <div class="bpcols"><span>ชั้น</span><span>🆓 ฟรี</span><span>👑 พรีเมียม</span></div>
  <div class="bplist" id="bplist">${rows}</div>
@@ -2080,7 +2083,7 @@ async function showBP(note,ok){
  $('bpback').onclick=()=>showMenu();
  const err=(m,good)=>{const e=$('bperr');e.textContent=m;e.style.color=good?'#9fe3b5':''};
  const done=async(j,what)=>{
-  if(j&&j.ok){applyWallet(j);const p=[];if(j.coins_granted)p.push('🪙 +'+j.coins_granted);if(j.candy_granted)p.push('🍬 +'+j.candy_granted);(j.skins||[]).forEach(id=>p.push('🤖 ชุด '+skinById(id).name));showBP(what||('ได้รับ '+p.join(' · ')),true)}
+  if(j&&j.ok){applyWallet(j);const p=[];if(j.coins_granted)p.push('+'+j.coins_granted+' เหรียญ');if(j.candy_granted)p.push('🍬 +'+j.candy_granted);(j.skins||[]).forEach(id=>p.push('🤖 ชุด '+skinById(id).name));showBP(what||('ได้รับ '+p.join(' · ')),true)}
   else{showBP(BP_ERR[j&&j.error]||'ทำรายการไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)')}
  };
  ov.querySelectorAll('[data-claim]').forEach(el=>el.onclick=async()=>{
@@ -2089,7 +2092,7 @@ async function showBP(note,ok){
  if($('bpbuy'))$('bpbuy').onclick=async()=>{
   const bt=$('bpbuy');
   if(wallet.coins<b.premium_price){err(`เหรียญไม่พอ (ต้องมี ${b.premium_price} · ตอนนี้มี ${wallet.coins})`);return}
-  if(!bt.dataset.sure){bt.dataset.sure='1';bt.textContent=`แน่ใจไหม? กดอีกครั้งเพื่อซื้อ 🪙 ${b.premium_price}`;setTimeout(()=>{if(bt.isConnected&&bt.dataset.sure){delete bt.dataset.sure;bt.textContent=`👑 ปลดล็อกพรีเมียม · 🪙 ${b.premium_price}`}},5000);return}
+  if(!bt.dataset.sure){bt.dataset.sure='1';bt.textContent=`แน่ใจไหม? กดอีกครั้งเพื่อซื้อ ${b.premium_price} เหรียญ`;setTimeout(()=>{if(bt.isConnected&&bt.dataset.sure){delete bt.dataset.sure;bt.innerHTML=`👑 ปลดล็อกพรีเมียม · ${COIN} ${b.premium_price}`}},5000);return}
   bt.disabled=true;done(await api('bp_buy'),'ปลดล็อกพรีเมียมแล้ว! รับรางวัลชั้นที่ผ่านมาได้เลย 👑')
  };
  const first=ov.querySelector('.bpc.go')||ov.querySelector('.bprow.cur'),L=$('bplist');
