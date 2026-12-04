@@ -219,10 +219,9 @@ body.touch.multi.hassauce #btnSauce{display:grid}
 #btnSauce.cd{background:#3a4552;animation:none;opacity:.7}
 #btnSauce.on{transform:scale(.92)}
 #sauceFx{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;overflow:hidden}
-#sauceFx::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,var(--sc,#e53935) 0,#0000 75%);opacity:.3}
 #sauceFx.go{animation:sfade var(--sd,1.8s) linear forwards}
 @keyframes sfade{0%{opacity:0}6%{opacity:1}66%{opacity:1}100%{opacity:0}}
-#sauceFx i{position:absolute;display:block;border-radius:46% 54% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 34% 30%,#fff8 0,#fff0 24%),var(--sc,#e53935);box-shadow:inset -.8vmin -1vmin 2.4vmin #0006,0 .6vmin 1.6vmin #0004;transform:translate(-50%,-50%) scale(0);animation:sblob var(--sd,1.8s) cubic-bezier(.2,.8,.3,1) forwards}
+#sauceFx i{position:absolute;display:block;border-radius:46% 54% 50% 50%/52% 48% 54% 46%;background:var(--sc,#e53935);transform:translate(-50%,-50%) scale(0);animation:sblob var(--sd,1.8s) cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes sblob{0%{transform:translate(-50%,-50%) scale(0)}9%{transform:translate(-50%,-50%) scale(1.2)}16%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,calc(-50% + var(--dy,8vh))) scale(1.06,1.18)}}
 @keyframes peelglow{0%,100%{box-shadow:0 0 0 0 #ffd24a99}50%{box-shadow:0 0 0 8px #ffd24a00,0 0 18px #ffd24a}}
 #boomFlash{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--fx,50%) var(--fy,55%),#fff6d8f0 0,#ffb85acc 22%,#ff6a1f66 48%,#ff6a1f00 75%)}
@@ -770,7 +769,7 @@ function makeRobot(color,skin){
  const food=sphere(plate,0,.12,0,.2,mat(0xf1d88a));food.scale.y=.6;plate.visible=false;
  const peelH=makePeel();peelH.position.set(.34,1.0,.82);peelH.rotation.set(.35,.6,0);peelH.scale.setScalar(.75);peelH.visible=false;root.add(peelH);   // เปลือกกล้วยในมือ
  const botH=makeBottle(0xe53935);botH.position.set(-.36,1.0,.8);botH.rotation.set(1.05,-.25,0);botH.scale.setScalar(.8);botH.visible=false;root.add(botH);   // ขวดซอสในมือ
- const stainM=new THREE.MeshStandardMaterial({color:0xe53935,roughness:.25,transparent:true,opacity:1}),stain=new THREE.Group();stain.visible=false;root.add(stain);   // ซอสเลอะตัว
+ const stainM=new THREE.MeshBasicMaterial({color:0xe53935,transparent:true,opacity:1}),stain=new THREE.Group();stain.visible=false;root.add(stain);   // ซอสเลอะตัว
  for(const [x,y,z,sx,sy] of [[-.28,1.22,.34,.2,.15],[.22,.86,.34,.16,.21],[.04,1.04,.375,.1,.12],[-.16,.7,.34,.1,.15],[.27,2.2,.43,.16,.12],[-.3,1.98,.43,.12,.15],[0,2.33,.4,.22,.07]]){const m=new THREE.Mesh(peelSph,stainM);m.position.set(x,y,z);m.scale.set(sx,sy,.035);stain.add(m)}
  const stars=new THREE.Group();stars.position.set(0,3.65,0);stars.visible=false;root.add(stars);        // ดาวหมุนตอนมึน
  const stM=new THREE.MeshBasicMaterial({color:0xffe45c});
@@ -1567,8 +1566,9 @@ const camBase=new THREE.Vector3();let camK=1.75;
 const softTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
-function mkPool(n,blend){const a=[];for(let i=0;i<n;i++){const m=new THREE.SpriteMaterial({map:softTex,transparent:true,depthWrite:false,blending:blend});const sp=new THREE.Sprite(m);sp.visible=false;scene.add(sp);a.push({s:sp,life:0,max:1,vx:0,vy:0,vz:0,g:0,d:0,s0:1,s1:1,o0:1})}return a}
-FX.add=mkPool(110,THREE.NormalBlending);FX.smoke=mkPool(70,THREE.NormalBlending);
+const flatTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(32,32,29,0,6.2832);x.fill();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+function mkPool(n,blend,tex){const a=[];for(let i=0;i<n;i++){const m=new THREE.SpriteMaterial({map:tex||softTex,transparent:true,depthWrite:false,blending:blend});const sp=new THREE.Sprite(m);sp.visible=false;scene.add(sp);a.push({s:sp,life:0,max:1,vx:0,vy:0,vz:0,g:0,d:0,s0:1,s1:1,o0:1})}return a}
+FX.add=mkPool(110,THREE.NormalBlending);FX.smoke=mkPool(70,THREE.NormalBlending);FX.drop=mkPool(48,THREE.NormalBlending,flatTex);
 FX.ball=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xff9a2a,transparent:true,opacity:0,depthWrite:false}));FX.ball.visible=false;scene.add(FX.ball);
 FX.ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));FX.ring.rotation.x=-Math.PI/2;FX.ring.visible=false;scene.add(FX.ring);
 function spawn(pool,x,y,z,vx,vy,vz,life,s0,s1,o0,col,grav=0,drag=0){
@@ -1578,7 +1578,7 @@ function spawn(pool,x,y,z,vx,vy,vz,life,s0,s1,o0,col,grav=0,drag=0){
  return null
 }
 function fxParticles(dt){
- for(const pool of [FX.add,FX.smoke])for(const p of pool){
+ for(const pool of [FX.add,FX.smoke,FX.drop])for(const p of pool){
   if(p.life<=0)continue;p.life-=dt;
   if(p.life<=0){p.s.visible=false;continue}
   const u=1-p.life/p.max,ps=p.s.position;
@@ -1600,7 +1600,7 @@ function camShake(dt){
  else if(FX.dirty){camera.position.copy(camBase);camera.updateMatrixWorld();FX.dirty=false}
 }
 function fxClear(){
- for(const pool of [FX.add,FX.smoke])for(const p of pool){p.life=0;p.s.visible=false}
+ for(const pool of [FX.add,FX.smoke,FX.drop])for(const p of pool){p.life=0;p.s.visible=false}
  FX.ballT=FX.ringT=-1;FX.ball.visible=false;FX.ring.visible=false;FX.cam=0;
  if(FX.dirty){camera.position.copy(camBase);camera.updateMatrixWorld();FX.dirty=false}
  for(const id of ['boomFlash','boomTxt'])$(id).classList.remove('go')
@@ -1841,22 +1841,27 @@ function startSquirtFx(sh,v,bi){      // ทุกเครื่องเล่
  const tx=v?v.root.position.x:p.x+dx*SQ_R*.8,tz=v?v.root.position.z:p.z+dz*SQ_R*.8,ty=v?1.45:.7,L=.3,jt=.35;
  for(let i=0;i<16;i++){
   const f=v?.7+Math.random()*.3:.45+Math.random()*.5;
-  spawn(FX.smoke,sx,sy,sz,(tx-sx)*f/L+(Math.random()-.5)*jt*2,(ty-sy)*f/L+4.5*L+(Math.random()-.5)*jt*2,(tz-sz)*f/L+(Math.random()-.5)*jt*2,L,.3,.2,.95,col,9,0)
+  spawn(FX.drop,sx,sy,sz,(tx-sx)*f/L+(Math.random()-.5)*jt*2,(ty-sy)*f/L+4.5*L+(Math.random()-.5)*jt*2,(tz-sz)*f/L+(Math.random()-.5)*jt*2,L,.3,.2,1,col,9,0)
  }
  sfx('squirt');
  if(!v)return;
  const q=v.root.position;
- for(let i=0;i<14;i++){const a=Math.random()*6.283,sp=1.5+Math.random()*2.5;spawn(FX.smoke,q.x,1.5,q.z,Math.cos(a)*sp,1+Math.random()*2.5,Math.sin(a)*sp,.55,.34,.16,.95,col,9,0)}
+ for(let i=0;i<14;i++){const a=Math.random()*6.283,sp=1.5+Math.random()*2.5;spawn(FX.drop,q.x,1.5,q.z,Math.cos(a)*sp,1+Math.random()*2.5,Math.sin(a)*sp,.55,.34,.16,1,col,9,0)}
  v.sqImm=SQ_IMM;v.stainT=STAIN_3D;v.stainCol=col;
  sayLocal(v,'🍅 โดนซอสใส่หน้า!',2000,'bad');toast('🍅 '+sh.name+' บีบ'+SAUCE_NAMES[bi%4]+'ใส่ '+v.name+'!');
  sfx('splat');if(v===G.me)sauceScreen(col)
 }
 function sauceScreen(col){      // จอของคนโดนเปื้อนซอส 1.5–2.0 วิ
- const el=sauceFxEl,d=1.5+Math.random()*.5,n=REDUCE?8:17,rr=()=>(38+Math.random()*26).toFixed(0)+'%';
+ const el=sauceFxEl,d=1.5+Math.random()*.5,n=REDUCE?8:17,dots=REDUCE?6:14,rr=()=>(38+Math.random()*26).toFixed(0)+'%';
  el.innerHTML='';el.style.setProperty('--sc','#'+col.toString(16).padStart(6,'0'));el.style.setProperty('--sd',d.toFixed(2)+'s');
  for(let i=0;i<n;i++){
   const b=document.createElement('i'),w=8+Math.random()*24;
   b.style.cssText='border-radius:'+rr()+' '+rr()+' '+rr()+' '+rr()+'/'+rr()+' '+rr()+' '+rr()+' '+rr()+';left:'+(4+Math.random()*92).toFixed(1)+'%;top:'+(4+Math.random()*88).toFixed(1)+'%;width:'+w.toFixed(1)+'vmin;height:'+(w*(.8+Math.random()*.45)).toFixed(1)+'vmin;--dy:'+(5+Math.random()*13).toFixed(1)+'vh;animation-delay:'+(Math.random()*.1).toFixed(2)+'s';
+  el.appendChild(b)
+ }
+ for(let i=0;i<dots;i++){
+  const b=document.createElement('i'),w=1.6+Math.random()*4.2;
+  b.style.cssText='border-radius:50%;left:'+(2+Math.random()*96).toFixed(1)+'%;top:'+(2+Math.random()*92).toFixed(1)+'%;width:'+w.toFixed(1)+'vmin;height:'+w.toFixed(1)+'vmin;--dy:'+(3+Math.random()*9).toFixed(1)+'vh;animation-delay:'+(Math.random()*.14).toFixed(2)+'s';
   el.appendChild(b)
  }
  el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
