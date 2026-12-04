@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Robot Chef 3D — Team Kitchen</title>
+<meta name="description" content="เกมครัวหุ่นยนต์ 3D เล่นคนเดียวหรือออนไลน์กับเพื่อน ทั้งคอมและมือถือ">
+<meta name="theme-color" content="#101b29">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Robot Chef">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 html,body{overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;height:100%}
 body{outline:none}
@@ -168,6 +177,9 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .musicrow{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;font-size:13px;color:#a8bbcb}
 .musicrow button{padding:8px 12px;font-size:13px;background:#223a50;color:#fff;border:2px solid #3d566c;min-width:84px}
 .musicrow input{width:120px;accent-color:var(--gold)}
+.pwarow{margin-top:6px}.pwarow button{min-width:0;padding:8px 16px;background:#2b4a36;border-color:#4f8a66}
+.howto{text-align:left;margin:12px auto 4px;padding-left:22px;max-width:380px;font-size:14px;line-height:1.7;color:#d6e3ee}
+.howto li{margin:2px 0}.howto b{color:var(--gold)}
 .packs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .dialog .pk{display:flex;flex-direction:column;gap:2px;padding:14px;background:#223a50;color:#fff;border:2px solid #3d566c}
 .pk b{font-size:22px}.pk span{color:var(--gold);font-weight:800;font-size:14px}
@@ -2206,6 +2218,41 @@ function avatarHTML(big){const k=skinById(wallet.skin);return `<div class="av${b
 function xpBlock(){const x=xpInfo(wallet.xp);return `<div class="xpbar"><b style="width:${x.pct}%"></b></div><div class="xpt">${x.max?'เลเวลสูงสุดแล้ว 🏅':`XP ${x.cur}/${x.span} · อีก ${x.span-x.cur} XP ถึง Lv ${x.L+1}`}</div>`}
 function homeReset(){netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();prof.name=accName()}
 
+/* ================= PWA: ติดตั้งเป็นแอป + อัปเดตเวอร์ชัน ================= */
+const PWA={ev:null,upd:false,
+ standalone:matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true};
+const UA=navigator.userAgent;
+const IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(UA);
+function pwaCanShow(){return !PWA.standalone&&/^https?:$/.test(location.protocol)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e});
+addEventListener('appinstalled',()=>{PWA.ev=null;PWA.standalone=true;toast('ติดตั้งแอปเรียบร้อย!');if($('hinstall'))$('hinstall').parentNode.remove()});
+async function pwaInstall(){
+ if(PWA.ev){const e=PWA.ev;PWA.ev=null;try{e.prompt();await e.userChoice}catch(_){}return}
+ showInstallHelp()
+}
+function showInstallHelp(){
+ const ov=$('overlay');ov.style.display='grid';
+ let title,steps;
+ if(IS_IOS){title='ติดตั้งบน iPhone / iPad';steps=['เปิดเกมนี้ใน <b>Safari</b>','แตะปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรชี้ขึ้น)','เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b>','แตะ <b>เพิ่ม</b> — จะมีไอคอน Robot Chef บนหน้าจอโฮม']}
+ else if(IS_ANDROID){title='ติดตั้งบน Android';steps=['เปิดเกมนี้ใน <b>Chrome</b>','แตะเมนู <b>⋮</b> มุมขวาบน','เลือก <b>ติดตั้งแอป</b> (หรือ <b>เพิ่มลงในหน้าจอหลัก</b>)','แตะ <b>ติดตั้ง</b>']}
+ else{title='ติดตั้งบนคอมพิวเตอร์';steps=['เปิดเกมนี้ใน <b>Chrome</b> หรือ <b>Edge</b>','กดไอคอน <b>ติดตั้ง</b> ทางขวาของช่องที่อยู่เว็บ (หรือเมนู <b>⋮</b> → <b>ติดตั้ง Robot Chef</b>)','กด <b>ติดตั้ง</b> — แอปจะเปิดเป็นหน้าต่างของตัวเอง และมีไอคอนบน Desktop / Start']}
+ ov.innerHTML=`<div class="dialog"><div class="emoji">📲</div><h1>${title}</h1><div class="sub">ติดตั้งแล้วเปิดเล่นได้เหมือนแอปทั่วไป ไม่ต้องพิมพ์ลิงก์</div>
+ <ol class="howto">${steps.map(t=>`<li>${t}</li>`).join('')}</ol>
+ <p class="note">${IS_IOS||IS_ANDROID?'':'Firefox ยังติดตั้งเว็บแอปบนคอมไม่ได้ · '}ต้องต่ออินเทอร์เน็ตเพื่อเข้าสู่ระบบและเล่นออนไลน์</p>
+ <div class="btns"><button class="ghost" id="ihback">← กลับ Lobby</button></div></div>`;
+ $('ihback').onclick=()=>showMenu()
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ const hadCtl=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!hadCtl)return;PWA.upd=true;toast('มีเวอร์ชันใหม่แล้ว');
+  if($('hplay')&&$('overlay').style.display==='grid')showMenu()});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})
+ }).catch(()=>{})
+}
+
 /* ---------- Lobby (หน้าหลัก) ---------- */
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
@@ -2213,6 +2260,7 @@ function showMenu(msg){
  const xmas=LEVELS.snow.open();
  ov.innerHTML=`<div class="dialog wide"><div class="emoji">🤖🍳</div><h1>Robot Chef 3D <span class="age">7+</span></h1>
  <div class="hubhead">${avatarHTML()}<div class="hubinfo"><div class="nm2">${esc(prof.name)}</div>${xpBlock()}</div><div style="display:grid;gap:6px"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
+ ${PWA.upd?'<div class="banner">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
  ${xmas?'<div class="banner">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
  <div class="hubgrid">
   <button class="play" id="hplay">▶ เล่นเกม<small>เลือกด่าน · ความยาก · โหมด</small></button>
@@ -2223,8 +2271,11 @@ function showMenu(msg){
   <button id="hshop">🛒 ร้านค้า<small>สกิน · เติมเหรียญ</small></button>
  </div>
  <div class="musicrow"><button id="hmusic"></button><input type="range" id="hvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ ${pwaCanShow()?'<div class="musicrow pwarow"><button id="hinstall">📲 ติดตั้งแอป</button></div>':''}
  <p class="err"${msg&&msg[0]==='✅'?' style="color:#9fe3b5"':''}>${msg?esc(msg):''}</p><a href="#" class="loglink" id="logout">ออกจากระบบ</a></div>`;
  $('logout').onclick=e=>{e.preventDefault();doLogout()};
+ if($('hinstall'))$('hinstall').onclick=()=>pwaInstall();
+ if($('hreload'))$('hreload').onclick=e=>{e.preventDefault();location.reload()};
  $('hmusic').onclick=()=>musicToggle();$('hvol').value=Math.round(music.vol*100);$('hvol').oninput=e=>musicVolume(e.target.value/100);musicLabels();
  $('hplay').onclick=()=>showPlay();
  if($('hbp'))$('hbp').onclick=()=>syncBalance().then(()=>showBP());
