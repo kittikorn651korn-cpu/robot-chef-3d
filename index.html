@@ -187,79 +187,84 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .pcol{flex-direction:column;align-items:stretch}.pcol button{width:100%}
 .dialog button.warn{background:#b8443a;color:#fff}
 
-/* ===== LOBBY แบบเกมการ์ด (โต๊ะไพ่ + มือไพ่แผ่ออก) ===== */
-#overlay.lobbyOn{padding:0;backdrop-filter:none;background:radial-gradient(120% 95% at 50% 42%,#1a8068 0,#0f5148 46%,#07242c 100%)}
-#overlay.lobbyOn::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 26px),repeating-linear-gradient(-45deg,#ffffff0b 0 2px,#0000 2px 26px)}
-#overlay.lobbyOn::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 50%,#0000 55%,#0007 100%)}
-.lobby{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;gap:clamp(4px,1.4vh,14px);padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y;text-align:center}
-.lb-top,.lb-bot{width:min(1200px,100%);margin-inline:auto}
-.lb-top{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"id logo chips";align-items:center;gap:10px}
-.lb-id{grid-area:id;display:flex;gap:12px;align-items:center;text-align:left;justify-self:start;min-width:0;width:min(100%,340px);background:#06222acc;border:2px solid #ffffff2a;border-radius:18px;padding:8px 14px 8px 10px;box-shadow:0 6px 18px #0005}
-.lb-av{position:relative;flex:none}
-.lb-av .av{width:58px;height:58px;font-size:28px}
-.lb-crown{position:absolute;left:50%;top:-21px;transform:translateX(-50%) rotate(-8deg);font-size:24px;filter:drop-shadow(0 2px 0 #0008);z-index:2}
-.lb-info{flex:1;min-width:0}
-.lb-rank{font-size:11px;font-weight:900;letter-spacing:.3px;color:var(--gold)}.lb-rank i{font-style:normal;color:#fff}
-.lb-info .nm2{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb-logo{grid-area:logo;font-weight:900;font-size:clamp(18px,2.6vw,28px);white-space:nowrap;text-shadow:0 3px 0 #0006}
-.lb-chips{grid-area:chips;display:flex;gap:8px;justify-self:end}
-.lb-chips .wal{background:#06222acc;border:2px dashed #ffffff55;font-size:16px;padding:6px 14px}
-.lobby .banner{margin:0 auto;max-width:92%;border-radius:999px;background:#06222acc;border:2px solid #ffd24a66;padding:6px 16px;font-size:12px}
-
-.lb-hand{flex:1 0 auto;display:flex;justify-content:center;align-items:center;--cw:clamp(92px,min(15vw,calc((100vh - 262px)/1.4)),230px);padding:calc(var(--cw)*.16) 0 calc(var(--cw)*.05)}
-.lb-card{--d:calc(var(--i) - (var(--n) - 1)/2);position:relative;flex:none;display:flex;flex-direction:column;width:var(--cw);aspect-ratio:5/7;margin:0 calc(var(--cw)*-.03);padding:calc(var(--cw)*.07) calc(var(--cw)*.08) calc(var(--cw)*.075);border:0;border-radius:calc(var(--cw)*.09);background:linear-gradient(160deg,#fffef8,#f3ecd9);color:#1c2b3a;font-family:inherit;text-align:center;cursor:pointer;overflow:hidden;
- box-shadow:0 calc(var(--cw)*.06) calc(var(--cw)*.14) #0008,inset 0 0 0 calc(var(--cw)*.02) #fff,inset 0 0 0 calc(var(--cw)*.032) #d9cfb4;
- transform-origin:50% 130%;transform:translateY(calc(var(--d)*var(--d)*var(--cw)*.022)) rotate(calc(var(--d)*4.4deg));
- transition:transform .24s cubic-bezier(.2,.9,.3,1.25),box-shadow .2s;animation:lbdeal .55s calc(var(--i)*75ms + 80ms) cubic-bezier(.2,.9,.3,1) backwards}
-.lb-card:hover,.lb-card:focus-visible{transform:translateY(calc(var(--cw)*-.15)) rotate(0deg) scale(1.08);z-index:9;outline:0;box-shadow:0 calc(var(--cw)*.14) calc(var(--cw)*.22) #000a,0 0 0 3px #ffd24a,inset 0 0 0 calc(var(--cw)*.02) #fff,inset 0 0 0 calc(var(--cw)*.032) #d9cfb4}
-.lb-card:active{transform:translateY(calc(var(--cw)*-.08)) rotate(0deg) scale(1.03)}
-.lb-card .top{display:flex;justify-content:space-between;align-items:flex-start;min-height:calc(var(--cw)*.26)}
-.lb-card .idx{display:grid;justify-items:center;line-height:.95;font-weight:900;font-size:calc(var(--cw)*.135);font-family:Georgia,"Times New Roman",serif}
-.lb-card .idx i{font-style:normal;font-size:.85em}
-.lb-card.red .idx{color:#d6302d}.lb-card.blk .idx{color:#1b2a39}.lb-card.bp .idx{color:#ffd24a}
-.lb-card .art{position:relative;flex:1 1 0;min-height:0;margin:calc(var(--cw)*.02) 0 calc(var(--cw)*.03);border-radius:calc(var(--cw)*.06);display:grid;place-items:center;background:var(--g);overflow:hidden;box-shadow:inset 0 0 0 calc(var(--cw)*.012) #0003,inset 0 calc(var(--cw)*-.05) calc(var(--cw)*.08) #0002}
-.lb-card .art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff1c 0 calc(var(--cw)*.04),#0000 calc(var(--cw)*.04) calc(var(--cw)*.09))}
-.lb-card .emo{position:relative;font-size:calc(var(--cw)*.4);line-height:1;filter:drop-shadow(0 calc(var(--cw)*.025) 0 #0004)}
-.lb-card .skin{display:grid;place-items:center;width:1.2em;height:1.2em;border-radius:50%;font-size:.72em;border:.06em solid #fff}
-.lb-card .bpmini{position:absolute;left:12%;right:12%;bottom:8%;width:auto;height:max(5px,calc(var(--cw)*.045));margin:0}
-.lb-card .ttl{font-weight:900;font-size:max(11.5px,calc(var(--cw)*.108));line-height:1.15;white-space:nowrap}
-.lb-card .sub{font-size:max(9.5px,calc(var(--cw)*.072));line-height:1.3;font-weight:600;color:#566676;min-height:calc(var(--cw)*.19);margin-top:calc(var(--cw)*.01)}
-.lb-card .wm{position:absolute;right:calc(var(--cw)*.06);bottom:calc(var(--cw)*.02);font-size:calc(var(--cw)*.5);line-height:1;opacity:.06;pointer-events:none}
-.lb-card .dot{top:calc(var(--cw)*.06);right:calc(var(--cw)*.07);font-size:max(11px,calc(var(--cw)*.075));min-width:1.7em;height:1.7em;box-shadow:0 2px 0 #0005}
-.lb-card.play{background:linear-gradient(150deg,#fff6cf,#ffd66e 55%,#ffb347);--g:linear-gradient(160deg,#ff7a59,#ff3d6e)}
-.lb-card.play::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 38%,#ffffffb0 50%,#0000 62%);animation:lbshine 3.6s 1.2s infinite;pointer-events:none}
-.lb-card.bp{background:linear-gradient(160deg,#3b2a86,#1c4f8c);--g:linear-gradient(160deg,#8e6bff,#34c0e8)}
-.lb-card.bp .ttl{color:#fff}.lb-card.bp .sub{color:#d9dcff}
-.lb-card.daily{--g:linear-gradient(160deg,#ffc857,#ff8f3f)}
-.lb-card.level{--g:linear-gradient(160deg,#4cd1a1,#2a9d8f)}
-.lb-card.prof{--g:linear-gradient(160deg,#6fb1ff,#5a6ee8)}
-.lb-card.shop{--g:linear-gradient(160deg,#ff8fd0,#c15cf0)}
-.lb-card.ready{animation:lbdeal .55s calc(var(--i)*75ms + 80ms) cubic-bezier(.2,.9,.3,1) backwards,lbglow 1.6s 1.2s infinite}
-@keyframes lbdeal{from{opacity:0;transform:translateY(calc(var(--cw)*1.3)) rotate(26deg) scale(.7)}}
+/* ===== LOBBY แบบเกมมือถือ: ฉากครัว 3D ด้านหลัง + ป้ายผู้เล่นบนซ้าย + เหรียญบนขวา + แถบเมนูล่าง + ปุ่มเล่นใหญ่ ===== */
+#overlay.lobbyOn{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.lobbyOn .hud,body.lobbyOn #tags,body.lobbyOn #touchUI,body.touch.lobbyOn #touchUI{display:none!important}
+.lobby{position:absolute;inset:0;pointer-events:none;--bh:clamp(60px,12.5vh,86px);--ol:#0b1030;font-weight:800;color:#fff;text-align:left;user-select:none;-webkit-user-select:none}
+.lobby button,.lobby a,.lobby input{pointer-events:auto}
+.lobby::before{content:"";position:absolute;left:0;right:0;top:0;height:clamp(96px,24vh,170px);background:linear-gradient(#0a0e2ad0,#0a0e2a00)}
+.lobby::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--bh)*2.4);background:linear-gradient(#0a0e2a00,#0a0e2aa0)}
+.ol{text-shadow:2px 0 var(--ol),-2px 0 var(--ol),0 2px var(--ol),0 -2px var(--ol),1.5px 1.5px var(--ol),-1.5px 1.5px var(--ol),1.5px -1.5px var(--ol),-1.5px -1.5px var(--ol),0 4px 0 var(--ol)}
+/* ผู้เล่น (บนซ้าย) */
+.lb-player{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;align-items:center;animation:lbdown .45s .05s backwards}
+.lb-ring{--p:0;position:relative;flex:none;width:clamp(58px,11vh,84px);aspect-ratio:1;border-radius:50%;padding:4px;background:conic-gradient(#b6f23a calc(var(--p)*1%),#ffffff33 0);box-shadow:0 0 0 3px var(--ol),0 5px 0 3px #0007;z-index:2}
+.lb-ring .av{width:100%;height:100%;font-size:clamp(26px,5.5vh,40px);border:0;box-shadow:inset 0 0 0 3px #fff}
+.lb-crown{position:absolute;left:50%;top:-19px;transform:translateX(-50%) rotate(-10deg);font-size:22px;filter:drop-shadow(0 2px 0 #0008);z-index:3}
+.lb-pill{margin-left:-26px;padding:6px 20px 6px 34px;min-width:clamp(130px,19vw,230px);border-radius:0 999px 999px 0;background:linear-gradient(90deg,#141233,#1c2358);border:2px solid #34419b;border-left:0;box-shadow:0 4px 0 #0007}
+.lb-pill .rk{font-size:11px;font-weight:800;color:#ffd24a}.lb-pill .rk i{font-style:normal;color:#fff}
+.lb-pill .lbn{font-size:clamp(15px,2.5vh,21px);font-style:italic;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw;text-shadow:0 2px 0 #0008}
+/* เหรียญ + ตั้งค่า (บนขวา) */
+.lb-wallet{position:absolute;z-index:2;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;animation:lbdown .45s .12s backwards}
+.lb-top2{display:flex;align-items:flex-start;gap:10px}
+.lb-pills{display:grid;gap:7px}
+.lb-pill2{position:relative;display:flex;align-items:center;justify-content:flex-end;min-width:clamp(112px,14vw,170px);height:clamp(28px,4.8vh,36px);padding:0 14px 0 36px;border-radius:999px;background:#05030c;border:2px solid #2a2f66;color:#fff;font-family:inherit;font-size:clamp(14px,2.4vh,18px);font-weight:900;box-shadow:0 3px 0 #0006}
+button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+.lb-pill2 .ic{position:absolute;left:-8px;top:50%;transform:translateY(-50%);font-size:30px;line-height:1;filter:drop-shadow(0 2px 0 #0008)}
+.lb-pill2 .ic .cn{vertical-align:middle}
+.lb-utils{display:flex;gap:8px}
+.lb-round{width:clamp(36px,6.4vh,46px);aspect-ratio:1;border-radius:50%;border:2px solid #3a4398;background:#151a45e6;display:grid;place-items:center;padding:0;cursor:pointer;color:#fff;box-shadow:0 3px 0 #0007}
+.lb-round svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lb-round.solid svg{fill:currentColor;stroke:none}
+.lb-round:hover{background:#2a3180}.lb-round:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
+.lb-round .sl{display:none}.lb-round.off{color:#8d93c9}.lb-round.off .sl{display:block}
+/* โลโก้ + ริบบิน (กลางบน) */
+.lb-logo{position:absolute;z-index:1;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);font-size:clamp(18px,3.5vh,30px);font-weight:900;font-style:italic;white-space:nowrap;text-align:center;animation:lbdown .45s backwards}
+.lb-logo small{display:block;font-size:.4em;letter-spacing:3px;color:#ffd24a;font-style:normal}
+.lb-ribs{position:absolute;z-index:1;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + clamp(44px,8vh,64px));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(560px,calc(100vw - 420px))}
+.lb-rib{padding:5px 16px;border-radius:999px;background:#0b1030d9;border:2px solid #ffd24a88;font-size:12px;font-weight:700;text-align:center;line-height:1.35}
+.lb-msg{position:absolute;z-index:3;left:50%;bottom:calc(var(--bh) + 18px);transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:#0b1030e6;font-size:13px;max-width:90vw;text-align:center}
+.lb-msg:empty{display:none}
+/* แถบล่าง */
+.lb-bottom{position:absolute;z-index:2;left:0;right:0;bottom:0;animation:lbup .5s .1s cubic-bezier(.2,.9,.3,1) backwards}
+.lb-nav{position:relative;display:flex;align-items:stretch;justify-content:flex-start;height:calc(var(--bh) + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom) max(14px,env(safe-area-inset-left));background:linear-gradient(#1a1f4e,#0c1033);border-top:3px solid #3a46a8;box-shadow:0 -6px 18px #0006}
+.lb-tab{position:relative;flex:0 0 auto;min-width:clamp(66px,11vw,128px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 8px;border:0;background:none;color:#fff;font-family:inherit;font-weight:900;font-size:clamp(11px,1.9vh,15px);cursor:pointer;text-shadow:0 2px 0 #0009}
+.lb-tab+.lb-tab::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:2px;background:#ffffff22;transform:skewX(-10deg)}
+.lb-tab .tic{display:grid;place-items:center;font-size:clamp(22px,4.6vh,34px);line-height:1;filter:drop-shadow(0 2px 0 #0007);transition:transform .15s}
+.lb-tab:hover .tic{transform:translateY(-3px) scale(1.1)}.lb-tab:active .tic{transform:scale(.92)}
+.lb-tab .skin{display:grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;font-size:.78em;border:.07em solid #fff}
+.lb-tab .dot{top:calc(var(--bh)*.1);right:calc(50% - 30px);left:auto;box-shadow:0 2px 0 #0006}
+/* ปุ่มใหญ่ขวาล่าง: เล่น! + Battle Pass */
+.lb-cta{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + var(--bh)*.14);display:flex;align-items:flex-end}
+.lb-big{position:relative;border:0;padding:0;cursor:pointer;font-family:inherit;color:#fff;font-weight:900;font-style:italic;transform:skewX(-8deg);border-radius:calc(var(--bh)*.16);overflow:hidden;transition:filter .15s}
+.lb-big:hover{filter:brightness(1.08)}
+.lb-big .in{position:absolute;inset:0;transform:skewX(8deg);display:grid;place-items:center}
+.lb-big .tx{line-height:1;letter-spacing:.5px}
+.lb-play{z-index:2;width:calc(var(--bh)*2.25);height:calc(var(--bh)*1.15);font-size:calc(var(--bh)*.56);background:linear-gradient(#cdff63,#4cdc42 52%,#23b43a);box-shadow:0 0 0 calc(var(--bh)*.05) var(--ol),0 calc(var(--bh)*.11) 0 calc(var(--bh)*.05) var(--ol),inset 0 3px 0 #f6ffcc,inset 0 -7px 0 #148a2c,0 14px 22px #0009;animation:lbpulse 2.2s ease-in-out infinite,lbpop .5s .25s cubic-bezier(.2,.9,.3,1.4) backwards}
+.lb-play::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 38%,#ffffffa0 50%,#0000 62%);animation:lbshine 3.4s 1.2s infinite;pointer-events:none}
+.lb-bpb{width:calc(var(--bh)*2.1);height:calc(var(--bh)*1.06);margin-left:calc(var(--bh)*-.07);margin-bottom:calc(var(--bh)*.1);font-size:calc(var(--bh)*.3);background:linear-gradient(#ffe65e,#ffa320 52%,#ff6c14);box-shadow:0 0 0 calc(var(--bh)*.045) var(--ol),0 calc(var(--bh)*.1) 0 calc(var(--bh)*.045) var(--ol),inset 0 3px 0 #fff4b8,inset 0 -6px 0 #b84a00,0 12px 20px #0009;animation:lbpop .5s .35s cubic-bezier(.2,.9,.3,1.4) backwards}
+.lb-bpb .tag{position:absolute;right:calc(var(--bh)*.1);bottom:calc(var(--bh)*.07);font-size:max(10px,calc(var(--bh)*.17));font-style:normal;font-weight:800;background:var(--ol);border-radius:999px;padding:1px 9px;color:#ffd24a;white-space:nowrap}
+.lb-bpb .tx{margin-top:calc(var(--bh)*-.1)}
+.lb-bpb .dot{right:calc(var(--bh)*.1);left:auto;top:calc(var(--bh)*.08);box-shadow:0 2px 0 #0006}
+.lb-bpb.off{filter:grayscale(.85) brightness(.7)}.lb-bpb.off:hover{filter:grayscale(.85) brightness(.8)}
+@keyframes lbup{from{transform:translateY(110%)}}
+@keyframes lbdown{from{opacity:0;transform:translateY(-24px)}}
+@keyframes lbpop{from{opacity:0;transform:skewX(-8deg) scale(.5)}}
+@keyframes lbpulse{50%{transform:skewX(-8deg) scale(1.045)}}
 @keyframes lbshine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
-@keyframes lbglow{50%{box-shadow:0 0 0 3px #ffd24a,0 0 26px #ffd24acc,0 calc(var(--cw)*.06) calc(var(--cw)*.14) #0008}}
-.lb-bot{display:flex;flex-direction:column;align-items:center;gap:4px}
-.lb-bot .err{margin:0;min-height:16px}
-.lb-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:13px}
-.lb-tools button{border:2px solid #ffffff30;background:#06222acc;color:#fff;border-radius:999px;padding:7px 14px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
-.lb-tools button:hover{background:#0b3540}
-.lb-tools input{width:110px;accent-color:var(--gold)}
-.lb-tools .loglink{margin:0 0 0 6px}
-@media (max-height:480px) and (min-width:700px){.lb-top .xpbar,.lb-top .xpt{display:none}.lb-logo{font-size:18px}.lb-id{padding:5px 12px 5px 8px}.lb-av .av{width:44px;height:44px;font-size:22px}.lb-crown{top:-16px;font-size:18px}.lb-hand{--cw:clamp(92px,min(15vw,calc((100vh - 150px)/1.4)),230px)}.lobby .banner{display:none}.lb-bot .err:empty{display:none}}
+@media (max-height:480px) and (min-width:700px){.lb-logo small{display:none}.lb-ribs{max-width:calc(100vw - 380px)}.lb-rib{font-size:11px;padding:3px 12px}}
 @media (max-width:699px){
- .lb-top{grid-template-columns:1fr auto;grid-template-areas:"logo logo" "id chips"}
- .lb-id{width:auto}.lb-chips{flex-direction:column;gap:5px}.lb-chips .wal{font-size:14px;padding:4px 12px}
- .lb-hand{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center;--cw:130px;padding:6px 0}
- .lb-card{display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto auto 1fr;grid-template-areas:"art top" "art ttl" "art sub";column-gap:9px;width:auto;aspect-ratio:auto;height:clamp(84px,12vh,106px);margin:0;padding:8px;text-align:left;border-radius:14px;transform:none}
- .lb-card:hover,.lb-card:focus-visible,.lb-card:active{transform:translateY(-3px) scale(1.02)}
- .lb-card .top{grid-area:top;min-height:0}.lb-card .art{grid-area:art;margin:0}.lb-card .ttl{grid-area:ttl;font-size:15px}.lb-card .sub{grid-area:sub;font-size:11px;min-height:0;margin:0}
- .lb-card .idx{grid-auto-flow:column;gap:2px;align-items:center;font-size:17px}.lb-card .emo{font-size:44px}.lb-card .wm{display:none}
- .lb-card .dot{top:6px;right:8px;font-size:11px}
- .lobby .banner{font-size:11px;padding:4px 12px;line-height:1.35}
- .lb-card.play{grid-column:1/-1;height:clamp(90px,12.5vh,116px)}.lb-card.play .ttl{font-size:20px}
- .lb-card:last-child:nth-child(even){grid-column:1/-1}
+ .lobby{--bh:68px}
+ .lb-pill{min-width:0;padding-right:14px}.lb-pill .lbn{max-width:30vw}
+ .lb-logo{top:calc(max(8px,env(safe-area-inset-top)) + 124px);font-size:22px}
+ .lb-ribs{top:calc(max(8px,env(safe-area-inset-top)) + 172px);max-width:92vw}
+ .lb-cta{position:static;z-index:auto;padding:0 12px 12px;justify-content:center;gap:12px}
+ .lb-play{width:min(56vw,250px);height:68px;font-size:34px}
+ .lb-bpb{width:min(34vw,160px);height:58px;margin:0;font-size:18px}
+ .lb-bpb .tag{font-size:10px}
+ .lb-nav{padding-left:0;justify-content:space-around}.lb-tab{flex:1;min-width:0}
+ .lb-msg{bottom:calc(var(--bh) + 100px)}
 }
-@media (prefers-reduced-motion:reduce){.lb-card,.lb-card::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lobby *,.lobby::before{animation:none!important}}
 .pwarow{margin-top:6px}.pwarow button{min-width:0;padding:8px 16px;background:#2b4a36;border-color:#4f8a66}
 .howto{text-align:left;margin:12px auto 4px;padding-left:22px;max-width:380px;font-size:14px;line-height:1.7;color:#d6e3ee}
 .howto li{margin:2px 0}.howto b{color:var(--gold)}
@@ -2387,8 +2392,11 @@ function showSettings(){
  ov.innerHTML=`<div class="dialog"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
  <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
  <p class="note">ถ้าภาพกระตุก ให้ลดระดับลง · ปรับได้ระหว่างเล่นจากหน้า ESC หรือปุ่ม 🖼️</p>
+ <div class="setsec">🎵 เสียงเพลง</div>
+ <div class="musicrow"><button id="smusic"></button><input type="range" id="svol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
  <div class="btns"><button class="ghost" id="setback">← กลับ Lobby</button></div></div>`;
- gfxBind(ov);$('setback').onclick=()=>showMenu()}
+ gfxBind(ov);$('setback').onclick=()=>showMenu();
+ $('smusic').onclick=()=>musicToggle();$('svol').value=Math.round(music.vol*100);$('svol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
 function openSetCard(){
  const c=$('setcard');
  c.innerHTML=`<div class="dialog" style="width:min(440px,100%)"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
@@ -2399,51 +2407,61 @@ function closeSetCard(){$('setcard').style.display='none'}
 function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t)}
 function restartGame(){if(!G.lastCfg||G.online)return;closeSetCard();startGame(Object.assign({},G.lastCfg))}
 
-/* ---------- Lobby (หน้าหลัก) — แบบเกมการ์ด ---------- */
+/* ---------- Lobby (หน้าหลัก) — แบบเกมมือถือ ---------- */
 const RANKS=[[1,'เด็กล้างจาน','♣'],[3,'เชฟฝึกหัด','♣'],[6,'เชฟประจำครัว','♦'],[10,'หัวหน้าเชฟ','♥'],[15,'เชฟมิชลิน','♠'],[20,'ราชาแห่งครัว','♠'],[30,'ตำนานแห่งครัว','♠']];
 const rankOf=L=>RANKS.reduce((a,r)=>L>=r[0]?r:a,RANKS[0]);
-function bpHubCard(){const b=bpState;if(!b||!b.rewards)return null;const u=bpUnclaimed(b),pct=Math.round(b.xp/(b.tier_xp*b.tiers)*100);
- return{id:'hbp',cls:'bp',r:'★',s:'',emo:'🎟️',t:'Battle Pass',sub:`ชั้น ${bpTier(b)}/${b.tiers} · ${bpLeft(b)}`,bar:pct,dot:u?String(u):''}}
-function lobbyCard(c,i,n){
- return `<button class="lb-card ${c.cls}" id="${c.id}" style="--i:${i};--n:${n}" aria-label="${c.t}">
- <span class="top"><span class="idx"><b>${c.r}</b>${c.s?`<i>${c.s}</i>`:''}</span>${c.dot?`<i class="dot">${c.dot}</i>`:''}</span>
- <span class="art"><span class="emo">${c.emo}</span>${c.bar!=null?`<span class="bpmini"><b style="width:${c.bar}%"></b></span>`:''}</span>
- <span class="ttl">${c.t}</span><span class="sub">${c.sub}</span><span class="wm">${c.s||'★'}</span></button>`}
-// พื้นหลังโต๊ะไพ่เฉพาะตอนแสดง Lobby (หน้าอื่นใช้กล่องเดิม)
-new MutationObserver(()=>{const o=$('overlay');o.classList.toggle('lobbyOn',!!o.querySelector('.lobby'))}).observe($('overlay'),{childList:true});
+const GEAR_D=(()=>{const n=8,st=Math.PI*2/n,ro=10.2,ri=7.6,f=v=>v.toFixed(2);let d='';
+ for(let i=0;i<n;i++){const t=i*st;for(const [k,r] of [[-.34,ri],[-.17,ro],[.17,ro],[.34,ri]]){const a=t+k*st;d+=(d?'L':'M')+f(12+Math.cos(a)*r)+' '+f(12+Math.sin(a)*r)}}
+ return d+'ZM12 8.4a3.6 3.6 0 100 7.2 3.6 3.6 0 000-7.2Z'})();
+const IC={
+ gear:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${GEAR_D}"/></svg>`,
+ music:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="sl" d="M3 3l18 18" stroke-width="2.6"/></svg>`,
+ install:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>`,
+ out:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>`};
+// พื้นหลังโปร่งใส (เห็นฉากครัว 3D) เฉพาะตอนแสดง Lobby · หน้าอื่นใช้กล่องเดิม
+new MutationObserver(()=>{const o=$('overlay'),on=!!o.querySelector('.lobby');o.classList.toggle('lobbyOn',on);document.body.classList.toggle('lobbyOn',on)}).observe($('overlay'),{childList:true});
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
  homeReset();const ov=$('overlay');ov.style.display='grid';
- const xmas=LEVELS.snow.open(),L=lvOf(wallet.xp),rk=rankOf(L),sk=skinById(wallet.skin);
- const cards=[
-  {id:'hplay',cls:'play red',r:'A',s:'♥',emo:'🍳',t:'เล่นเกม',sub:'เลือกด่าน · ความยาก · โหมด'},
-  bpHubCard(),
-  {id:'hdaily',cls:'daily red'+(wallet.daily_ready?' ready':''),r:'7',s:'♦',emo:'🎁',t:'รางวัลรายวัน',sub:`${wallet.daily_ready?'พร้อมรับแล้ว!':'รับแล้ววันนี้'} · ต่อเนื่อง ${wallet.streak} วัน`,dot:wallet.daily_ready?'!':''},
-  {id:'hlevel',cls:'level blk',r:'K',s:'♣',emo:'⭐',t:'เลเวล & รางวัล',sub:`ปัจจุบัน Lv ${L}`},
-  {id:'hprofile',cls:'prof blk',r:'Q',s:'♠',emo:`<span class="skin" style="background:linear-gradient(135deg,${sk.sw[0]} 50%,${sk.sw[1]} 50%)">🤖</span>`,t:'โปรไฟล์',sub:'สถิติ · ชุดที่มี'},
-  {id:'hshop',cls:'shop red',r:'J',s:'♦',emo:'🛒',t:'ร้านค้า',sub:'สกิน · เติมเหรียญ'}
- ].filter(Boolean);
+ const xmas=LEVELS.snow.open(),xi=xpInfo(wallet.xp),L=xi.L,rk=rankOf(L),sk=skinById(wallet.skin),b=bpState&&bpState.rewards?bpState:null,bu=b?bpUnclaimed(b):0;
+ const tabs=[['hshop','🛒','ร้านค้า',''],
+  ['hprofile',`<span class="skin" style="background:linear-gradient(135deg,${sk.sw[0]} 50%,${sk.sw[1]} 50%)">🤖</span>`,'โปรไฟล์',''],
+  ['hlevel','⭐','เลเวล',''],
+  ['hdaily','🎁','รายวัน',wallet.daily_ready?'!':'']];
  ov.innerHTML=`<div class="lobby">
- <header class="lb-top">
-  <div class="lb-id"><div class="lb-av">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
-   <div class="lb-info"><div class="lb-rank"><i>${rk[2]}</i> ${rk[1]}</div><div class="nm2">${esc(prof.name)}</div>${xpBlock()}</div></div>
-  <div class="lb-logo">🤖🍳 Robot Chef 3D <span class="age">7+</span></div>
-  <div class="lb-chips"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div>
- </header>
- ${PWA.upd?'<div class="banner">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
- ${xmas?'<div class="banner">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
- <main class="lb-hand">${cards.map((c,i)=>lobbyCard(c,i,cards.length)).join('')}</main>
- <footer class="lb-bot">
-  <p class="err"${msg&&msg[0]==='✅'?' style="color:#9fe3b5"':''}>${msg?esc(msg):''}</p>
-  <div class="lb-tools"><button id="hmusic"></button><input type="range" id="hvol" min="0" max="100" aria-label="ระดับเสียงเพลง"><button id="hsettings">⚙️ ตั้งค่า</button>${pwaCanShow()?'<button id="hinstall">📲 ติดตั้งแอป</button>':''}<a href="#" class="loglink" id="logout">ออกจากระบบ</a></div>
- </footer></div>`;
+ <div class="lb-player"><div class="lb-ring" style="--p:${xi.max?100:xi.pct}">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
+  <div class="lb-pill"><div class="rk"><i>${rk[2]}</i> ${rk[1]}</div><div class="lbn">${esc(prof.name)}</div></div></div>
+ <div class="lb-logo ol">🤖🍳 Robot Chef 3D <span class="age">7+</span><small>TEAM KITCHEN</small></div>
+ <div class="lb-ribs">
+  ${PWA.upd?'<div class="lb-rib">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
+  ${xmas?'<div class="lb-rib">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
+ </div>
+ <div class="lb-wallet">
+  <div class="lb-top2"><div class="lb-pills">
+    <button class="lb-pill2" id="hcoin" title="เติมเหรียญ / ร้านค้า"><span class="ic">${COIN}</span>${wallet.coins}</button>
+    <div class="lb-pill2"><span class="ic">🍬</span>${wallet.candy}</div></div>
+   <button class="lb-round solid" id="hsettings" title="ตั้งค่า" aria-label="ตั้งค่า">${IC.gear}</button></div>
+  <div class="lb-utils">
+   <button class="lb-round" id="hmusic" aria-label="เพลง">${IC.music}</button>
+   ${pwaCanShow()?`<button class="lb-round" id="hinstall" title="ติดตั้งแอป" aria-label="ติดตั้งแอป">${IC.install}</button>`:''}
+   <button class="lb-round" id="logout" title="ออกจากระบบ" aria-label="ออกจากระบบ">${IC.out}</button></div>
+ </div>
+ <p class="err lb-msg"${msg&&msg[0]==='✅'?' style="color:#9fe3b5"':''}>${msg?esc(msg):''}</p>
+ <div class="lb-bottom">
+  <div class="lb-cta">
+   <button class="lb-big lb-play" id="hplay" aria-label="เล่นเกม"><span class="in"><span class="tx ol">เล่น!</span></span></button>
+   <button class="lb-big lb-bpb${b?'':' off'}" id="hbp" aria-label="Battle Pass"><span class="in"><span class="tx ol">Battle Pass</span><small class="tag">${b?`ชั้น ${bpTier(b)}/${b.tiers}`:'ซีซันปิด'}</small>${bu?`<i class="dot">${bu}</i>`:''}</span></button>
+  </div>
+  <nav class="lb-nav">${tabs.map(t=>`<button class="lb-tab" id="${t[0]}"><span class="tic">${t[1]}</span>${t[2]}${t[3]?`<i class="dot">${t[3]}</i>`:''}</button>`).join('')}</nav>
+ </div></div>`;
  $('logout').onclick=e=>{e.preventDefault();doLogout()};
  if($('hinstall'))$('hinstall').onclick=()=>pwaInstall();
  $('hsettings').onclick=()=>showSettings();
  if($('hreload'))$('hreload').onclick=e=>{e.preventDefault();location.reload()};
- $('hmusic').onclick=()=>musicToggle();$('hvol').value=Math.round(music.vol*100);$('hvol').oninput=e=>musicVolume(e.target.value/100);musicLabels();
+ $('hmusic').onclick=()=>musicToggle();musicLabels();
  $('hplay').onclick=()=>showPlay();
- if($('hbp'))$('hbp').onclick=()=>syncBalance().then(()=>showBP());
+ $('hbp').onclick=()=>{if(!b){toast('ยังไม่มีซีซัน Battle Pass ตอนนี้');return}syncBalance().then(()=>showBP())};
+ $('hcoin').onclick=()=>syncBalance().then(()=>showShop());
  $('hdaily').onclick=()=>syncBalance().then(()=>showRewards('daily'));
  $('hlevel').onclick=()=>syncBalance().then(()=>showRewards('level'));
  $('hprofile').onclick=()=>syncBalance().then(()=>showProfile());
@@ -2675,7 +2693,8 @@ try{const q=JSON.parse(localStorage.getItem('rc_music')||'{}');if(typeof q.on===
 const saveMusic=()=>{try{localStorage.setItem('rc_music',JSON.stringify({on:music.on,vol:music.vol}))}catch(e){}};
 function musicLabels(){
  const b=$('btnMusic');if(b){b.textContent=music.on?'🎵':'🔇';b.title=music.on?'ปิดเพลง':'เปิดเพลง'}
- const h=$('hmusic');if(h)h.textContent=music.on?'🎵 เพลง: เปิด':'🔇 เพลง: ปิด'
+ const h=$('hmusic');if(h){h.classList.toggle('off',!music.on);h.title=music.on?'ปิดเพลง':'เปิดเพลง'}
+ const sm=$('smusic');if(sm)sm.textContent=music.on?'🎵 เพลง: เปิด':'🔇 เพลง: ปิด'
 }
 function musicApply(){
  if(music.ctx){music.master.gain.setTargetAtTime(music.on?music.vol*.6:0,music.ctx.currentTime,.05);
