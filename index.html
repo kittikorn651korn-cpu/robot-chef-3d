@@ -177,6 +177,15 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .musicrow{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;font-size:13px;color:#a8bbcb}
 .musicrow button{padding:8px 12px;font-size:13px;background:#223a50;color:#fff;border:2px solid #3d566c;min-width:84px}
 .musicrow input{width:120px;accent-color:var(--gold)}
+.gq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.dialog .gqb{display:grid;justify-items:center;gap:2px;padding:11px 0;border-radius:14px;border:2px solid #3d566c;background:#223a50;color:#fff;cursor:pointer;font:inherit;text-align:center;min-width:0;overflow:hidden}
+.gqb b{font-size:clamp(12px,3.5vw,15px);font-weight:900}.gqb small{font-size:11px;font-weight:400;color:#a8bbcb}
+.dialog .gqb.on{background:var(--gold);color:#263342;border-color:#fff8}.gqb.on small{color:#5a4a2c}
+.gqd{font-size:13px;line-height:1.6;color:#d6e3ee;min-height:5.2em;margin:6px 0 8px;text-align:left}
+.setsec{text-align:left;font-weight:700;margin-top:12px;color:var(--gold);font-size:14px}
+#setcard{z-index:12;display:none}
+.pcol{flex-direction:column;align-items:stretch}.pcol button{width:100%}
+.dialog button.warn{background:#b8443a;color:#fff}
 .pwarow{margin-top:6px}.pwarow button{min-width:0;padding:8px 16px;background:#2b4a36;border-color:#4f8a66}
 .howto{text-align:left;margin:12px auto 4px;padding-left:22px;max-width:380px;font-size:14px;line-height:1.7;color:#d6e3ee}
 .howto li{margin:2px 0}.howto b{color:var(--gold)}
@@ -273,7 +282,8 @@ details.lnk .ti{margin-top:8px;font-size:13px}.dialog details.lnk button{margin-
 <div id="toast"></div><div id="sauceFx"></div>
 <div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😈</div><div class="tbtn" id="btnPeel">🍌</div><div class="tbtn" id="btnSauce">🍅</div></div>
 <div class="ov" id="overlay"></div>
-<div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns"><button id="resume">เล่นต่อ</button></div></div></div>
+<div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button></div></div></div>
+<div class="ov" id="setcard"></div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -296,20 +306,43 @@ Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:
 
 const mat=(color,r=.8,m=0)=>new THREE.MeshStandardMaterial({color,roughness:r,metalness:m});
 const M={wall:mat(0xe8ddc9),wain:mat(0xb7c8bc),wood:mat(0x986b4a),top:mat(0xc58d60),steel:mat(0x71828a,.35,.55),white:mat(0xf1f4f1),blue:mat(0x3f8da8,.4,.2),dark:mat(0x263746),gold:mat(0xffb45f),green:mat(0x67a978),red:mat(0xd96b52),floor:mat(0xc7d3c9),glass:mat(0x82c4d5,.25),pot:mat(0xb5654a),leaf:mat(0x4f9b62),rug:mat(0xc86b5a)};
+/* ================= GRAPHICS QUALITY (Low / Medium / High / Ultra) =================
+   ปรับได้ที่ ⚙️ ตั้งค่า (Lobby) และหน้า ESC · จำค่าไว้ใน localStorage (rc_gfx_q)
+   cap/min/k = ความละเอียดการเรนเดอร์ (เทียบ devicePixelRatio) · shadow = ขนาดแผนที่เงา (0 = ไม่มีเงา)
+   tx: 0 = วัสดุเรียบ · 1 = ลายวัสดุ + tone mapping · 2 = เต็ม (bump + roughness + แสงสะท้อน) · an = anisotropy · fx = จำนวนฝน/หิมะ */
+const GQ=[
+ {id:'low',name:'Low',th:'ต่ำ',cap:1,k:.75,shadow:0,soft:false,tx:0,an:1,fx:.35,wxd:1,
+  desc:'ลื่นที่สุด สำหรับเครื่องช้า · ไม่มีเงา · ภาพละเอียดน้อยลง (75%) · วัสดุแบบเรียบ · ฝน/หิมะน้อยลง'},
+ {id:'med',name:'Medium',th:'กลาง',cap:1.25,k:1,shadow:1024,soft:false,tx:1,an:2,fx:.65,wxd:1,
+  desc:'สมดุล · เงาความละเอียดปานกลาง · ลายวัสดุพื้นฐาน + โทนสีแบบภาพยนตร์ · ไม่มีแสงสะท้อนบนวัสดุ'},
+ {id:'high',name:'High',th:'สูง',cap:2,k:1,shadow:2048,soft:true,tx:2,an:8,fx:1,wxd:1.5,
+  desc:'เงานุ่ม (2048) · ลายวัสดุเต็ม: ความนูน ความเงา แสงสะท้อน · ความละเอียดเต็มจอ'},
+ {id:'ultra',name:'Ultra',th:'สูงสุด',cap:2.5,min:1.5,k:1,shadow:4096,soft:true,tx:2,an:16,fx:1,wxd:1.5,
+  desc:'คมที่สุด · เงาละเอียด (4096) · เรนเดอร์ใหญ่กว่าจอแล้วย่อ (ขอบเนียน) · ใช้การ์ดจอมาก อาจกระตุกบนเครื่องช้า'}];
+function gqInitial(){try{const v=localStorage.getItem('rc_gfx_q');if(GQ.some(q=>q.id===v))return v;if(localStorage.getItem('rc_gfx')==='std')return 'low'}catch(e){}
+ return (matchMedia&&matchMedia('(pointer:coarse)').matches)?'med':'high'}
+const GFX={q:gqInitial(),cfg:null,tx:0,hi:false};
+GFX.cfg=GQ.find(q=>q.id===GFX.q);GFX.tx=GFX.cfg.tx;GFX.hi=GFX.tx>0;
+const gqPR=()=>{const q=GFX.cfg,d=devicePixelRatio||1;return Math.max(.5,Math.min(q.cap,Math.max(q.min||0,d))*q.k)};
+function gqShadow(){const q=GFX.cfg;sun.castShadow=q.shadow>0;
+ if(q.shadow>0){const n=Math.min(q.shadow,renderer.capabilities.maxTextureSize||2048);
+  if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
+ renderer.shadowMap.type=q.soft?THREE.PCFSoftShadowMap:THREE.PCFShadowMap}
+gqShadow();
+
 /* ================= TEXTURE PACK (วาดด้วยโค้ด ไม่พึ่งไฟล์ภาพ) =================
    วัสดุแบบเกมยุคใหม่ (PBR): สี + ความหยาบ(roughness) + ความนูน(bump) + แสงสะท้อนสภาพแวดล้อม(env) + tone mapping
-   GFX.hi=true → เต็ม · false → ประหยัด (วัสดุแบบเดิม สำหรับเครื่องอ่อน) · สลับได้ที่ปุ่ม 🖼️ */
-const GFX={hi:(()=>{try{return localStorage.getItem('rc_gfx')!=='std'}catch(e){return true}})()};
-const TXR=[];let TXK=1,txS=1;
+   ระดับของวัสดุกำหนดโดย GFX.tx (ดูตาราง GQ ด้านบน) */
+const TXR=[],TXT=[],ROBM=[];let TXK=1,txS=1;
 const txr=()=>(txS=(txS*16807)%2147483647)/2147483647;
-const txAni=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+const txAni=()=>Math.min(renderer.capabilities.getMaxAnisotropy(),GFX.cfg.an);
 const txP=(m,c,h,r)=>m===0?c:m===1?h:r;                        // m: 0=สี 1=ความสูง(bump) 2=ความหยาบ
 function txRR(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function txGrain(g,w,h,a){const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0;i<d.length;i+=4){const n=(txr()-.5)*a;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
 function txMake(size,draw,rx,ry){const o={};
  [['map',0,true],['bump',1,false],['rough',2,false]].forEach(([k,m,srgb])=>{
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');txS=7919;draw(g,size,size,m);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=txAni;if(srgb)t.colorSpace=THREE.SRGBColorSpace;o[k]=t});
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=txAni();TXT.push(t);if(srgb)t.colorSpace=THREE.SRGBColorSpace;o[k]=t});
  return o}
 function txUV(geo,w,h,d,t){const uv=geo.attributes.uv,sc=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];     // px nx py ny pz nz
  for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*sc[f][0]/t,uv.getY(i)*sc[f][1]/t)}uv.needsUpdate=true}
@@ -321,16 +354,28 @@ function txEnv(){if(_txEnv)return _txEnv;
  const soft=(x,y,z,w,h,k,cc)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(cc).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);sc.add(m)};
  soft(-14,18,14,16,10,5,0xfff4e0);soft(18,10,-8,10,12,2.5,0xcfe4ff);soft(0,26,0,22,22,2,0xffffff);soft(-20,4,-10,8,8,1.5,0xffffff);
  const pm=new THREE.PMREMGenerator(renderer);_txEnv=pm.fromScene(sc,.03).texture;pm.dispose();return _txEnv}
-function txApply(r){const on=GFX.hi,st=on?r.hi:r.lo;for(const k in st){if(k==='color')r.m.color.setHex(st[k]);else r.m[k]=st[k]}
- if(r.env){r.m.envMap=on?txEnv():null;r.m.envMapIntensity=r.env*TXK}r.m.needsUpdate=true}
+function txApply(r){const T=GFX.tx;let st=r.lo;
+ if(T>=2)st=r.hi;else if(T===1){st=Object.assign({},r.lo);if(r.hi.map)st.map=r.hi.map;if(r.hi.color!=null)st.color=r.hi.color}
+ for(const k in st){if(k==='color')r.m.color.setHex(st[k]);else r.m[k]=st[k]}
+ if(r.env){r.m.envMap=T>=2?txEnv():null;r.m.envMapIntensity=r.env*TXK}r.m.needsUpdate=true}
 function txBind(m,set,o={}){const lo={map:m.map||null,bumpMap:null,roughnessMap:null,roughness:m.roughness},hi={map:set.map,bumpMap:set.bump,roughnessMap:set.rough,roughness:1,bumpScale:o.bump==null?1:o.bump};
  if(o.color!=null){hi.color=o.color;lo.color=m.color.getHex()}
  const r={m,hi,lo,env:o.env||0};TXR.push(r);txApply(r)}
 function txEnvMat(m,k){const r={m,hi:{},lo:{},env:k};TXR.push(r);txApply(r)}
 function txEnvK(k){TXK=k;for(const r of TXR)if(r.env)r.m.envMapIntensity=r.env*k}
-function txSetGfx(on){GFX.hi=on;try{localStorage.setItem('rc_gfx',on?'hi':'std')}catch(e){}
- renderer.toneMapping=on?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;TXR.forEach(txApply)}
-renderer.toneMapping=GFX.hi?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=.95;
+function robotGfx(b,h,p,a){const T=GFX.tx;
+ for(const m of [b,h]){if(T>=1){const PT=txRobot();m.map=PT.map;m.bumpMap=T>=2?PT.bump:null;m.bumpScale=.6}else{m.map=null;m.bumpMap=null}m.needsUpdate=true}
+ for(const m of [b,h,p,a]){m.envMap=T>=2?txEnv():null;m.envMapIntensity=.45;m.needsUpdate=true}}
+function gqApply(id,save=true){
+ const q=GQ.find(x=>x.id===id);if(!q)return;GFX.q=q.id;GFX.cfg=q;GFX.tx=q.tx;GFX.hi=q.tx>0;
+ if(save)try{localStorage.setItem('rc_gfx_q',q.id)}catch(e){}
+ gqShadow();
+ renderer.toneMapping=q.tx>0?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;
+ const mx=renderer.capabilities.getMaxAnisotropy();for(const t of TXT){t.anisotropy=Math.min(q.an,mx);t.needsUpdate=true}
+ TXR.forEach(txApply);for(const a of ROBM)robotGfx(a[0],a[1],a[2],a[3]);
+ scene.traverse(o=>{const m=o.material;if(m)for(const x of Array.isArray(m)?m:[m])x.needsUpdate=true});
+ fit()}
+renderer.toneMapping=GFX.tx>0?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=.95;
 
 /* ---- ลายวัสดุ (ทุกฟังก์ชันวาด 3 โหมด: สี / ความสูง / ความหยาบ ด้วยตำแหน่งเดียวกัน) ---- */
 const WOODP={floor:['#c69a6d','#bb8c5f','#cfa577','#b98a5e','#c2935f'],deck:['#b48557','#a67a50','#bd9566','#ad8052']};
@@ -668,9 +713,9 @@ const NL=[[0,3.7,-1.6,44],[-7.5,3.6,-5.5,28],[7.5,3.6,-5.5,28],[0,3.6,6.8,34]].m
 const WXC=document.createElement('canvas');WXC.id='wxfx';$('game').after(WXC);const wx2=WXC.getContext('2d');
 const WXV=document.createElement('div');WXV.id='wxvig';$('game').after(WXV);
 const DROPS=[];for(let i=0;i<700;i++)DROPS.push({x:Math.random(),y:Math.random(),l:Math.random(),s:Math.random()});
-function wxResize(){const d=Math.min(devicePixelRatio||1,1.5);WXS.d=d;WXC.width=Math.max(2,Math.round(innerWidth*d));WXC.height=Math.max(2,Math.round(innerHeight*d))}
+function wxResize(){const d=Math.min(devicePixelRatio||1,GFX.cfg.wxd);WXS.d=d;WXC.width=Math.max(2,Math.round(innerWidth*d));WXC.height=Math.max(2,Math.round(innerHeight*d))}
 function fogUpdate(){scene.fog.near=21.8*camK+WXS.fogN;scene.fog.far=21.8*camK+WXS.fogF}
-function snowCount(){if(!XMAS.snow)return;XMAS.cnt=Math.min(XMAS.N,Math.round(900*WXS.snowK*Math.sqrt(WXS.S)));XMAS.snow.geometry.setDrawRange(0,XMAS.cnt);XMAS.snow.visible=WXS.snowK>0;XMAS.snow.scale.set(WXS.S,1,WXS.S)}
+function snowCount(){if(!XMAS.snow)return;XMAS.cnt=Math.min(XMAS.N,Math.round(900*WXS.snowK*Math.sqrt(WXS.S)*GFX.cfg.fx));XMAS.snow.geometry.setDrawRange(0,XMAS.cnt);XMAS.snow.visible=WXS.snowK>0;XMAS.snow.scale.set(WXS.S,1,WXS.S)}
 function pickWeather(level,want){const L=LEVELS[level]||LEVELS.city;if(want&&want!=='rand'&&L.weathers.includes(want))return want;return L.weathers[Math.floor(Math.random()*L.weathers.length)]}
 function applyScene(level,wid){
  const L=LEVELS[level]||LEVELS.city;if(!L.weathers.includes(wid))wid=L.weathers[0];
@@ -710,7 +755,7 @@ function wxDraw(dt){
  if(!ov&&f<.01){if(WXS.dirty){c.clearRect(0,0,w,h);WXS.dirty=false}return}
  c.clearRect(0,0,w,h);WXS.dirty=true;
  if(ov){
-  const n=Math.min(DROPS.length,Math.round(ov.n*(REDUCE?.5:1))),d=WXS.d,sp=Math.hypot(ov.vx,ov.vy),ux=ov.vx/sp,uy=ov.vy/sp;
+  const n=Math.min(DROPS.length,Math.round(ov.n*(REDUCE?.5:1)*GFX.cfg.fx)),d=WXS.d,sp=Math.hypot(ov.vx,ov.vy),ux=ov.vx/sp,uy=ov.vy/sp;
   c.lineCap='round';
   for(let layer=0;layer<2;layer++){
    c.beginPath();c.strokeStyle=layer?ov.c1:ov.c0;c.lineWidth=(layer?ov.w[1]:ov.w[0])*d;
@@ -859,7 +904,7 @@ function makeRobot(color,skin){
  const pcol=new THREE.MeshStandardMaterial({color,roughness:.4,metalness:.2});            // player colour (ring + antenna ball)
  const accent=SK.accent==null?pcol:new THREE.MeshStandardMaterial({color:SK.accent,roughness:SK.rough||.4,metalness:SK.metal||.2,emissive:SK.emissive||0,emissiveIntensity:SK.emissive?.6:0});
  const bodyM=mat(SK.body,SK.rough||.38,SK.metal==null?.35:SK.metal),headM=mat(SK.head,SK.rough||.45,SK.metal==null?.2:Math.min(SK.metal,.6));
- if(GFX.hi){const PT=txRobot(),ev=txEnv();for(const m of [bodyM,headM]){m.map=PT.map;m.bumpMap=PT.bump;m.bumpScale=.6}for(const m of [bodyM,headM,pcol,accent]){m.envMap=ev;m.envMapIntensity=.45}}
+ ROBM.push([bodyM,headM,pcol,accent]);robotGfx(bodyM,headM,pcol,accent);
  const torso=new THREE.Group();root.add(torso);
  box(torso,0,1.02,0,.92,.95,.62,bodyM);box(torso,0,1.05,.33,.48,.35,.05,accent);
  if(SK.hat==='santa'){const wh=mat(0xffffff,.9);box(torso,0,.78,0,.96,.11,.66,M.dark);box(torso,0,.78,.33,.2,.14,.05,mat(0xffd24a,.3,.8));box(torso,0,1.5,0,1.0,.1,.68,wh);box(torso,0,.55,0,.96,.09,.66,wh)}
@@ -1442,7 +1487,7 @@ function shoveLocal(){      // ยัดเพื่อนลงเตา (อ�
 }
 addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT')return;
- if(e.code==='Escape'){if(G.active&&!G.online&&!e.repeat)setPaused(!G.paused);return}
+ if(e.code==='Escape'){if($('setcard').style.display==='grid'){closeSetCard();return}if(G.active&&!G.online&&!e.repeat)setPaused(!G.paused);return}
  down.add(e.code);
  if(!G.active)return;
  if(ALLKEYS.has(e.code))e.preventDefault();
@@ -2151,7 +2196,7 @@ function clearWorld(){
  for(const ch of G.chefs){scene.remove(ch.root);scene.remove(ch.nav.beacon);scene.remove(ch.nav.pivot)}
  for(const c of G.customers)scene.remove(c.rig.g);
  for(const p of G.peels)scene.remove(p.mesh);G.peels=[];
- G.chefs=[];G.customers=[];G.me=null;tagsEl.innerHTML='';hidePanel();
+ G.chefs=[];ROBM.length=0;G.customers=[];G.me=null;tagsEl.innerHTML='';hidePanel();
  for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.flame.distance=5;s.ringMat.emissiveIntensity=0;s.pan.position.set(0,1.42,0);s.pan.rotation.set(0,0,0);s.g.rotation.z=0;s.rum=0;s.boomT=-1;s.vent=0}}
  fxClear()
 }
@@ -2159,6 +2204,7 @@ function startGame(cfg){
  clearWorld();const n=cfg.names.length;
  const level=LEVELS[cfg.level]?cfg.level:'city',diff=DIFFS[cfg.diff]?cfg.diff:'normal',D=DIFFS[diff];
  const wxId=pickWeather(level,cfg.weather&&cfg.weather!=='rand'?cfg.weather:pref.weather);
+ G.lastCfg=Object.assign({},cfg,{weather:wxId});
  menu=LEVELS[level].menu;applyScene(level,wxId);_pv='';
  for(let i=0;i<n;i++){
   const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
@@ -2170,12 +2216,12 @@ function startGame(cfg){
  sauceReset(n);
  $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label+' · '+WEATHERS[wxId].emoji;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
- document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud();
+ document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';closeSetCard();rsReset();$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud();
  if(n>1)try{const k='rcBananaHint',c=+(localStorage.getItem(k)||0);if(c<3){localStorage.setItem(k,c+1);setTimeout(()=>{if(G.active)toast('🍌 ใหม่! หยิบเปลือกกล้วยที่โต๊ะ แล้ววางแกล้งเพื่อน')},2200)}}catch(e){}
  if(n>1)try{const k='rcSauceHint',c=+(localStorage.getItem(k)||0);if(c<3){localStorage.setItem(k,c+1);setTimeout(()=>{if(G.active)toast('🍅 ใหม่! หยิบขวดซอสที่โต๊ะฝั่งขวา แล้วบีบใส่เพื่อน (G)')},5200)}}catch(e){}
 }
 function setPaused(v){
- if(!G.active||G.online)return;G.paused=v;down.clear();joy.active=false;joy.sx=joy.sy=0;
+ if(!G.active||G.online)return;G.paused=v;if(v)rsReset();down.clear();joy.active=false;joy.sx=joy.sy=0;
  $('pausecard').style.display=v?'grid':'none';$('btnPause').textContent=v?'▶':'⏸'
 }
 function endGame(){
@@ -2226,7 +2272,7 @@ const IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navi
 const IS_ANDROID=/Android/i.test(UA);
 function pwaCanShow(){return !PWA.standalone&&/^https?:$/.test(location.protocol)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA.ev=e});
-addEventListener('appinstalled',()=>{PWA.ev=null;PWA.standalone=true;toast('ติดตั้งแอปเรียบร้อย!');if($('hinstall'))$('hinstall').parentNode.remove()});
+addEventListener('appinstalled',()=>{PWA.ev=null;PWA.standalone=true;toast('ติดตั้งแอปเรียบร้อย!');if($('hinstall'))$('hinstall').remove()});
 async function pwaInstall(){
  if(PWA.ev){const e=PWA.ev;PWA.ev=null;try{e.prompt();await e.userChoice}catch(_){}return}
  showInstallHelp()
@@ -2253,6 +2299,32 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  }).catch(()=>{})
 }
 
+/* ---------- ตั้งค่า (กราฟิก) ---------- */
+function gfxPicker(){const c=GFX.cfg;
+ return `<div class="gq" role="radiogroup" aria-label="คุณภาพกราฟิก">${GQ.map(q=>`<button class="gqb${q.id===GFX.q?' on':''}" data-q="${q.id}" role="radio" aria-checked="${q.id===GFX.q}"><b>${q.name}</b><small>${q.th}</small></button>`).join('')}</div>
+ <p class="gqd">${c.desc}</p>`}
+function gfxBind(root){
+ root.querySelectorAll('.gqb').forEach(b=>b.onclick=()=>{
+  if(b.dataset.q!==GFX.q)gqApply(b.dataset.q);
+  root.querySelectorAll('.gqb').forEach(x=>{const on=x.dataset.q===GFX.q;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  root.querySelector('.gqd').textContent=GFX.cfg.desc})}
+function showSettings(){
+ const ov=$('overlay');ov.style.display='grid';
+ ov.innerHTML=`<div class="dialog"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
+ <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
+ <p class="note">ถ้าภาพกระตุก ให้ลดระดับลง · ปรับได้ระหว่างเล่นจากหน้า ESC หรือปุ่ม 🖼️</p>
+ <div class="btns"><button class="ghost" id="setback">← กลับ Lobby</button></div></div>`;
+ gfxBind(ov);$('setback').onclick=()=>showMenu()}
+function openSetCard(){
+ const c=$('setcard');
+ c.innerHTML=`<div class="dialog" style="width:min(440px,100%)"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
+ <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
+ <div class="btns"><button id="setclose">ปิด</button></div></div>`;
+ c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard}
+function closeSetCard(){$('setcard').style.display='none'}
+function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t)}
+function restartGame(){if(!G.lastCfg||G.online)return;closeSetCard();startGame(Object.assign({},G.lastCfg))}
+
 /* ---------- Lobby (หน้าหลัก) ---------- */
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
@@ -2271,10 +2343,11 @@ function showMenu(msg){
   <button id="hshop">🛒 ร้านค้า<small>สกิน · เติมเหรียญ</small></button>
  </div>
  <div class="musicrow"><button id="hmusic"></button><input type="range" id="hvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
- ${pwaCanShow()?'<div class="musicrow pwarow"><button id="hinstall">📲 ติดตั้งแอป</button></div>':''}
+ <div class="musicrow pwarow"><button id="hsettings">⚙️ ตั้งค่า</button>${pwaCanShow()?'<button id="hinstall">📲 ติดตั้งแอป</button>':''}</div>
  <p class="err"${msg&&msg[0]==='✅'?' style="color:#9fe3b5"':''}>${msg?esc(msg):''}</p><a href="#" class="loglink" id="logout">ออกจากระบบ</a></div>`;
  $('logout').onclick=e=>{e.preventDefault();doLogout()};
  if($('hinstall'))$('hinstall').onclick=()=>pwaInstall();
+ $('hsettings').onclick=()=>showSettings();
  if($('hreload'))$('hreload').onclick=e=>{e.preventDefault();location.reload()};
  $('hmusic').onclick=()=>musicToggle();$('hvol').value=Math.round(music.vol*100);$('hvol').oninput=e=>musicVolume(e.target.value/100);musicLabels();
  $('hplay').onclick=()=>showPlay();
@@ -2476,7 +2549,7 @@ function fit(){
  const a=innerWidth/innerHeight,k=clamp(Math.max(1.75,2.2/a),1.75,6.5);
  camera.aspect=a;camera.near=1;camera.far=500;camera.position.set(10*k,13*k,15*k);camBase.copy(camera.position);camK=k;camera.lookAt(0,0,.4);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
  fogUpdate();WXS.S=clamp(k/2.2,1,2.6);snowCount();wxResize();
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight)
+ renderer.setPixelRatio(gqPR());renderer.setSize(innerWidth,innerHeight)
 }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();
 let last=performance.now(),T=0;
@@ -2523,8 +2596,12 @@ function musicKick(){if(music.started)return;music.started=true;musicInit();sfxI
 for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,musicKick,{capture:true,once:true,passive:true});
 document.addEventListener('visibilitychange',musicApply);
 $('btnMusic').onclick=e=>{e.stopPropagation();musicToggle()};
-$('btnGfx').style.opacity=GFX.hi?1:.55;
-$('btnGfx').onclick=e=>{e.stopPropagation();txSetGfx(!GFX.hi);$('btnGfx').style.opacity=GFX.hi?1:.55;toast(GFX.hi?'🖼️ ภาพ: เท็กซ์เจอร์เต็ม (หุ่นเปลี่ยนตอนเริ่มเกมใหม่)':'🖼️ ภาพ: ประหยัด (เหมาะกับเครื่องช้า)')};
+$('btnGfx').title='ตั้งค่ากราฟิก';
+$('btnGfx').onclick=e=>{e.stopPropagation();if(G.active&&!G.online&&!G.paused)setPaused(true);openSetCard()};
+$('psettings').onclick=()=>openSetCard();
+$('prestart').onclick=()=>{const b=$('prestart');
+ if(!b.dataset.arm){b.dataset.arm=1;b.textContent='⚠️ กดอีกครั้งเพื่อเริ่มด่านใหม่';b.classList.add('warn');clearTimeout(rsReset.t);rsReset.t=setTimeout(rsReset,4000);return}
+ rsReset();restartGame()};
 musicLabels();
 
 function stopAll(){
@@ -2599,7 +2676,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
-window.__G=G;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;
+window.__G=G;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;
 </script>
 </body>
 </html>
