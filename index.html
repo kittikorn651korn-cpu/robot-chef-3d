@@ -265,6 +265,17 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
  .lb-msg{bottom:calc(var(--bh) + 100px)}
 }
 @media (prefers-reduced-motion:reduce){.lobby *,.lobby::before{animation:none!important}}
+/* หน้าจอ "หมุนมือถือ" — แสดงเมื่อถือมือถือ/แท็บเล็ตแนวตั้ง */
+#rot{display:none;position:fixed;inset:0;z-index:300;place-content:center;place-items:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 38%,#223a58,#0a121d);color:#fff;touch-action:none}
+@media (orientation:portrait) and (pointer:coarse){body.touch:not(.rotskip) #rot{display:grid}}
+#rot .ph{position:relative;width:62px;height:108px;border:5px solid #fff;border-radius:14px;margin-bottom:10px;animation:rotph 2.6s ease-in-out infinite;transform-origin:50% 50%}
+#rot .ph::before{content:"";position:absolute;left:50%;top:6px;width:16px;height:3px;border-radius:3px;background:#fff8;transform:translateX(-50%)}
+#rot .ph::after{content:"🍳";position:absolute;inset:0;display:grid;place-items:center;font-size:24px}
+@keyframes rotph{0%,18%{transform:rotate(0)}55%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+#rot b{font-size:clamp(20px,5.6vw,26px)}
+#rot small{color:#a9bdd2;font-size:14px;line-height:1.6;max-width:340px;text-wrap:balance}
+#rot button{margin-top:6px;padding:9px 18px;border-radius:999px;border:2px solid #ffffff55;background:#ffffff14;color:#cfe0f2;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#rot .ph{animation:none;transform:rotate(-90deg)}}
 .pwarow{margin-top:6px}.pwarow button{min-width:0;padding:8px 16px;background:#2b4a36;border-color:#4f8a66}
 .howto{text-align:left;margin:12px auto 4px;padding-left:22px;max-width:380px;font-size:14px;line-height:1.7;color:#d6e3ee}
 .howto li{margin:2px 0}.howto b{color:var(--gold)}
@@ -359,6 +370,7 @@ details.lnk .ti{margin-top:8px;font-size:13px}.dialog details.lnk button{margin-
 <div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
 <div id="boomFlash"></div><div id="boomTxt">💥 BOOM!</div>
 <div id="toast"></div><div id="sauceFx"></div>
+<div id="rot" role="alert"><div class="ph"></div><b>หมุนมือถือเป็นแนวนอน</b><small>เกมนี้เล่นในแนวนอนเท่านั้น<br>ถ้าหมุนไม่ได้ ให้ปิดการล็อคหมุนหน้าจอของเครื่องก่อน</small><button id="rotskip">เล่นแนวตั้งต่อไป</button></div>
 <div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😈</div><div class="tbtn" id="btnPeel">🍌</div><div class="tbtn" id="btnSauce">🍅</div></div>
 <div class="ov" id="overlay"></div>
 <div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button></div></div></div>
@@ -2394,8 +2406,11 @@ function showSettings(){
  <p class="note">ถ้าภาพกระตุก ให้ลดระดับลง · ปรับได้ระหว่างเล่นจากหน้า ESC หรือปุ่ม 🖼️</p>
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="smusic"></button><input type="range" id="svol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ ${isTouch?'<div class="setsec">📱 หน้าจอ</div><div class="musicrow"><button id="slock"></button></div><p class="note">ล็อคเกมให้เล่นแนวนอนและเต็มจอ (Android) · iPhone/iPad ให้หมุนเครื่องเอง</p>':''}
  <div class="btns"><button class="ghost" id="setback">← กลับ Lobby</button></div></div>`;
  gfxBind(ov);$('setback').onclick=()=>showMenu();
+ if($('slock')){const lab=()=>{$('slock').textContent=LAND.on?'🔒 ล็อคแนวนอน: เปิด':'🔓 ล็อคแนวนอน: ปิด'};lab();
+  $('slock').onclick=()=>{LAND.on=!LAND.on;try{localStorage.setItem('rc_lockland',LAND.on?'1':'0')}catch(e){}lab();if(LAND.on){LAND.tries=0;landTap()}else landUnlock()}}
  $('smusic').onclick=()=>musicToggle();$('svol').value=Math.round(music.vol*100);$('svol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
 function openSetCard(){
  const c=$('setcard');
@@ -2662,6 +2677,28 @@ function fit(){
  renderer.setPixelRatio(gqPR());renderer.setSize(innerWidth,innerHeight)
 }
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));fit();
+/* ---------- ล็อคแนวนอน (มือถือ) ----------
+   1) ติดตั้งเป็นแอป: manifest orientation=landscape  2) เบราว์เซอร์ Android: เต็มจอ + screen.orientation.lock ตอนแตะครั้งแรก
+   3) iPhone/iPad ล็อคไม่ได้ → หน้าจอ "หมุนมือถือ" (#rot) ตอนถือแนวตั้ง; เล่นแนวตั้งต่อได้ด้วยปุ่มข้ามด้านล่างของหน้านั้น */
+const LAND={on:(()=>{try{return localStorage.getItem('rc_lockland')!=='0'}catch(e){return true}})(),ok:false,tries:0};
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+async function landLock(){
+ if(!isTouch||!LAND.on)return false;
+ try{if(!document.fullscreenElement&&!isStandalone()&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
+ try{const so=screen.orientation;if(so&&so.lock){await so.lock('landscape');return true}}catch(e){}
+ return false}
+function landUnlock(){LAND.ok=false;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+function landTap(){if(!isTouch||!LAND.on||LAND.ok||LAND.tries>=3)return;LAND.tries++;landLock().then(v=>{if(v)LAND.ok=true}).catch(()=>{})}
+if(isTouch){
+ addEventListener('pointerup',landTap,true);
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)LAND.ok=false});
+ $('rotskip').onclick=()=>document.body.classList.add('rotskip');
+ // หมุนเป็นแนวตั้งระหว่างเล่นคนเดียว → พักเกมไว้ก่อน (ออนไลน์ไม่มีพัก)
+ const mqP=matchMedia('(orientation:portrait) and (pointer:coarse)');
+ const rotCheck=()=>{if(mqP.matches&&!document.body.classList.contains('rotskip')&&G.active&&!G.online&&!G.paused)setPaused(true)};
+ mqP.addEventListener?mqP.addEventListener('change',rotCheck):mqP.addListener(rotCheck)
+}
 let last=performance.now(),T=0;
 let _pv='';
 function updatePlateViz(){const P=G.plates,key=P.clean+','+P.dirty;if(key===_pv)return;_pv=key;
