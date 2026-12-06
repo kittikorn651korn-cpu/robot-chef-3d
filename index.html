@@ -219,7 +219,6 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 .lb-round:hover{background:#2a3180}.lb-round:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
 .lb-round .sl{display:none}.lb-round.off{color:#8d93c9}.lb-round.off .sl{display:block}
 /* โลโก้ + ริบบิน (กลางบน) */
-.lb-age{position:absolute;z-index:1;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;font-size:13px;font-weight:900;box-shadow:0 2px 0 #0007;animation:lbdown .45s backwards}
 .lb-utils:empty{display:none}
 .lb-round .em{font-size:clamp(18px,3.2vh,24px);line-height:1}
 /* ป๊อปอัปอีเวนต์ (กากบาทปิดได้) */
@@ -233,7 +232,7 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 .lb-pop .x:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
 @keyframes lbfade{from{opacity:0}}
 @keyframes lbpop2{from{opacity:0;transform:scale(.6)}}
-.lb-ribs{position:absolute;z-index:1;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + clamp(44px,8vh,64px));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(560px,calc(100vw - 420px))}
+.lb-ribs{position:absolute;z-index:1;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(560px,calc(100vw - 420px))}
 .lb-rib{padding:5px 16px;border-radius:999px;background:#0b1030d9;border:2px solid #ffd24a88;font-size:12px;font-weight:700;text-align:center;line-height:1.35}
 .lb-msg{position:absolute;z-index:3;left:50%;bottom:calc(var(--bh) + 18px);transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:#0b1030e6;font-size:13px;max-width:90vw;text-align:center}
 .lb-msg:empty{display:none}
@@ -268,8 +267,7 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 @media (max-width:699px){
  .lobby{--bh:68px}
  .lb-pill{min-width:0;padding-right:14px}.lb-pill .lbn{max-width:30vw}
- .lb-age{top:calc(max(8px,env(safe-area-inset-top)) + 124px)}
- .lb-ribs{top:calc(max(8px,env(safe-area-inset-top)) + 160px);max-width:92vw}
+ .lb-ribs{top:calc(max(8px,env(safe-area-inset-top)) + 124px);max-width:92vw}
  .lb-cta{position:static;z-index:auto;padding:0 12px 12px;justify-content:center;gap:12px}
  .lb-play{width:min(56vw,250px);height:68px;font-size:34px}
  .lb-bpb{width:min(34vw,160px);height:58px;margin:0;font-size:18px}
@@ -2467,7 +2465,6 @@ function showMenu(msg){
  ov.innerHTML=`<div class="lobby">
  <div class="lb-player"><div class="lb-ring" style="--p:${xi.max?100:xi.pct}">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
   <div class="lb-pill"><div class="rk"><i>${rk[2]}</i> ${rk[1]}</div><div class="lbn">${esc(prof.name)}</div></div></div>
- <span class="age lb-age" title="เหมาะสำหรับอายุ 7 ปีขึ้นไป">7+</span>
  <div class="lb-ribs">
   ${PWA.upd?'<div class="lb-rib">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
  </div>
