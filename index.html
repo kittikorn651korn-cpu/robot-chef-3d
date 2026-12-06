@@ -177,6 +177,7 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .musicrow{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;font-size:13px;color:#a8bbcb}
 .musicrow button{padding:8px 12px;font-size:13px;background:#223a50;color:#fff;border:2px solid #3d566c;min-width:84px}
 .musicrow input{width:120px;accent-color:var(--gold)}
+.musicrow button.out{background:#4a2230;border-color:#8c3b4f;color:#ffdce3}
 .gq{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
 .dialog .gqb{display:grid;justify-items:center;gap:2px;padding:11px 0;border-radius:14px;border:2px solid #3d566c;background:#223a50;color:#fff;cursor:pointer;font:inherit;text-align:center;min-width:0;overflow:hidden}
 .gqb b{font-size:clamp(12px,3.5vw,15px);font-weight:900}.gqb small{font-size:11px;font-weight:400;color:#a8bbcb}
@@ -218,8 +219,20 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 .lb-round:hover{background:#2a3180}.lb-round:active{transform:translateY(2px);box-shadow:0 1px 0 #0007}
 .lb-round .sl{display:none}.lb-round.off{color:#8d93c9}.lb-round.off .sl{display:block}
 /* โลโก้ + ริบบิน (กลางบน) */
-.lb-logo{position:absolute;z-index:1;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);font-size:clamp(18px,3.5vh,30px);font-weight:900;font-style:italic;white-space:nowrap;text-align:center;animation:lbdown .45s backwards}
-.lb-logo small{display:block;font-size:.4em;letter-spacing:3px;color:#ffd24a;font-style:normal}
+.lb-age{position:absolute;z-index:1;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);margin:0;font-size:13px;font-weight:900;box-shadow:0 2px 0 #0007;animation:lbdown .45s backwards}
+.lb-utils:empty{display:none}
+.lb-round .em{font-size:clamp(18px,3.2vh,24px);line-height:1}
+/* ป๊อปอัปอีเวนต์ (กากบาทปิดได้) */
+.lb-pop{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#050818b8;backdrop-filter:blur(3px);pointer-events:auto;animation:lbfade .25s}
+.lb-pop .ec{position:relative;width:min(420px,100%);max-height:100%;padding:20px 22px 18px;border-radius:22px;background:linear-gradient(180deg,#22327a,#111a4d);border:3px solid #ffd24a;box-shadow:0 8px 0 #0008,0 0 44px #4aa3ff44;text-align:center;animation:lbpop2 .38s cubic-bezier(.2,1.4,.4,1)}
+.lb-pop .eve{font-size:clamp(34px,8vh,50px);line-height:1.1}
+.lb-pop h2{margin:4px 0 8px;font-size:clamp(18px,3.4vh,23px);font-style:italic;font-weight:900;color:#fff;text-shadow:0 2px 0 #0008}
+.lb-pop p{margin:0;font-size:clamp(13px,2.4vh,16px);line-height:1.6;color:#dce6ff}
+.lb-pop p b{color:#ffd24a}
+.lb-pop .x{position:absolute;top:-14px;right:-12px;width:42px;height:42px;padding:0;border-radius:50%;border:3px solid #fff;background:#e5484d;color:#fff;font-family:inherit;font-size:20px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 #0008}
+.lb-pop .x:active{transform:translateY(2px);box-shadow:0 1px 0 #0008}
+@keyframes lbfade{from{opacity:0}}
+@keyframes lbpop2{from{opacity:0;transform:scale(.6)}}
 .lb-ribs{position:absolute;z-index:1;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + clamp(44px,8vh,64px));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(560px,calc(100vw - 420px))}
 .lb-rib{padding:5px 16px;border-radius:999px;background:#0b1030d9;border:2px solid #ffd24a88;font-size:12px;font-weight:700;text-align:center;line-height:1.35}
 .lb-msg{position:absolute;z-index:3;left:50%;bottom:calc(var(--bh) + 18px);transform:translateX(-50%);margin:0;padding:6px 16px;border-radius:999px;background:#0b1030e6;font-size:13px;max-width:90vw;text-align:center}
@@ -251,12 +264,12 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 @keyframes lbpop{from{opacity:0;transform:skewX(-8deg) scale(.5)}}
 @keyframes lbpulse{50%{transform:skewX(-8deg) scale(1.045)}}
 @keyframes lbshine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
-@media (max-height:480px) and (min-width:700px){.lb-logo small{display:none}.lb-ribs{max-width:calc(100vw - 380px)}.lb-rib{font-size:11px;padding:3px 12px}}
+@media (max-height:480px) and (min-width:700px){.lb-ribs{max-width:calc(100vw - 380px)}.lb-rib{font-size:11px;padding:3px 12px}}
 @media (max-width:699px){
  .lobby{--bh:68px}
  .lb-pill{min-width:0;padding-right:14px}.lb-pill .lbn{max-width:30vw}
- .lb-logo{top:calc(max(8px,env(safe-area-inset-top)) + 124px);font-size:22px}
- .lb-ribs{top:calc(max(8px,env(safe-area-inset-top)) + 172px);max-width:92vw}
+ .lb-age{top:calc(max(8px,env(safe-area-inset-top)) + 124px)}
+ .lb-ribs{top:calc(max(8px,env(safe-area-inset-top)) + 160px);max-width:92vw}
  .lb-cta{position:static;z-index:auto;padding:0 12px 12px;justify-content:center;gap:12px}
  .lb-play{width:min(56vw,250px);height:68px;font-size:34px}
  .lb-bpb{width:min(34vw,160px);height:58px;margin:0;font-size:18px}
@@ -264,7 +277,7 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
  .lb-nav{padding-left:0;justify-content:space-around}.lb-tab{flex:1;min-width:0}
  .lb-msg{bottom:calc(var(--bh) + 100px)}
 }
-@media (prefers-reduced-motion:reduce){.lobby *,.lobby::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.lobby *,.lobby::before,.lb-pop,.lb-pop *{animation:none!important}}
 /* หน้าจอ "หมุนมือถือ" — แสดงเมื่อถือมือถือ/แท็บเล็ตแนวตั้ง */
 #rot{display:none;position:fixed;inset:0;z-index:300;place-content:center;place-items:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 38%,#223a58,#0a121d);color:#fff;touch-action:none}
 @media (orientation:portrait) and (pointer:coarse){body.touch:not(.rotskip) #rot{display:grid}}
@@ -2406,9 +2419,10 @@ function showSettings(){
  <p class="note">ถ้าภาพกระตุก ให้ลดระดับลง · ปรับได้ระหว่างเล่นจากหน้า ESC หรือปุ่ม 🖼️</p>
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="smusic"></button><input type="range" id="svol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ <div class="setsec">👤 บัญชี</div><div class="musicrow"><button id="slogout" class="out">🚪 ออกจากระบบ</button></div><p class="note">เล่นอยู่ในชื่อ ${esc(prof.name)}</p>
  ${isTouch?'<div class="setsec">📱 หน้าจอ</div><div class="musicrow"><button id="slock"></button></div><p class="note">ล็อคเกมให้เล่นแนวนอนและเต็มจอ (Android) · iPhone/iPad ให้หมุนเครื่องเอง</p>':''}
  <div class="btns"><button class="ghost" id="setback">← กลับ Lobby</button></div></div>`;
- gfxBind(ov);$('setback').onclick=()=>showMenu();
+ gfxBind(ov);$('setback').onclick=()=>showMenu();$('slogout').onclick=()=>doLogout();
  if($('slock')){const lab=()=>{$('slock').textContent=LAND.on?'🔒 ล็อคแนวนอน: เปิด':'🔓 ล็อคแนวนอน: ปิด'};lab();
   $('slock').onclick=()=>{LAND.on=!LAND.on;try{localStorage.setItem('rc_lockland',LAND.on?'1':'0')}catch(e){}lab();if(LAND.on){LAND.tries=0;landTap()}else landUnlock()}}
  $('smusic').onclick=()=>musicToggle();$('svol').value=Math.round(music.vol*100);$('svol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
@@ -2435,6 +2449,13 @@ const IC={
  out:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>`};
 // พื้นหลังโปร่งใส (เห็นฉากครัว 3D) เฉพาะตอนแสดง Lobby · หน้าอื่นใช้กล่องเดิม
 new MutationObserver(()=>{const o=$('overlay'),on=!!o.querySelector('.lobby');o.classList.toggle('lobbyOn',on);document.body.classList.toggle('lobbyOn',on)}).observe($('overlay'),{childList:true});
+function eventPop(){
+ const lb=document.querySelector('.lobby');if(!lb||lb.querySelector('.lb-pop'))return;
+ const d=document.createElement('div');d.className='lb-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','อีเวนต์คริสต์มาส');
+ d.innerHTML='<div class="ec"><button class="x" aria-label="ปิด">✕</button><div class="eve">❄️</div><h2>อีเวนต์คริสต์มาส</h2><p>ชนะด่านหิมะรับ Candy 🍬<br>นำไปแลกชุดซานต้า (ลิมิเต็ด)<br><b>ถึง 25 ธ.ค.</b></p></div>';
+ const close=()=>{d.remove();removeEventListener('keydown',esc)};
+ const esc=e=>{if(!d.isConnected)removeEventListener('keydown',esc);else if(e.key==='Escape')close()};
+ d.onclick=e=>{if(e.target===d)close()};d.querySelector('.x').onclick=close;addEventListener('keydown',esc);lb.appendChild(d)}
 function showMenu(msg){
  if(!auth.user){showAuth('login');return}
  homeReset();const ov=$('overlay');ov.style.display='grid';
@@ -2446,10 +2467,9 @@ function showMenu(msg){
  ov.innerHTML=`<div class="lobby">
  <div class="lb-player"><div class="lb-ring" style="--p:${xi.max?100:xi.pct}">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
   <div class="lb-pill"><div class="rk"><i>${rk[2]}</i> ${rk[1]}</div><div class="lbn">${esc(prof.name)}</div></div></div>
- <div class="lb-logo ol">🤖🍳 Robot Chef 3D <span class="age">7+</span><small>TEAM KITCHEN</small></div>
+ <span class="age lb-age" title="เหมาะสำหรับอายุ 7 ปีขึ้นไป">7+</span>
  <div class="lb-ribs">
   ${PWA.upd?'<div class="lb-rib">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
-  ${xmas?'<div class="lb-rib">❄️ <b>อีเวนต์คริสต์มาส</b> · ชนะด่านหิมะรับ Candy 🍬 แลกชุดซานต้า (ลิมิเต็ด) ถึง 25 ธ.ค.</div>':''}
  </div>
  <div class="lb-wallet">
   <div class="lb-top2"><div class="lb-pills">
@@ -2457,9 +2477,8 @@ function showMenu(msg){
     <div class="lb-pill2"><span class="ic">🍬</span>${wallet.candy}</div></div>
    <button class="lb-round solid" id="hsettings" title="ตั้งค่า" aria-label="ตั้งค่า">${IC.gear}</button></div>
   <div class="lb-utils">
-   <button class="lb-round" id="hmusic" aria-label="เพลง">${IC.music}</button>
-   ${pwaCanShow()?`<button class="lb-round" id="hinstall" title="ติดตั้งแอป" aria-label="ติดตั้งแอป">${IC.install}</button>`:''}
-   <button class="lb-round" id="logout" title="ออกจากระบบ" aria-label="ออกจากระบบ">${IC.out}</button></div>
+   ${xmas?'<button class="lb-round" id="hevent" title="อีเวนต์คริสต์มาส" aria-label="อีเวนต์คริสต์มาส"><span class="em">❄️</span></button>':''}
+   ${pwaCanShow()?`<button class="lb-round" id="hinstall" title="ติดตั้งแอป" aria-label="ติดตั้งแอป">${IC.install}</button>`:''}</div>
  </div>
  <p class="err lb-msg"${msg&&msg[0]==='✅'?' style="color:#9fe3b5"':''}>${msg?esc(msg):''}</p>
  <div class="lb-bottom">
@@ -2469,11 +2488,13 @@ function showMenu(msg){
   </div>
   <nav class="lb-nav">${tabs.map(t=>`<button class="lb-tab" id="${t[0]}"><span class="tic">${t[1]}</span>${t[2]}${t[3]?`<i class="dot">${t[3]}</i>`:''}</button>`).join('')}</nav>
  </div></div>`;
- $('logout').onclick=e=>{e.preventDefault();doLogout()};
  if($('hinstall'))$('hinstall').onclick=()=>pwaInstall();
+ if($('hevent'))$('hevent').onclick=()=>eventPop();
+ if(xmas){let seen=false;try{seen=sessionStorage.getItem('rc_evt_xmas')==='1'}catch(e){}
+  if(!seen){try{sessionStorage.setItem('rc_evt_xmas','1')}catch(e){}setTimeout(eventPop,400)}}
  $('hsettings').onclick=()=>showSettings();
  if($('hreload'))$('hreload').onclick=e=>{e.preventDefault();location.reload()};
- $('hmusic').onclick=()=>musicToggle();musicLabels();
+ musicLabels();
  $('hplay').onclick=()=>showPlay();
  $('hbp').onclick=()=>{if(!b){toast('ยังไม่มีซีซัน Battle Pass ตอนนี้');return}syncBalance().then(()=>showBP())};
  $('hcoin').onclick=()=>syncBalance().then(()=>showShop());
