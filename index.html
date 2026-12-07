@@ -480,7 +480,7 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
 <div id="rot" role="alert"><div class="ph"></div><b>หมุนมือถือเป็นแนวนอน</b><small>เกมนี้เล่นในแนวนอนเท่านั้น<br>ถ้าหมุนไม่ได้ ให้ปิดการล็อคหมุนหน้าจอของเครื่องก่อน</small><button id="rotskip">เล่นแนวตั้งต่อไป</button></div>
 <div id="touchUI"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="btnRun">วิ่ง<br>RUN</div><div class="tbtn" id="btnAct">E</div><div class="tbtn" id="btnShove">😜</div><div class="tbtn" id="btnPeel">🍌</div><div class="tbtn" id="btnSauce">🍅</div></div>
 <div class="ov" id="overlay"></div>
-<div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button></div></div></div>
+<div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button><button class="ghost" id="plobby">🏠 กลับ Lobby</button></div></div></div>
 <div class="ov" id="setcard"></div>
 
 <script type="module">
@@ -668,10 +668,10 @@ for(let i=0;i<6;i++)cyl(scene,1.4+i*1.0,2.65,ZB+.35,.22,.22,.55,[M.gold,M.red,M.
 cyl(scene,9.4,2.3,ZB+.03,.5,.5,.06,M.white).rotation.x=Math.PI/2;cyl(scene,9.4,2.3,ZB+.02,.56,.56,.04,M.dark).rotation.x=Math.PI/2;
 box(scene,9.4,2.38,ZB+.08,.04,.26,.02,M.dark,false);box(scene,9.45,2.3,ZB+.08,.2,.04,.02,M.dark,false);
 function plant(x,z,s=1,block=true){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(g,0,.35*s,0,.38*s,.3*s,.7*s,M.pot);for(const [a,b,h] of [[0,0,1.3],[.2,.1,1.0],[-.2,-.1,1.1]])sphere(g,a*s,(.7+h*.4)*s,b*s,.38*s,M.leaf);if(block)obstacles.push([x,z,.45*s,.45*s])}
-plant(-10.6,-8.2);plant(10.7,-8.2);plant(-10.6,3.4);plant(10.7,3.4);plant(-10.6,8.4,1.2,false);plant(10.7,8.4,1.2,false);
+plant(-10.6,-8.2);plant(10.7,-8.2);plant(-10.6,3.4);plant(10.7,3.4);plant(-10.6,9.2,1.2,false);plant(10.7,9.2,1.2,false);
 // dining decor (customers' side)
 box(scene,0,.015,7.6,9,.02,3.2,M.rug,false);
-for(const tx of [-8.4,8.4]){const g=new THREE.Group();g.position.set(tx,0,7.4);scene.add(g);cyl(g,0,1,0,.95,.95,.1,M.top);cyl(g,0,.5,0,.12,.12,1,M.dark);cyl(g,0,.05,0,.5,.5,.1,M.dark);for(const cx of [-1.35,1.35]){box(g,cx,.5,0,.6,.1,.6,M.wood);box(g,cx,.95,0,.6,.7,.1,M.wood);box(g,cx,.25,0,.12,.5,.12,M.dark)}}
+for(const tx of [-9.9,9.9]){obstacles.push([tx,7.4,1.7,1.0]);const g=new THREE.Group();g.position.set(tx,0,7.4);scene.add(g);cyl(g,0,1,0,.95,.95,.1,M.top);cyl(g,0,.5,0,.12,.12,1,M.dark);cyl(g,0,.05,0,.5,.5,.1,M.dark);for(const cx of [-1.35,1.35]){box(g,cx,.5,0,.6,.1,.6,M.wood);box(g,cx,.95,0,.6,.7,.1,M.wood);box(g,cx,.25,0,.12,.5,.12,M.dark)}}
 // serving counter (slots for up to 5 customers)
 box(scene,0,.62,4.6,11.4,1.2,1.25,M.wood);box(scene,0,1.28,4.6,11.6,.16,1.35,M.top);obstacles.push([0,4.6,5.8,.675]);
 for(let i=0;i<5;i++){const x=(i-2)*2.1;cyl(scene,x,1.4,4.6,.34,.34,.06,M.white)}
@@ -1312,7 +1312,7 @@ function vehTick(dt,t){
    else{const rem=v.px-p.x,sp=Math.min(v.vmax,.7+rem*1.1),s=Math.min(rem,sp*dt);p.x+=s;mv=s>0;if(rem<.02){v.phase='parked';p.x=v.px}}
   }else if(v.phase==='parked'){
    v.pt+=dt;
-   const gone=!c||c.dead,back=c&&c.state==='leaving'&&Math.hypot(c.rig.g.position.x-v.dx,c.rig.g.position.z-v.dz)<.5;
+   const gone=!c||c.dead,back=c&&c.state==='leaving'&&(!c.cs||c.leaveT>1)&&Math.hypot(c.rig.g.position.x-v.dx,c.rig.g.position.z-v.dz)<.5;
    if((gone||back)&&v.pt>1.1){v.phase='out';v.sp=0;v.st=0}
   }else{
    if(v.boat){
@@ -1631,6 +1631,11 @@ const MODES={duo:{max:2,min:2,label:'Duo · 2 คน'},team:{max:4,min:3,label:'
 const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving'],MOODS=['','😋','😠'];
 const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[],peels:[],bots:[],nextPeel:1,level:'city',weather:'clear',diff:'normal',plates:{clean:10,dirty:0,eat:[]}};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
+/* ส่งถึงที่: ลูกค้าบางคนรอรับอาหารที่รถ/เรือ/อูฐ — เชฟเดินอ้อมเคาน์เตอร์ออกไปส่งได้ถึงขอบลาน (ฝั่งขวากล้องเห็นน้อยลงเลยหดเข้ามา) */
+const HOWE={car:'🚗',jeep:'🚙',pickup:'🛻',tractor:'🚜',camel:'🐪',boat:'⛵',skiff:'🛶'};
+const CS={p:.45,bonus:12,patx:1.25};
+const ZOUTS={beach:15,sea:13};
+function zOut(x){return (ZOUTS[G.level]||12.9)-Math.max(0,x-3)*.6}
 const prof={name:''};
 /* ================= ACCOUNT / AGE GATE (Supabase Auth REST) ================= */
 const MIN_AGE=7,CONSENT_AGE=13;
@@ -2038,7 +2043,7 @@ function snapshot(){
  return {t:'s',g:[G.score,G.served,G.lost,G.resolved,G.total],
   c:G.chefs.map(ch=>ch.gone?0:[rd(ch.fx?ch.fx.lx:ch.root.position.x),rd(ch.fx?ch.fx.lz:ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
    ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0,ch.peel?1:0,ch.sauce|0,ch.bi|0]),
-  q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0),c.how|0]),
+  q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0),c.how|0,c.cs?1:0]),
   b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],k:G.peels.map(q=>[q.id,q.x,q.z]),sb:G.bots.map(b=>b.avail?1:0),e:G.evts}
 }
 function netTick(dt){
@@ -2051,9 +2056,9 @@ function applySnap(m){
  [G.score,G.served,G.lost,G.resolved,G.total]=m.g;if(m.p){G.plates.clean=m.p[0];G.plates.dirty=m.p[1]}hud();
  const seen=new Set();
  for(const q of m.q){
-  const [id,di,slot,x,z,si,pat,max,ci,mi,lt,hw]=q;seen.add(id);
+  const [id,di,slot,x,z,si,pat,max,ci,mi,lt,hw,csf]=q;seen.add(id);
   let c=G.customers.find(c=>c.id===id);
-  if(!c){c=newCustomerObj(id,menu[di],slot,slotX(slot),max,hw|0);c.rig.g.position.set(x,custY(z),z);c.lx=x;c.lz=z;c.tx=x;c.tz=z;G.customers.push(c)}
+  if(!c){c=newCustomerObj(id,menu[di],slot,slotX(slot),max,hw|0,csf|0);c.rig.g.position.set(x,custY(z),z);c.lx=x;c.lz=z;c.tx=x;c.tz=z;G.customers.push(c)}
   c.tx=x;c.tz=z;c.state=STATES[si];c.patience=pat;c.max=max;c.chef=ci>=0?G.chefs[ci]||null:null;c.mood=MOODS[mi];c.leaveT=lt
  }
  for(const c of G.customers)if(!seen.has(c.id))c.dead=true;
@@ -2259,8 +2264,8 @@ function act(ch,cpos){
 function serveDish(ch){
  const c=ch.order;if(!c||c.state!=='waiting'){dropOrder(ch,'ลูกค้าไม่อยู่แล้ว');return}
  c.state='leaving';c.mood=MOODS[1];c.chef=null;ch.order=null;ch.stage='idle';ch.served++;G.plates.eat.push(5);ch.battery=Math.max(0,ch.battery-4);
- const bonus=Math.round(10*c.patience/c.max);G.score+=20+bonus;G.served++;G.resolved++;
- say(ch,`✅ เสิร์ฟสำเร็จ +${20+bonus}`);hud();checkEnd()
+ const bonus=Math.round(10*c.patience/c.max)+(c.cs?CS.bonus:0);G.score+=20+bonus;G.served++;G.resolved++;
+ say(ch,`✅ ${c.cs?'ส่งถึงที่':'เสิร์ฟ'}สำเร็จ +${20+bonus}`);hud();checkEnd()
 }
 function timeoutCustomer(c){
  c.state='leaving';c.mood=MOODS[2];G.lost++;G.resolved++;G.score=Math.max(0,G.score-10);
@@ -2271,33 +2276,35 @@ function checkEnd(){if(G.resolved>=G.total&&!G.ending){G.ending=true;G.endT=1.6}
 
 /* ================= CUSTOMERS ================= */
 function slotX(s){return (s-(G.maxConc-1)/2)*2.1}
-function newCustomerObj(id,dish,slot,x,max,how=0){
+function newCustomerObj(id,dish,slot,x,max,how=0,cs=0){
  const rig=makeCustomer();rig.g.scale.setScalar(.05);rig.g.rotation.y=Math.PI;scene.add(rig.g);
  const el=document.createElement('div');el.className='tg';el.style.visibility='hidden';
  el.innerHTML='<div class="in"><div class="cb"><span class="em"></span><i class="cd"></i></div><div class="pbar"><b></b></div></div>';tagsEl.appendChild(el);
  const c={id,dish,rig,slot,x,how:how|0,veh:null,state:'arriving',patience:max,max,chef:null,mood:'',el,em:el.querySelector('.em'),cd:el.querySelector('.cd'),bar:el.querySelector('.pbar'),barb:el.querySelector('.pbar b'),leaveT:0,_e:'',lx:x,lz:ZF-.3,tx:x,tz:ZF-.3,walk:0,hd:Math.PI};
- c.veh=makeVeh(c);if(c.veh){c.lx=c.tx=c.veh.dx;c.lz=c.tz=c.veh.dz}
+ c.veh=makeVeh(c);c.cs=(cs&&c.veh)?1:0;if(c.veh){c.lx=c.tx=c.veh.dx;c.lz=c.tz=c.veh.dz}if(c.cs)c.x=c.veh.dx;
  return c
 }
 function spawnCustomer(){
  const used=new Set(G.customers.filter(c=>c.state!=='leaving').map(c=>c.slot));let slot=-1;
  for(let s=0;s<G.maxConc;s++)if(!used.has(s)){slot=s;break}
  if(slot<0)return false;
- const D=DIFFS[G.diff],dish=menu[Math.floor(Math.random()*menu.length)],x=slotX(slot),max=Math.max(44*D.pat,(dish.patience-G.spawned*1.6)*D.pat);
- const c=newCustomerObj(G.nextId++,dish,slot,x,max,pickHow());c.rig.g.position.set(c.tx,custY(c.tz),c.tz);G.customers.push(c);G.spawned++;return true
+ const D=DIFFS[G.diff],dish=menu[Math.floor(Math.random()*menu.length)],x=slotX(slot),how=pickHow(),cs=how>0&&Math.random()<CS.p?1:0,max=Math.max(44*D.pat,(dish.patience-G.spawned*1.6)*D.pat)*(cs?CS.patx:1);
+ const c=newCustomerObj(G.nextId++,dish,slot,x,max,how,cs);c.rig.g.position.set(c.tx,custY(c.tz),c.tz);G.customers.push(c);G.spawned++;return true
 }
+function csHint(){try{const k='rcCsHint',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>{if(G.active)toastAll('🚗🐪⛵ ลูกค้าบางคนรอรับอาหารที่พาหนะ · ถืออาหารเดินออกไปส่ง!')},900)}}catch(e){}}
+function svSpot(c){if(c.cs&&c.veh){const b=c.veh.boat;return {x:c.veh.dx,z:c.veh.dz-(b?1.5:.7),r:b?2.6:2.0}}return {x:c.x,z:SERVE_Z,r:0}}
 function purgeCustomers(){for(const c of G.customers)if(c.dead){scene.remove(c.rig.g);c.el.remove();if(c.veh)c.veh.cust=null}G.customers=G.customers.filter(c=>!c.dead)}
 function hostCustomers(dt){
  const active=G.customers.filter(c=>c.state!=='leaving').length;
  if(G.spawned<G.total&&active<G.maxConc){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=DIFFS[G.diff].gap[0]+Math.random()*DIFFS[G.diff].gap[1]}}
  for(const c of G.customers){
   const p=c.rig.g.position;
-  if(c.state==='arriving'){if(!custReady(c))continue;const dx=c.x-p.x,dz=CUST_Z-p.z,l=Math.hypot(dx,dz),sp=Math.min(l,dt*2.4);if(l>.03){p.x+=dx/l*sp;p.z+=dz/l*sp}else c.state='waiting'}
+  if(c.state==='arriving'){if(!custReady(c))continue;if(c.cs){c.state='waiting';csHint();continue}const dx=c.x-p.x,dz=CUST_Z-p.z,l=Math.hypot(dx,dz),sp=Math.min(l,dt*2.4);if(l>.03){p.x+=dx/l*sp;p.z+=dz/l*sp}else c.state='waiting'}
   else if(c.state==='waiting'){c.patience-=dt;if(c.patience<=0){c.patience=0;timeoutCustomer(c)}}
   else{
    const side=c.x>=0?1:-1,tx=c.veh?c.veh.dx:c.x+side*2.4,tz=c.veh?c.veh.dz:ZF-.2,dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz);
    if(l>.15){const sp=Math.min(l,dt*2.8);p.x+=dx/l*sp;p.z+=dz/l*sp}
-   else{c.leaveT+=dt;if(c.leaveT>.35)c.dead=true}
+   else{c.leaveT+=dt;if(c.leaveT>(c.cs?1.3:.35))c.dead=true}
   }
  }
  purgeCustomers()
@@ -2309,15 +2316,15 @@ function visCustomers(dt){
   const mv=Math.hypot(p.x-c.lx,p.z-c.lz)>.002;if(mv)c.hd=Math.atan2(p.x-c.lx,p.z-c.lz);c.lx=p.x;c.lz=p.z;c.walk+=dt*12;p.y=custY(p.z);g.visible=custReady(c)||c.state==='leaving';
   const s=mv?Math.sin(c.walk)*.45:0;c.rig.legs[0].rotation.x=s;c.rig.legs[1].rotation.x=-s;
   if(c.state==='arriving'){g.scale.setScalar(Math.min(1,g.scale.x+dt*2.5));g.rotation.y=mv?c.hd:Math.PI}
-  else{g.rotation.y=c.state==='leaving'&&mv?c.hd:0;g.scale.setScalar(c.state==='leaving'?Math.max(.01,1-(c.leaveT||0)*3):1)}
+  else{g.rotation.y=c.state==='leaving'&&mv?c.hd:0;g.scale.setScalar(c.state==='leaving'?Math.max(.01,1-Math.max(0,(c.leaveT||0)-(c.cs?1:0))*3):1)}
  }
 }
 function updateCustTags(){
  for(const c of G.customers){
-  const show=c.state==='waiting'||(c.state==='leaving'&&!(c.leaveT>0));
+  const show=c.state==='waiting'||(c.state==='leaving'&&(c.cs?c.leaveT<1:!(c.leaveT>0)));
   c.el.style.visibility=show?'visible':'hidden';if(!show)continue;
   place(c.el,c.rig.g.position.x,2.95,c.rig.g.position.z);
-  const e=c.state==='leaving'?c.mood:c.dish.emoji;if(c._e!==e){c.em.textContent=e;c._e=e}
+  const e=c.state==='leaving'?c.mood:(c.cs&&c.veh?HOWE[c.veh.kind]+c.dish.emoji:c.dish.emoji);if(c._e!==e){c.em.textContent=e;c._e=e}
   const r=c.patience/c.max;c.barb.style.width=(r*100).toFixed(0)+'%';c.bar.className='pbar'+(r<.25?' low':r<.5?' mid':'');
   c.cd.style.background=c.chef?c.chef.hex:'transparent';c.cd.style.display=c.chef?'block':'none';
   c.bar.style.display=c.state==='leaving'?'none':'block'
@@ -2328,10 +2335,10 @@ function updateCustTags(){
 function blocked(x,z){for(const[ox,oz,hw,hd] of obstacles)if(Math.abs(x-ox)<hw+.35&&Math.abs(z-oz)<hd+.35)return true;return false}
 function stationsFor(ch){
  const l=stations.slice();
- if(ch.stage==='dish'&&ch.order&&ch.order.state==='waiting')l.push({type:'serve',x:ch.order.x,z:SERVE_Z,top:2.3,name:'เสิร์ฟลูกค้า',emoji:'🍽️'});
+ if(ch.stage==='dish'&&ch.order&&ch.order.state==='waiting'){const o=ch.order,sp=svSpot(o);l.push({type:'serve',x:sp.x,z:sp.z,top:2.3,name:o.cs&&o.veh?'ส่งถึงที่ '+HOWE[o.veh.kind]:'เสิร์ฟลูกค้า',emoji:'🍽️',r:sp.r})}
  return l
 }
-function calcNear(ch){ch.near=null;let min=2.3;const r=ch.root.position;for(const s of stationsFor(ch)){const d=Math.hypot(r.x-s.x,r.z-s.z);if(d<min){min=d;ch.near=s}}}
+function calcNear(ch){ch.near=null;let min=9;const r=ch.root.position;for(const s of stationsFor(ch)){const d=Math.hypot(r.x-s.x,r.z-s.z);if(d<(s.r||2.3)&&d<min){min=d;ch.near=s}}}
 function moveChef(ch,dt,inp,sim){
  ch.moving=false;ch.running=false;
  if(ch.mg){if(ch.mg.type!=='wash'||!(inp.sx||inp.sy)||!sim)return;releaseStation(ch)}
@@ -2339,7 +2346,7 @@ function moveChef(ch,dt,inp,sim){
  const r=ch.root;let dx=inp.sx*FR-inp.sy*FS,dz=-inp.sx*FS-inp.sy*FR;const l=Math.hypot(dx,dz);if(!l)return;dx/=l;dz/=l;
  const running=inp.run&&ch.battery>0;if(running&&sim)ch.battery=Math.max(0,ch.battery-2.2*dt);
  const speed=(running?6.2:4.1)*(ch.battery<=0?.55:1)*Math.max(.4,inp.mag);
- const nx=clamp(r.position.x+dx*speed*dt,-10.6,10.6),nz=clamp(r.position.z+dz*speed*dt,-8.3,3.7);
+ const nx=clamp(r.position.x+dx*speed*dt,-10.6,10.6),nz=clamp(r.position.z+dz*speed*dt,-8.3,zOut(nx));
  if(!blocked(nx,r.position.z))r.position.x=nx;if(!blocked(r.position.x,nz))r.position.z=nz;
  r.rotation.y=Math.atan2(dx,dz);ch.moving=true;ch.running=running
 }
@@ -2517,7 +2524,7 @@ function doPeel(ch){       // host เท่านั้น
  if(ch.peelCd>0)return;
  if(G.peels.length>=PEEL_MAX){say(ch,'🍌 เต็มแล้ว',1300);return}
  const r=ch.root.position,yaw=ch.root.rotation.y;
- let x=clamp(r.x+Math.sin(yaw)*.95,-10.6,10.6),z=clamp(r.z+Math.cos(yaw)*.95,-8.3,3.7);
+ let x=clamp(r.x+Math.sin(yaw)*.95,-10.6,10.6),z=clamp(r.z+Math.cos(yaw)*.95,-8.3,zOut(x));
  if(blocked(x,z)){x=r.x;z=r.z}
  for(const q of G.peels)if(Math.hypot(q.x-x,q.z-z)<1.0){say(ch,'🍌 มีแล้วตรงนี้',1100);return}
  ch.peel=0;ch.peelCd=PEEL_CD;peelAdd(G.nextPeel++,rd(x),rd(z),ch.i)
@@ -2538,7 +2545,7 @@ function hostPeels(dt){
 function doSlip(ch,p){
  releaseStation(ch);if(ch.order)ch.stage='claimed';                 // จาน/วัตถุดิบในมือหล่น ต้องเริ่มใหม่
  const yaw=ch.root.rotation.y,dx=Math.sin(yaw),dz=Math.cos(yaw);let lx=ch.root.position.x,lz=ch.root.position.z;
- for(let k=0;k<14;k++){const nx=clamp(lx+dx*.22,-10.6,10.6),nz=clamp(lz+dz*.22,-8.3,3.7);if(blocked(nx,nz))break;lx=nx;lz=nz}
+ for(let k=0;k<14;k++){const nx=clamp(lx+dx*.22,-10.6,10.6),nz=clamp(lz+dz*.22,-8.3,zOut(nx));if(blocked(nx,nz))break;lx=nx;lz=nz}
  lx=rd(lx);lz=rd(lz);const px=rd(p.x),pz=rd(p.z),own=p.own;
  peelRemove(p);evt(['slip',ch.i,own,lx,lz,px,pz]);startSlipFx(ch,own,lx,lz,px,pz)
 }
@@ -2801,7 +2808,7 @@ function targetOf(ch){
   case 'claimed':return nearestOf('fridge');
   case 'hasIng':return nearestOf('prep');
   case 'prepped':return nearestOf('stove');
-  case 'dish':return ch.order&&ch.order.state==='waiting'?{x:ch.order.x,z:SERVE_Z,top:2.3}:null;
+  case 'dish':{const o=ch.order;if(!o||o.state!=='waiting')return null;return o.cs&&o.veh?{x:o.veh.dx,z:o.veh.dz,top:2.4}:{x:o.x,z:SERVE_Z,top:2.3}}
  }
  return null
 }
@@ -2810,7 +2817,9 @@ function updateNav(t){
   const tg=(G.active&&ch.local)?targetOf(ch):null;
   if(!tg){ch.nav.beacon.visible=false;ch.nav.pivot.visible=false;continue}
   ch.nav.beacon.visible=true;ch.nav.beacon.position.set(tg.x,tg.top+.5+Math.sin(t*4)*.18,tg.z);
-  const dx=tg.x-ch.root.position.x,dz=tg.z-ch.root.position.z,d=Math.hypot(dx,dz);
+  let wx=tg.x,wz=tg.z;const rp=ch.root.position;
+  if(tg.z>5.8&&rp.z<5.4&&Math.abs(rp.x)<6.9){const sd=tg.x<0?-1:1;wx=sd*7.6;wz=Math.abs(rp.x-wx)>1.6?2.6:6.4}   // ออกจากครัวทางช่องข้างเคาน์เตอร์
+  const dx=wx-rp.x,dz=wz-rp.z,d=Math.hypot(tg.x-rp.x,tg.z-rp.z);
   if(d<3.4)ch.nav.pivot.visible=false;
   else{ch.nav.pivot.visible=true;ch.nav.pivot.position.set(ch.root.position.x,0,ch.root.position.z);ch.nav.pivot.rotation.y=Math.atan2(-dx,-dz)}
  }
@@ -2975,10 +2984,15 @@ function openSetCard(){
  const c=$('setcard');
  c.innerHTML=`<div class="dialog" style="width:min(440px,100%)"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
  <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
- <div class="btns"><button id="setclose">ปิด</button></div></div>`;
- c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard}
+ <div class="btns"><button id="setclose">ปิด</button><button class="ghost" id="setlobby">${net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}</button></div></div>`;
+ c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard;$('setlobby').onclick=e=>lobbyBtn(e.currentTarget)}
 function closeSetCard(){$('setcard').style.display='none'}
-function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t)}
+function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t);lobbyReset()}
+/* ปุ่มกลับ Lobby (หน้า ESC + ตั้งค่าในเกม/มือถือ): กดครั้งแรกถามยืนยัน กดซ้ำถึงออก */
+function lobbyReset(){clearTimeout(lobbyReset.t);for(const id of ['plobby','setlobby']){const b=$(id);if(!b)continue;delete b.dataset.arm;b.classList.remove('warn');b.textContent=net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}}
+function lobbyBtn(b){
+ if(!b.dataset.arm){b.dataset.arm=1;b.textContent=net.role?'⚠️ กดอีกครั้งเพื่อออกจากห้อง':'⚠️ กดอีกครั้งเพื่อกลับ Lobby';b.classList.add('warn');clearTimeout(lobbyReset.t);lobbyReset.t=setTimeout(lobbyReset,4000);return}
+ lobbyReset();closeSetCard();$('pausecard').style.display='none';showMenu()}
 function restartGame(){if(!G.lastCfg||G.online)return;closeSetCard();startGame(Object.assign({},G.lastCfg))}
 
 /* ---------- Lobby (หน้าหลัก) — แบบเกมมือถือ ---------- */
@@ -3275,7 +3289,7 @@ function frame(now){
  if(G.active){
   if(G.host){if(play)hostSim(dt);netTick(dt)}else guestStep(dt);
   for(const ch of G.chefs)if(!ch.gone)animChef(ch,dt,T);
-  visCustomers(dt);vehTick(play?dt:0,now/1000);peelVis(dt,T);sauceVis(dt);applyFx(dt,T);updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
+  visCustomers(dt);for(const ch of G.chefs)ch.root.position.y=custY(ch.root.position.z);vehTick(play?dt:0,now/1000);peelVis(dt,T);sauceVis(dt);applyFx(dt,T);updateNav(T);updateChefTags();updateCustTags();updatePlateViz()
  }
  updateCars(dt);if(!G.paused)updateXmas(dt,now/1000);
  weatherStep(dt);if(BEACH.group.visible)updateBeach(dt,now/1000);stageTick(dt,now/1000);wxDraw(dt);ambTick();
@@ -3312,6 +3326,7 @@ $('btnMusic').onclick=e=>{e.stopPropagation();musicToggle()};
 $('btnGfx').title='ตั้งค่ากราฟิก';
 $('btnGfx').onclick=e=>{e.stopPropagation();if(G.active&&!G.online&&!G.paused)setPaused(true);openSetCard()};
 $('psettings').onclick=()=>openSetCard();
+$('plobby').onclick=e=>lobbyBtn(e.currentTarget);
 $('prestart').onclick=()=>{const b=$('prestart');
  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='⚠️ กดอีกครั้งเพื่อเริ่มด่านใหม่';b.classList.add('warn');clearTimeout(rsReset.t);rsReset.t=setTimeout(rsReset,4000);return}
  rsReset();restartGame()};
@@ -3389,7 +3404,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
 </script>
 </body>
 </html>
