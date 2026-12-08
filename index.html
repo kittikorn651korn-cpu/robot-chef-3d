@@ -466,8 +466,7 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
   <div class="brand"><b>🤖 ROBOT CHEF 3D</b><small id="brandsub">TEAM KITCHEN</small></div>
   <div class="right">
    <div class="stats"><div>⭐ <span id="score">0</span></div><div>🍽️ <span id="served">0/0</span></div><div>😠 <span id="lost">0</span></div></div>
-   <button class="pbtn on" id="btnGfx" title="คุณภาพภาพ">🖼️</button>
-   <button class="pbtn on" id="btnMusic" title="เพลงพื้นหลัง">🎵</button>
+   <button class="pbtn on" id="btnGfx" title="ตั้งค่า" aria-label="ตั้งค่า">⚙️</button>
    <button class="pbtn" id="btnPause">⏸</button>
   </div>
  </div>
@@ -3000,8 +2999,11 @@ function openSetCard(){
  const c=$('setcard');
  c.innerHTML=`<div class="dialog" style="width:min(440px,100%)"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
  <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
- <div class="btns"><button id="setclose">ปิด</button><button class="ghost" id="setlobby">${net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}</button></div></div>`;
- c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard;$('setlobby').onclick=e=>lobbyBtn(e.currentTarget)}
+ <div class="setsec">🎵 เสียงเพลง</div>
+ <div class="musicrow"><button id="gmusic"></button><input type="range" id="gvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ <div class="btns" style="margin-top:14px"><button id="setclose">ปิด</button><button class="ghost" id="setlobby">${net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}</button></div></div>`;
+ c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard;$('setlobby').onclick=e=>lobbyBtn(e.currentTarget);
+ $('gmusic').onclick=()=>musicToggle();$('gvol').value=Math.round(music.vol*100);$('gvol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
 function closeSetCard(){$('setcard').style.display='none'}
 function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t);lobbyReset()}
 /* ปุ่มกลับ Lobby (หน้า ESC + ตั้งค่าในเกม/มือถือ): กดครั้งแรกถามยืนยัน กดซ้ำถึงออก */
@@ -3324,7 +3326,7 @@ try{localStorage.removeItem('rc_bgm_name');indexedDB.deleteDatabase('rc_music_db
 try{const q=JSON.parse(localStorage.getItem('rc_music')||'{}');if(typeof q.on==='boolean')music.on=q.on;if(typeof q.vol==='number')music.vol=clamp(q.vol,0,1)}catch(e){}
 const saveMusic=()=>{try{localStorage.setItem('rc_music',JSON.stringify({on:music.on,vol:music.vol}))}catch(e){}};
 function musicLabels(){
- const b=$('btnMusic');if(b){b.textContent=music.on?'🎵':'🔇';b.title=music.on?'ปิดเพลง':'เปิดเพลง'}
+ const gm=$('gmusic');if(gm)gm.textContent=music.on?'🎵 เพลง: เปิด':'🔇 เพลง: ปิด'
  const h=$('hmusic');if(h){h.classList.toggle('off',!music.on);h.title=music.on?'ปิดเพลง':'เปิดเพลง'}
  const sm=$('smusic');if(sm)sm.textContent=music.on?'🎵 เพลง: เปิด':'🔇 เพลง: ปิด'
 }
@@ -3338,8 +3340,6 @@ function musicVolume(v){music.vol=clamp(v,0,1);saveMusic();musicApply()}
 function musicKick(){if(music.started)return;music.started=true;musicInit();sfxInit()}
 for(const ev of ['pointerdown','keydown','touchstart'])addEventListener(ev,musicKick,{capture:true,once:true,passive:true});
 document.addEventListener('visibilitychange',musicApply);
-$('btnMusic').onclick=e=>{e.stopPropagation();musicToggle()};
-$('btnGfx').title='ตั้งค่ากราฟิก';
 $('btnGfx').onclick=e=>{e.stopPropagation();if(G.active&&!G.online&&!G.paused)setPaused(true);openSetCard()};
 $('psettings').onclick=()=>openSetCard();
 $('plobby').onclick=e=>lobbyBtn(e.currentTarget);
