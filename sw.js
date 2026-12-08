@@ -4,7 +4,7 @@
  * - ไม่แตะต้อง Supabase / Stripe / PeerJS signalling / ไฟล์เพลง (ผ่านเน็ตตามปกติ)
  * ทุกครั้งที่แก้เกมแล้ว push ให้เปลี่ยนค่า VERSION ด้านล่าง เพื่อให้แอปที่ติดตั้งไว้รู้ว่ามีเวอร์ชันใหม่
  */
-const VERSION = '2026-12-08.3';
+const VERSION = '2026-12-08.4';
 const CACHE = 'robot-chef-' + VERSION;
 
 // ไฟล์ของเกมเอง (ต้องโหลดได้ครบ ไม่งั้นติดตั้ง service worker ไม่สำเร็จ)

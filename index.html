@@ -202,6 +202,9 @@ body.lobbyOn .hud,body.lobbyOn #tags,body.lobbyOn #touchUI,body.touch.lobbyOn #t
 .lb-ring .av{width:100%;height:100%;font-size:clamp(26px,5.5vh,40px);border:0;box-shadow:inset 0 0 0 3px #fff}
 .lb-crown{position:absolute;left:50%;top:-19px;transform:translateX(-50%) rotate(-10deg);font-size:22px;filter:drop-shadow(0 2px 0 #0008);z-index:3}
 .lb-pill{margin-left:-26px;padding:6px 20px 6px 34px;min-width:clamp(130px,19vw,230px);border-radius:0 999px 999px 0;background:linear-gradient(90deg,#141233,#1c2358);border:2px solid #34419b;border-left:0;box-shadow:0 4px 0 #0007}
+.lb-player{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lb-player:hover .lb-pill{filter:brightness(1.18)}.lb-player:active{transform:translateY(2px)}
+.lb-player:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:999px}
 .lb-pill .rk{font-size:11px;font-weight:800;color:#ffd24a}.lb-pill .rk i{font-style:normal;color:#fff}
 .lb-pill .lbn{font-size:clamp(15px,2.5vh,21px);font-style:italic;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw;text-shadow:0 2px 0 #0008}
 /* เหรียญ + ตั้งค่า (บนขวา) */
@@ -424,6 +427,24 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
 .wal{border-radius:999px;color:var(--gold)}
 .hubhead{border-radius:20px}
 .stats3 div{border-radius:14px}
+/* อันดับ: 1 ตาราง / 1 สถิติ */
+.rkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0;text-align:left}
+.rkcard{background:var(--card);border:2px solid #2e3984;border-radius:16px;padding:10px 10px 8px;min-width:0}
+.rkcard h2{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;color:#f2f5ff}
+.rkcard .rkhint{margin:1px 0 6px;font-size:11px;color:#9fabe2;line-height:1.4}
+.rkt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.rkt th{font-size:10px;font-weight:700;color:#9fabe2;text-align:left;padding:2px 6px;border-bottom:1px solid #2e3984}
+.rkt th:first-child,.rkt td:first-child{width:36px;text-align:center}
+.rkt th:last-child,.rkt td:last-child{width:92px;text-align:right}
+.rkt td{padding:5px 6px;border-bottom:1px solid #ffffff12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2f5ff}
+.rkt td.v{font-weight:800;color:var(--gold)}.rkt td.v small{display:block;font-size:10px;font-weight:600;color:#9fabe2}
+.rkt td.m{font-size:17px;line-height:1}
+.rkt tr.me td{background:#2f3b2c}.rkt tr.me td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.rkt tr.me em{font-style:normal;font-size:11px;color:var(--mint)}
+.rkt tr.gap td{padding:0 6px;text-align:center;color:#6f7bb8;border-bottom:0;line-height:1}
+.rkt td.empty{text-align:center;color:#9fabe2;padding:14px 6px;white-space:normal}
+.rkme{margin:6px 2px 0;font-size:11px;color:#9fabe2}
+@media (orientation:landscape) and (max-height:520px){.rkt td{padding:3px 6px}.rkt td.m{font-size:15px}.rkgrid{gap:8px;margin:8px 0}}
 .day.now{border-color:var(--gold);background:linear-gradient(180deg,#3a3f2a,var(--card))}.day.done{border-color:var(--mint)}
 .lvr{border-left:6px solid #2e3984;border-radius:12px}.lvr.got{border-left-color:var(--mint)}.lvr.next{border-left-color:var(--gold);background:linear-gradient(90deg,#3a3f2a,var(--card))}
 .bpc.go{background:#14403a;border-color:var(--mint)}
@@ -3038,11 +3059,11 @@ function showMenu(msg){
  homeReset();const ov=$('overlay');ov.style.display='grid';
  const xmas=LEVELS.snow.open(),xi=xpInfo(wallet.xp),L=xi.L,rk=rankOf(L),sk=skinById(wallet.skin),b=bpState&&bpState.rewards?bpState:null,bu=b?bpUnclaimed(b):0;
  const tabs=[['hshop','🛒','ร้านค้า',''],
-  ['hprofile',`<span class="skin" style="background:linear-gradient(135deg,${sk.sw[0]} 50%,${sk.sw[1]} 50%)">🤖</span>`,'โปรไฟล์',''],
+  ['hrank','🏆','อันดับ',''],
   ['hlevel','⭐','เลเวล',''],
   ['hdaily','🎁','รายวัน',wallet.daily_ready?'!':'']];
  ov.innerHTML=`<div class="lobby">
- <div class="lb-player"><div class="lb-ring" style="--p:${xi.max?100:xi.pct}">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
+ <div class="lb-player" id="hprofile" role="button" tabindex="0" aria-label="โปรไฟล์ของฉัน"><div class="lb-ring"style="--p:${xi.max?100:xi.pct}">${L>=10?'<span class="lb-crown">👑</span>':''}${avatarHTML()}</div>
   <div class="lb-pill"><div class="rk"><i>${rk[2]}</i> ${rk[1]}</div><div class="lbn">${esc(prof.name)}</div></div></div>
  <div class="lb-ribs">
   ${PWA.upd?'<div class="lb-rib">🔄 <b>มีเวอร์ชันใหม่แล้ว</b> · <a href="#" id="hreload" style="color:#9fd3ff">โหลดใหม่เลย</a></div>':''}
@@ -3077,6 +3098,8 @@ function showMenu(msg){
  $('hdaily').onclick=()=>syncBalance().then(()=>showRewards('daily'));
  $('hlevel').onclick=()=>syncBalance().then(()=>showRewards('level'));
  $('hprofile').onclick=()=>syncBalance().then(()=>showProfile());
+ $('hprofile').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();syncBalance().then(()=>showProfile())}};
+ $('hrank').onclick=()=>showRank();
  $('hshop').onclick=()=>syncBalance().then(()=>showShop())
 }
 
@@ -3112,6 +3135,45 @@ function showProfile(){
  <div class="sub">กำลังใช้: ${esc(skinById(wallet.skin).name)} · ${COIN} ${wallet.coins} · 🍬 ${wallet.candy}</div>
  <div class="btns" style="margin-top:14px"><button id="pshop">🛒 เปลี่ยนชุด</button><button class="ghost" id="pback2">← กลับ Lobby</button></div></div>`;
  $('pshop').onclick=()=>showShop();$('pback2').onclick=()=>showMenu()
+}
+
+/* ---------- อันดับ: 1 ตาราง / 1 สถิติ (ข้อมูลจากเซิร์ฟเวอร์: ชื่อเล่น + ค่าสถิติเท่านั้น) ---------- */
+const nfmt=v=>(Number(v)||0).toLocaleString('en-US');
+const RKSTATS=[   // [key, icon, title, column header, value formatter, hint when the player has no rank yet]
+ ['xp','⭐','เลเวล','XP',(v)=>`Lv ${lvOf(v)}<small>${nfmt(v)} XP</small>`,'เล่นเกมเพื่อสะสม XP'],
+ ['games','🎮','เกมที่เล่น','เกม',v=>nfmt(v),'เล่นเกมแรกของคุณเลย'],
+ ['wins','🏆','ผ่านด่าน','ด่าน',v=>nfmt(v),'ผ่านด่านเพื่อขึ้นอันดับ'],
+ ['winrate','📈','อัตราผ่านด่าน','%',v=>v+'%','ต้องเล่นอย่างน้อย 5 เกมถึงจะมีอันดับ'],
+ ['served','🍽️','จานที่เสิร์ฟ','จาน',v=>nfmt(v),'เสิร์ฟอาหารเพื่อขึ้นอันดับ'],
+ ['washed','🧽','จานที่ล้าง','จาน',v=>nfmt(v),'ล้างจานเพื่อขึ้นอันดับ'],
+ ['streak','🔥','เข้าเล่นต่อเนื่อง','วัน',v=>nfmt(v),'รับรางวัลรายวันต่อเนื่องเพื่อสะสมวัน']];
+const rkMedal=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':String(r);
+function rkCard(def,d){
+ const [k,ic,title,col,fmt,hint]=def,top=d&&Array.isArray(d.top)?d.top:[],me=d&&d.me&&typeof d.me==='object'?d.me:null;
+ const row=(r,name,v,mine)=>{r=Number(r)||0;v=Number(v)||0;
+  return `<tr class="${mine?'me':''}"><td class="m">${rkMedal(r)}</td><td>${esc(name)}${mine?' <em>(คุณ)</em>':''}</td><td class="v">${fmt(v)}</td></tr>`};
+ let rows=top.map(x=>x.me===true?row(x.r,prof.name,x.v,true):row(x.r,String(x.n==null?'ผู้เล่น':x.n),x.v,false)).join('');
+ if(!rows)rows='<tr><td class="empty" colspan="3">ยังไม่มีใครติดอันดับ</td></tr>';
+ const inTop=top.some(x=>x.me===true);
+ if(me&&!inTop)rows+=`<tr class="gap"><td colspan="3">⋮</td></tr>`+row(me.r,prof.name,me.v,true);
+ const foot=me?'':`<p class="rkme">คุณยังไม่มีอันดับ · ${hint}</p>`;
+ return `<section class="rkcard" data-k="${k}"><h2><span aria-hidden="true">${ic}</span>${title}</h2>
+  <div class="rkhint">${d&&d.n?`ผู้เล่นที่ติดอันดับ ${nfmt(d.n)} คน`:'ยังไม่มีข้อมูล'}${k==='winrate'?' · ต้องเล่นอย่างน้อย 5 เกม':''}</div>
+  <table class="rkt" aria-label="ตารางอันดับ ${title}"><thead><tr><th>#</th><th>ผู้เล่น</th><th>${col}</th></tr></thead><tbody>${rows}</tbody></table>${foot}</section>`
+}
+let rkSeq=0;
+async function showRank(){
+ const ov=$('overlay');ov.style.display='grid';const my=++rkSeq;
+ const shell=inner=>{ov.innerHTML=`<div class="dialog wide" id="rkdlg"><div class="emoji">🏆</div><h1>อันดับผู้เล่น</h1><div class="sub">Top 10 ของแต่ละสถิติ · ตารางละ 1 สถิติ</div>${inner}<div class="btns"><button class="ghost" id="rkback">← กลับ Lobby</button></div></div>`;$('rkback').onclick=()=>{rkSeq++;showMenu()}};
+ shell('<p class="note" id="rkbody" style="margin:18px 0">กำลังโหลดอันดับ…</p>');
+ const j=await api('leaderboard');
+ if(my!==rkSeq||!$('rkdlg'))return;   // the player left this screen while loading
+ if(!j||!j.ok||!j.lb||typeof j.lb!=='object'){
+  const why=!j?'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้':j.error==='unauthorized'?'กรุณาเข้าสู่ระบบใหม่':'โหลดอันดับไม่สำเร็จ';
+  shell(`<p class="err" id="rkbody" style="margin:16px 0">${why}</p><div class="btns" style="margin-bottom:10px"><button id="rkretry">🔄 ลองใหม่</button></div>`);
+  $('rkretry').onclick=()=>showRank();return}
+ shell(`<div class="rkgrid" id="rkbody">${RKSTATS.map(def=>rkCard(def,j.lb[def[0]])).join('')}</div>
+  <p class="note">แสดงเฉพาะชื่อเล่นและค่าสถิติ · ผู้เล่นอายุต่ำกว่า 13 ปีจะแสดงเป็น “ผู้เล่น ####”<br>นับเฉพาะผู้ที่มีสถิตินั้นมากกว่า 0</p>`)
 }
 
 /* ---------- รางวัลรายวัน + เลเวล ---------- */
