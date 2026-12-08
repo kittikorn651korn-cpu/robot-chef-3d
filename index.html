@@ -676,9 +676,10 @@ for(const tx of [-9.9,9.9]){obstacles.push([tx,7.4,1.7,1.0]);const g=new THREE.G
 box(scene,0,.62,4.6,11.4,1.2,1.25,M.wood);box(scene,0,1.28,4.6,11.6,.16,1.35,M.top);obstacles.push([0,4.6,5.8,.675]);
 for(let i=0;i<5;i++){const x=(i-2)*2.1;cyl(scene,x,1.4,4.6,.34,.34,.06,M.white)}
 // central island
-box(scene,0,.55,-1.4,5.6,1.05,2.2,M.wood);box(scene,0,1.12,-1.4,5.8,.18,2.4,M.top);obstacles.push([0,-1.4,2.8,1.1]);
-for(const x of [-2.5,2.5])for(const z of [-2.2,-.6])box(scene,x,.28,z,.16,.55,.16,M.dark);
-cyl(scene,-1.6,1.4,-1.4,.3,.26,.4,M.steel);cyl(scene,-.8,1.36,-1.2,.2,.2,.3,M.gold);cyl(scene,1.2,1.34,-1.5,.35,.35,.26,M.white);sphere(scene,1.2,1.52,-1.5,.2,M.red);
+const isl=new THREE.Group();isl.position.set(0,0,-1.4);scene.add(isl);const islOb=[0,-1.4,2.8,1.1];obstacles.push(islOb);
+box(isl,0,.55,0,5.6,1.05,2.2,M.wood);box(isl,0,1.12,0,5.8,.18,2.4,M.top);
+for(const x of [-2.5,2.5])for(const z of [-.8,.8])box(isl,x,.28,z,.16,.55,.16,M.dark);
+cyl(isl,-1.6,1.4,0,.3,.26,.4,M.steel);cyl(isl,-.8,1.36,.2,.2,.2,.3,M.gold);cyl(isl,1.2,1.34,-.1,.35,.35,.26,M.white);sphere(isl,1.2,1.52,-.1,.2,M.red);
 
 /* ---------- city around the kitchen ---------- */
 const GY=-.41;
@@ -924,7 +925,7 @@ function pickWeather(level,want){const L=LEVELS[level]||LEVELS.city;if(want&&wan
 function applyScene(level,wid){
  const L=LEVELS[level]||LEVELS.city;if(!L.weathers.includes(wid))wid=L.weathers[0];
  const W=WEATHERS[wid],snowLv=level==='snow',beach=level==='beach',pal=L.pal,wet=W.wet?.8:1,own=beach||!!MAPS[level],lit=W.lit||0;
- WXS.def=W;WXS.id=wid;WXS.level=level;
+ WXS.def=W;WXS.id=wid;WXS.level=level;placeKitchen(level);
  XMAS.on=snowLv;XMAS.group.visible=snowLv;CITY.group.visible=!own;CITY.walk.visible=!own;BEACH.group.visible=beach;CITY.ground.visible=level!=='sea';
  for(const k in MAPS){const M2=MAPS[k],on=k===level;M2.group.visible=on;if(on){M2.glow.forEach(o=>o.m.emissiveIntensity=o.d+(o.n-o.d)*lit);if(M2.apply)M2.apply(W,wid,lit)}}
  const sky=(wid==='clear'&&L.clearSky)||W.sky;WXS.sky.setHex(sky);scene.background.setHex(sky);scene.fog.color.setHex(sky);
@@ -1001,21 +1002,21 @@ function makeStove(x,z){
  for(const bx of [-.65,.65])for(const bz of [-.42,.42]){cyl(g,bx,1.24,bz,.29,.29,.08,M.dark);cyl(g,bx,1.29,bz,.19,.19,.04,ringMat)}
  const pan=new THREE.Group();pan.position.set(0,1.42,0);g.add(pan);cyl(pan,0,0,0,.43,.43,.15,mat(0x3b4148,.3,.7));const h=box(pan,.62,.01,0,.8,.09,.13,M.dark);h.rotation.z=-.08;
  const flame=new THREE.PointLight(0xff7939,0,5);flame.position.set(0,1.7,0);g.add(flame);
- obstacles.push([x,z,1.33,.86]);
- return addStation({type:'stove',x,z,top:1.9,name:'เตาปรุงอาหาร',emoji:'🍳',flame,ringMat,pan,g,rum:0,boomT:-1,vent:0})
+ const ob=[x,z,1.33,.86];obstacles.push(ob);
+ return addStation({type:'stove',x,z,top:1.9,name:'เตาปรุงอาหาร',emoji:'🍳',flame,ringMat,pan,g,ob,fp:[1.33,.86],rum:0,boomT:-1,vent:0})
 }
 function makeBoard(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,.65,0,2.35,1.25,1.55,M.wood);box(g,0,1.32,0,2.45,.13,1.65,M.top);box(g,-.1,1.42,.05,1.05,.08,.85,mat(0xe6c18b));
  for(let i=0;i<3;i++)box(g,.45+i*.18,1.52,.05,.08,.12,.35,M.green);
- obstacles.push([x,z,1.225,.825]);
- return addStation({type:'prep',x,z,top:1.9,name:'เขียงเตรียมวัตถุดิบ',emoji:'🔪'})
+ const ob=[x,z,1.225,.825];obstacles.push(ob);
+ return addStation({type:'prep',x,z,top:1.9,name:'เขียงเตรียมวัตถุดิบ',emoji:'🔪',g,ob,fp:[1.225,.825]})
 }
 function makeFridge(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,1.45,0,1.5,2.9,1.35,mat(0xd9e7e9,.35));box(g,-.05,1.48,.7,.08,2.6,.06,M.steel);box(g,-.52,1.4,.76,.07,.65,.09,M.steel);box(g,.52,1.4,.76,.07,.65,.09,M.steel);
- obstacles.push([x,z,.75,.675]);
- return addStation({type:'fridge',x,z,top:3.7,name:'ตู้เย็นวัตถุดิบ',emoji:'❄️'})
+ const ob=[x,z,.75,.675];obstacles.push(ob);
+ return addStation({type:'fridge',x,z,top:3.7,name:'ตู้เย็นวัตถุดิบ',emoji:'❄️',g,ob,fp:[.75,.675]})
 }
 const plateGeo=new THREE.CylinderGeometry(.3,.26,.045,20),plateClean=mat(0xf6f8f6,.35),plateDirty=mat(0xb59d7e,.8);
 function makeStack(parent,x,y,z,m){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);const a=[];for(let i=0;i<PLATES;i++){const o=new THREE.Mesh(plateGeo,m);o.position.y=.03+i*.05;o.castShadow=true;o.visible=false;g.add(o);a.push(o)}return a}
@@ -1024,21 +1025,21 @@ function makeSink(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,.62,0,2.2,1.2,1.6,M.wood);box(g,0,1.26,0,2.3,.15,1.7,M.steel);box(g,0,1.34,0,1.1,.08,.8,mat(0x385767,.3,.5));cyl(g,0,1.7,-.55,.07,.07,.65,M.steel);
  const stack=makeStack(g,.78,1.34,.28,plateDirty);
- obstacles.push([x,z,1.15,.85]);
- return addStation({type:'sink',x,z,top:2.4,name:'อ่างล้างจาน',emoji:'🧽',stack})
+ const ob=[x,z,1.15,.85];obstacles.push(ob);
+ return addStation({type:'sink',x,z,top:2.4,name:'อ่างล้างจาน',emoji:'🧽',stack,g,ob,fp:[1.15,.85]})
 }
 function makeCharger(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  box(g,0,.5,0,1.3,1.0,1.1,M.dark);box(g,0,1.03,0,1.4,.1,1.2,M.steel);
  const glow=new THREE.MeshStandardMaterial({color:0x57d9ed,emissive:0x57d9ed,emissiveIntensity:.8,roughness:.3});
  box(g,0,1.3,0,.7,.45,.34,glow);box(g,0,1.3,.2,.5,.3,.04,mat(0xffffff,.3));box(g,0,1.58,0,.2,.1,.2,glow);
- obstacles.push([x,z,.8,.65]);
- return addStation({type:'charger',x,z,top:2.4,name:'แท่นชาร์จแบต',emoji:'🔋'})
+ const ob=[x,z,.8,.65];obstacles.push(ob);
+ return addStation({type:'charger',x,z,top:2.4,name:'แท่นชาร์จแบต',emoji:'🔋',g,ob,fp:[.8,.65]})
 }
 // clean-plate shelf between the fridges (visual only: plates are handed out with the order)
 const shelf=new THREE.Group();shelf.position.set(10.5,0,-3.1);scene.add(shelf);
 box(shelf,0,.5,0,1.3,1.0,1.1,M.wood);box(shelf,0,1.03,0,1.4,.1,1.2,M.top);
-const shelfStack=makeStack(shelf,0,1.08,0,plateClean);obstacles.push([10.5,-3.1,.65,.55]);
+const shelfStack=makeStack(shelf,0,1.08,0,plateClean);const shelfOb=[10.5,-3.1,.65,.55];obstacles.push(shelfOb);
 makeStove(-6.8,-7.3);makeStove(-2.6,-7.3);makeBoard(1.8,-7.3);makeBoard(6.0,-7.3);
 makeFridge(10.4,-5.0);makeFridge(10.4,-1.2);makeSink(-10.3,-3.2);makeSink(-10.3,.9);makeCharger(-10.4,-5.9);makeCharger(10.4,1.5);
 
@@ -1061,8 +1062,8 @@ function makeBananaTable(x,z){
  box(g,0,1.36,0,1.45,.3,.9,mat(0xc9a15c,.8));                                  // ลังไม้
  for(let i=0;i<4;i++){const q=makePeel();q.position.set(-.48+i*.32,1.5,(i%2?.14:-.14));q.rotation.y=i*1.7;q.scale.setScalar(.95);g.add(q)}
  sphere(g,.78,1.32,.42,.13,peelM);sphere(g,.62,1.3,.5,.1,peelM2);               // กล้วยหล่น
- obstacles.push([x,z,1.0,.7]);
- return addStation({type:'banana',x,z,top:2.4,name:'โต๊ะเปลือกกล้วย',emoji:'🍌'})
+ const ob=[x,z,1.0,.7];obstacles.push(ob);
+ return addStation({type:'banana',x,z,top:2.4,name:'โต๊ะเปลือกกล้วย',emoji:'🍌',g,ob,fp:[1.0,.7]})
 }
 makeBananaTable(-6.6,.5);
 /* ---------- ขวดซอส 🍅 (ไว้แกล้งเพื่อน: หยิบจากโต๊ะ → บีบใส่เพื่อน จอเพื่อนเปื้อนซอส) ---------- */
@@ -1082,10 +1083,25 @@ function makeSauceTable(x,z){
  box(g,0,.55,0,1.9,1.1,1.3,M.wood);box(g,0,1.15,0,2.0,.12,1.4,M.top);
  box(g,0,1.24,0,1.75,.06,.75,mat(0xcfd6dc,.5,.4));                          // ถาดวางขวด
  sauceRack.position.set(0,1.27,0);g.add(sauceRack);
- obstacles.push([x,z,1.0,.7]);
- return addStation({type:'sauce',x,z,top:2.6,name:'โต๊ะขวดซอส',emoji:'🍅'})
+ const ob=[x,z,1.0,.7];obstacles.push(ob);
+ return addStation({type:'sauce',x,z,top:2.6,name:'โต๊ะขวดซอส',emoji:'🍅',g,ob,fp:[1.0,.7]})
 }
 makeSauceTable(6.6,.5);
+/* ผังครัวแต่ละแมพไม่เหมือนกัน: [x,z,หมุน(0 / 1=หันหน้าไป +x / -1=หันหน้าไป -x)] เรียงตาม stations[] = เตา×2 เขียง×2 ตู้เย็น×2 อ่าง×2 ที่ชาร์จ×2 โต๊ะกล้วย โต๊ะซอส · ชั้นจาน · ไอส์แลนด์กลาง */
+const KL={
+ city:[[-6.8,-7.3,0],[-2.6,-7.3,0],[1.8,-7.3,0],[6.0,-7.3,0],[10.4,-5.0,0],[10.4,-1.2,0],[-10.3,-3.2,0],[-10.3,0.9,0],[-10.4,-5.9,0],[10.4,1.5,0],[-6.6,0.5,0],[6.6,0.5,0],[10.5,-3.1,0],[0,-1.4,0]],
+ beach:[[6.8,-7.3,0],[2.6,-7.3,0],[-1.8,-7.3,0],[-6.0,-7.3,0],[-10.4,-5.0,0],[-10.4,-1.2,0],[10.3,-3.2,0],[10.3,0.9,0],[10.4,-5.9,0],[-10.4,1.5,0],[6.6,0.5,0],[-6.6,0.5,0],[-10.5,-3.1,0],[0,-2.4,0]],
+ desert:[[-10.5,-6.0,1],[-10.5,-2.6,1],[-5.8,-7.3,0],[-1.8,-7.3,0],[4.2,-7.4,0],[5.9,-7.4,0],[9.0,-7.3,0],[10.55,-3.2,-1],[10.5,0.3,-1],[-10.4,1.2,0],[-6.2,0.2,0],[6.2,0.2,0],[10.5,-5.4,0],[1.2,-2.6,0]],
+ sea:[[-8.6,-7.3,0],[-5.9,-7.3,0],[-2.6,-7.3,0],[-0.05,-7.3,0],[3.6,-7.4,0],[5.2,-7.4,0],[8.6,-7.3,0],[10.5,-1.2,-1],[10.5,-4.2,-1],[-10.4,-5.5,0],[-6.0,1.4,0],[6.0,0.2,0],[10.5,-6.0,0],[-6.0,-2.2,0]],
+ farm:[[-3.6,-3.4,0],[0.1,-3.4,0],[4.2,-3.4,0],[7.2,-3.4,0],[-2.4,-7.4,0],[-0.8,-7.4,0],[-8.4,-7.3,0],[-5.9,-7.3,0],[1.4,-7.4,0],[10.5,-5.2,-1],[9.6,-1.0,-1],[-9.6,-1.0,1],[-10.5,-4.0,0],[0.5,0.2,0]],
+ snow:[[10.5,-5.6,-1],[10.5,-2.2,-1],[-6.8,-7.3,0],[-2.9,-7.3,0],[-10.7,-5.0,1],[-10.7,-3.4,1],[1.8,-7.3,0],[5.8,-7.3,0],[-10.4,-0.6,0],[8.6,-7.4,0],[-6.6,0.5,0],[6.6,0.5,0],[7.8,-1.2,0],[0,-1.4,0]]
+};
+function putAt(g,ob,fp,p){const r=p[2];g.position.x=p[0];g.position.z=p[1];g.rotation.y=r*Math.PI/2;ob[0]=p[0];ob[1]=p[1];ob[2]=r?fp[1]:fp[0];ob[3]=r?fp[0]:fp[1]}
+function placeKitchen(level){
+ const lay=KL[level]||KL.city;
+ stations.forEach((s,i)=>{const p=lay[i];if(!p||!s.g)return;putAt(s.g,s.ob,s.fp,p);s.x=p[0];s.z=p[1]});
+ putAt(shelf,shelfOb,[.65,.55],lay[12]);putAt(isl,islOb,[2.8,1.1],lay[13]);
+}
 
 /* ---------- robot & customer rigs ---------- */
 const SKINS=[
@@ -3404,7 +3420,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
 </script>
 </body>
 </html>
