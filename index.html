@@ -302,6 +302,11 @@ button.lb-pill2{cursor:pointer}button.lb-pill2:active{transform:translateY(2px);
 .aform .btns{position:sticky;bottom:0;z-index:2;padding:14px 0 4px;margin-bottom:-4px;background:linear-gradient(#182a3e00,#182a3e 30%)}
 .aform .ti.l{text-align:left;font-size:15px;letter-spacing:0;font-weight:500}
 .aform label.chk{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.4}.aform .chk input{margin-top:2px;flex:none;width:auto}
+.orline{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#93aabd;font-size:12px}.orline:before,.orline:after{content:"";flex:1;height:1px;background:#ffffff26}
+.dialog button.fbbtn{width:100%;background:linear-gradient(180deg,#3b8cff,#1766d6);border-bottom-color:#0b3f8f;color:#fff}
+.accs{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.accs .acc{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#1d2a63;color:#cdd6ff;border:1px solid #2e3984}.accs .acc.on{color:#9fe3b5}
+.dialog .accs button{font-size:12px;padding:6px 12px;border-radius:999px;border-bottom-width:3px}
 .acc{display:flex;justify-content:space-between;align-items:center;background:#12202f;border:1px solid #3d566c;border-radius:10px;padding:8px 12px;margin:10px 0 4px;font-weight:700}
 .acc a{color:#9fd3ff;font-size:12px;font-weight:500}
 /* touch controls */
@@ -1748,8 +1753,12 @@ function showAuth(tab,msg,keep){
  <div class="aextra" id="aextra"></div>
  <div class="btns"><button type="submit" id="ago">${tab==='signup'?'สมัครสมาชิก':'เข้าสู่ระบบ'}</button></div>
  ${tab==='login'?'<p class="note"><a href="#" id="forgot" style="color:#9fd3ff">ลืมรหัสผ่าน?</a> · <a href="#" id="resendlnk" style="color:#9fd3ff">ไม่ได้รับอีเมลยืนยัน?</a> · <a href="#" id="pastelnk" style="color:#9fd3ff">มีลิงก์จากอีเมลแล้ว?</a></p>':''}
- </form></div>`;
+ </form>
+ <div class="orline"><span>หรือ</span></div>
+ <div class="btns"><button type="button" class="fbbtn" id="afb">ต่อด้วย Facebook</button></div>
+ <p class="note" style="margin:8px 0 0">Facebook ใช้ได้เฉพาะผู้ที่อายุ 13 ปีขึ้นไป · อายุ 7–12 ปีให้สมัครด้วยอีเมลและให้ผู้ปกครองยินยอม</p></div>`;
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showAuth(b.dataset.t));
+ $('afb').onclick=()=>startFacebook(m=>{const e=$('aerr');if(e){e.textContent=m;e.style.color=''}});
  wireEyes(ov);
  const err=(m,ok)=>{const e=$('aerr');e.textContent=m;e.style.color=ok?'#9fe3b5':'';if(m)try{e.scrollIntoView({block:'center'})}catch(_){}};
  const bad=(m,id)=>{err(m);const f=id&&$(id);try{if(f&&f.type!=='checkbox')f.focus()}catch(_){}};
@@ -1782,7 +1791,7 @@ function showAuth(tab,msg,keep){
   go.disabled=true;err('');$('aextra').innerHTML='';
   if(tab==='login'){
    const r=await authReq('/token?grant_type=password',{email,password});
-   if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu();handleReturn()}
+   if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();if(await enterGame())handleReturn()}
    else{
     let m=authErr(r,'login');const c=String((r.j&&r.j.error_code)||'');
     if(c==='email_not_confirmed'||/not confirmed/i.test(String(r.j&&(r.j.msg||r.j.message)||'')))resendBtn();
@@ -1799,7 +1808,7 @@ function showAuth(tab,msg,keep){
   if(age<CONSENT_AGE&&!guard){bad('ผู้เล่นอายุต่ำกว่า 13 ปีต้องให้ผู้ปกครองยินยอม (ติ๊กช่องผู้ปกครองด้านบน)');go.disabled=false;return}
   if(!$('a_ok').checked){bad('กรุณาติ๊กช่อง "ยินยอมให้เก็บอีเมล ชื่อเชฟ และวันเกิด" ก่อนสมัคร');go.disabled=false;return}
   const r=await authReq(withBack('/signup'),{email,password,data:{display_name:name,birth_date:bd,guardian_consent:age<CONSENT_AGE?guard:false}});
-  if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await syncBalance();showMenu()}
+  if(r.ok&&r.j.access_token){authSet(r.j);prof.name=accName();await enterGame()}
   else if(r.ok){
    if(r.j&&Array.isArray(r.j.identities)&&r.j.identities.length===0){showAuth('login','อีเมลนี้เคยสมัครไว้แล้ว — เข้าสู่ระบบด้วยรหัสผ่านเดิม หรือกด "ลืมรหัสผ่าน?" เพื่อตั้งรหัสใหม่',{email,forgot:true});return}
    showAuth('login','สมัครสำเร็จ! เราส่งลิงก์ยืนยันไปที่อีเมลแล้ว (ตรวจสแปมด้วย) เปิดลิงก์แล้วกลับมาเข้าสู่ระบบ',{email,resend:true,ok:true})}
@@ -1845,7 +1854,7 @@ function showReset(token,msg,refresh,expires){
   if(r.ok){
    let u=r.j&&r.j.id?r.j:null;
    if(!u){const g=await authReq('/user',null,token,'GET');if(g.ok&&g.j&&g.j.id)u=g.j}
-   if(u){authSet({access_token:token,refresh_token:refresh||'',expires_in:expires||3600,user:u});prof.name=accName();await syncBalance();showMenu('✅ ตั้งรหัสผ่านใหม่สำเร็จ เข้าสู่ระบบให้แล้ว')}
+   if(u){authSet({access_token:token,refresh_token:refresh||'',expires_in:expires||3600,user:u});prof.name=accName();await enterGame('✅ ตั้งรหัสผ่านใหม่สำเร็จ เข้าสู่ระบบให้แล้ว')}
    else{authClear();showAuth('login','ตั้งรหัสผ่านใหม่สำเร็จ! เข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย',{ok:true})}
   }
   else{$('rgo').disabled=false;err(r.status===401||r.status===403?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่ (กด "ลืมรหัสผ่าน?")':authErr(r))}
@@ -1853,10 +1862,16 @@ function showReset(token,msg,refresh,expires){
 }
 // links from emails come back as  #access_token=...&type=recovery|signup  (or #error_code=otp_expired)
 function parseAuthHash(){
+ const sq=new URLSearchParams(location.search);
+ if(sq.get('error')&&(sq.get('error_code')||sq.get('error_description'))){      // ข้อผิดพลาดจาก OAuth บางแบบกลับมาทาง ?error=…
+  const e={type:'error',code:sq.get('error_code')||sq.get('error'),raw:sq.get('error'),desc:sq.get('error_description')||''};
+  for(const k of ['error','error_code','error_description'])sq.delete(k);
+  try{history.replaceState(null,'',location.pathname+(sq.toString()?'?'+sq.toString():''))}catch(_){}
+  return e}
  const h=location.hash.replace(/^#/,'');if(!h.includes('=')||!/(access_token|error)/.test(h))return null;
  const q=new URLSearchParams(h);
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(q.get('error')||q.get('error_code'))return {type:'error',code:q.get('error_code')||q.get('error')};
+ if(q.get('error')||q.get('error_code'))return {type:'error',code:q.get('error_code')||q.get('error'),raw:q.get('error'),desc:q.get('error_description')||''};
  return {type:q.get('type'),access:q.get('access_token'),refresh:q.get('refresh_token'),expires:+q.get('expires_in')||3600}
 }
 // ผู้เล่นวางลิงก์เองได้: ลิงก์ที่เบราว์เซอร์ค้างอยู่ (…#access_token=…) หรือลิงก์ดิบจากอีเมล (…/verify?token=…&type=…)
@@ -1881,14 +1896,82 @@ async function useAuthLink(text,out){
  if(r.ok&&r.j.access_token){if(!await handleAuthLink({type:p.type,access:r.j.access_token,refresh:r.j.refresh_token||'',expires:r.j.expires_in||3600}))out('ลิงก์นี้ใช้ไม่ได้แล้ว กรุณาขอลิงก์ใหม่')}
  else out(r.status===0?authErr(r):'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณากด "ส่งลิงก์รีเซ็ตรหัสผ่าน" เพื่อขอลิงก์ใหม่')
 }
+// เริ่มเข้าสู่ระบบ / เชื่อมบัญชีด้วย Facebook — Supabase พาไปหน้า Facebook แล้วเด้งกลับมาที่เกมพร้อม #access_token=…
+function oauthIntent(){try{const v=sessionStorage.getItem('rc_oauth')||'';sessionStorage.removeItem('rc_oauth');return v}catch(e){return ''}}
+function startFacebook(out){
+ const b=BACK_URL();if(!b){out('เข้าสู่ระบบด้วย Facebook ได้เฉพาะเมื่อเปิดเกมจากเว็บ (https)');return}
+ try{sessionStorage.setItem('rc_oauth','login')}catch(e){}
+ location.href=AUTH_URL+'/authorize?provider=facebook&redirect_to='+encodeURIComponent(b)
+}
+async function linkFacebook(out){          // ผูก Facebook เข้ากับบัญชีที่ล็อกอินอยู่ (ต้องเปิด Allow manual linking ใน Supabase)
+ if(!BACK_URL()){out('เชื่อมต่อ Facebook ได้เฉพาะเมื่อเปิดเกมจากเว็บ (https)');return}
+ const t=await authToken();if(!t){out('กรุณาเข้าสู่ระบบใหม่');return}
+ out('กำลังไปหน้า Facebook…',true);
+ const r=await authReq(withBack('/user/identities/authorize?provider=facebook&skip_http_redirect=true'),null,t,'GET');
+ if(r.ok&&r.j&&r.j.url){try{sessionStorage.setItem('rc_oauth','link')}catch(e){}location.href=r.j.url;return}
+ const c=String((r.j&&(r.j.error_code||r.j.code))||''),m=String((r.j&&(r.j.msg||r.j.message))||'');
+ out(r.status===0?authErr(r)
+  :/manual.?link/i.test(c+' '+m)?'ยังไม่ได้เปิดการเชื่อมบัญชีด้วยตนเอง (ผู้ดูแลต้องเปิด "Allow manual linking" ใน Supabase → Authentication)'
+  :c==='provider_disabled'||/provider is not enabled|Unsupported provider/i.test(m)?'ยังไม่เปิดใช้ Facebook (ผู้ดูแลต้องเปิดใน Supabase)'
+  :'เชื่อมต่อ Facebook ไม่สำเร็จ ('+(c||r.status)+')')
+}
+function oauthMsg(l,intent){               // ข้อความเมื่อกลับจาก Facebook แล้วมีข้อผิดพลาด ('' = ไม่ใช่เรื่อง OAuth)
+ const c=String(l.code||''),d=String(l.desc||'');
+ if(c==='otp_expired')return '';                 // ลิงก์อีเมลหมดอายุ (Supabase ใส่ error=access_denied มาด้วย) — ไม่ใช่เรื่อง Facebook
+ if(c==='access_denied'||l.raw==='access_denied')return 'ยกเลิกการเชื่อมต่อ Facebook แล้ว — ลองใหม่ได้ทุกเมื่อ หรือเข้าสู่ระบบด้วยอีเมล';
+ if(c==='identity_already_exists'||/already linked|identity_already_exists/i.test(c+' '+d))return 'บัญชี Facebook นี้ถูกผูกกับบัญชีอื่นไปแล้ว';
+ if(/email/i.test(d)&&/provider/i.test(d))return 'บัญชี Facebook นี้ไม่มีอีเมลให้เกมใช้ — เพิ่มอีเมลใน Facebook ก่อน หรือสมัครด้วยอีเมลแทน';
+ if(c==='provider_disabled'||/provider is not enabled|Unsupported provider/i.test(d))return 'ยังไม่เปิดใช้การเข้าสู่ระบบด้วย Facebook (ผู้ดูแลต้องเปิดใน Supabase)';
+ if(intent)return 'เข้าสู่ระบบด้วย Facebook ไม่สำเร็จ ('+(c||l.raw||'error')+') กรุณาลองใหม่ ถ้ายังไม่ได้ให้แจ้งผู้ดูแลเกม';
+ return ''
+}
 async function handleAuthLink(l){
- if(l.type==='error'){showAuth('login',l.code==='otp_expired'?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่ (กด "ลืมรหัสผ่าน?")':'ลิงก์ไม่ถูกต้อง กรุณาลองใหม่');return true}
+ const intent=oauthIntent();
+ if(l.type==='error'){showAuth('login',oauthMsg(l,intent)||(l.code==='otp_expired'?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กรุณาขอลิงก์ใหม่ (กด "ลืมรหัสผ่าน?")':'ลิงก์ไม่ถูกต้อง กรุณาลองใหม่'));return true}
  if(l.type==='recovery'&&l.access){showReset(l.access,'',l.refresh,l.expires);return true}
- if(l.access){            // ยืนยันอีเมล / magic link ฯลฯ → เข้าสู่ระบบให้เลย
+ if(l.access){            // ยืนยันอีเมล / Facebook / magic link ฯลฯ → เข้าสู่ระบบให้เลย
   const r=await authReq('/user',null,l.access,'GET');
-  if(r.ok&&r.j&&r.j.id){authSet({access_token:l.access,refresh_token:l.refresh||'',expires_in:l.expires,user:r.j});prof.name=accName();await syncBalance();showMenu('✅ ยืนยันอีเมลเรียบร้อย');return true}
+  if(r.ok&&r.j&&r.j.id){authSet({access_token:l.access,refresh_token:l.refresh||'',expires_in:l.expires,user:r.j});prof.name=accName();
+   const viaFb=!l.type&&hasIdentity('facebook');                     // กลับจาก Facebook (OAuth ไม่มี type)
+   if(viaFb&&intent==='link'){await syncBalance();showProfile('✅ เชื่อมต่อ Facebook เรียบร้อย');return true}
+   await enterGame(viaFb?'✅ เข้าสู่ระบบด้วย Facebook แล้ว':'✅ ยืนยันอีเมลเรียบร้อย');return true}
  }
  return false
+}
+const hasIdentity=p=>!!(auth.user&&Array.isArray(auth.user.identities)&&auth.user.identities.some(i=>i&&i.provider===p));
+// บัญชี Facebook ที่ยังไม่มีโปรไฟล์: ต้องตั้งชื่อเชฟ + วันเกิดก่อนเล่น (เซิร์ฟเวอร์ตรวจอายุ 13+ และสร้างโปรไฟล์ให้)
+function showCompleteProfile(msg){
+ const ov=$('overlay');ov.style.display='grid';const today=new Date().toISOString().slice(0,10);
+ ov.innerHTML=`<div class="dialog"><div class="emoji">🤖🍳</div><h1>เกือบเสร็จแล้ว!</h1><div class="sub">เข้าสู่ระบบด้วย Facebook สำเร็จ — ตั้งชื่อเชฟและกรอกวันเกิดเพื่อเริ่มเล่น</div>
+ <form id="cf" class="aform" novalidate>
+ <label>ชื่อเชฟ (ไม่เกิน 10 ตัวอักษร · จะแสดงในอันดับและให้เพื่อนเห็น)<input class="ti l" id="c_name" maxlength="10" placeholder="เช่น เชฟมะลิ" autocomplete="off" required></label>
+ <label>วันเกิด<input class="ti l" id="c_bd" type="date" max="${today}" min="1900-01-01" required></label>
+ <label class="chk"><input type="checkbox" id="c_ok"> ยินยอมให้เก็บอีเมล ชื่อเชฟ และวันเกิด เพื่อใช้บัญชีและตรวจสอบอายุของเกม</label>
+ <p class="err" id="cerr">${msg?esc(msg):''}</p>
+ <div class="btns"><button type="submit" id="cgo">เริ่มเล่น</button><button type="button" class="ghost" id="cout">ออกจากระบบ</button></div>
+ </form><p class="note">Facebook ใช้ได้เฉพาะผู้ที่อายุ 13 ปีขึ้นไป · อายุ 7–12 ปีให้สมัครด้วยอีเมลและให้ผู้ปกครองยินยอม</p></div>`;
+ const err=m=>{const e=$('cerr');e.textContent=m;try{if(m)e.scrollIntoView({block:'center'})}catch(_){}};
+ $('cout').onclick=()=>doLogout();
+ $('cf').onsubmit=async e=>{
+  e.preventDefault();const go=$('cgo');if(go.disabled)return;
+  const name=Array.from($('c_name').value.replace(/[\u0000-\u001f]/g,'').trim()).slice(0,10).join(''),bd=$('c_bd').value;
+  if(!name){err('กรอกชื่อเชฟ');$('c_name').focus();return}
+  if(!bd||isNaN(ageOf(bd))||ageOf(bd)<0||ageOf(bd)>120){err('กรอกวันเกิดให้ถูกต้อง');$('c_bd').focus();return}
+  if(!$('c_ok').checked){err('กรุณาติ๊กช่อง "ยินยอมให้เก็บอีเมล ชื่อเชฟ และวันเกิด" ก่อนเริ่มเล่น');return}
+  go.disabled=true;err('กำลังบันทึก…');$('cerr').style.color='#9fd3ff';
+  const j=await api('profile_complete',{name,birth_date:bd,consent:true});
+  $('cerr').style.color='';
+  if(j&&j.ok){
+   const nm=cleanName(j.name||name,0),t=await authToken();
+   const u=t?await authReq('/user',{data:{display_name:nm}},t,'PUT'):null;       // ให้ชื่อเชฟตามไปกับบัญชีในเครื่องนี้ด้วย
+   if(u&&u.ok&&u.j&&u.j.id){auth.user=u.j}else if(auth.user){auth.user.user_metadata=Object.assign({},auth.user.user_metadata,{display_name:nm})}
+   authSave();prof.name=nm;await enterGame('✅ ยินดีต้อนรับ '+nm+'!');return}
+  go.disabled=false;
+  const c=j&&j.error;
+  if(c==='facebook_age_restricted'||c==='age_restricted'){authClear();bpState=null;prof.name='';
+   showAuth('signup',c==='age_restricted'?'ขออภัย เกมนี้สำหรับผู้เล่นอายุ 7 ปีขึ้นไป':'Facebook ใช้ได้เฉพาะผู้ที่อายุ 13 ปีขึ้นไป — ผู้เล่นอายุ 7–12 ปีสมัครด้วยอีเมลและให้ผู้ปกครองยินยอมได้เลย (เราไม่ได้เก็บข้อมูลบัญชี Facebook ของคุณไว้)');return}
+  err(!j?'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง':c==='bad_birth_date'?'วันเกิดไม่ถูกต้อง':c==='consent_required'?'กรุณาติ๊กช่องยินยอมก่อนเริ่มเล่น':c==='unauthorized'?'หมดเวลาเข้าสู่ระบบ กรุณาออกจากระบบแล้วเข้าใหม่':'บันทึกไม่สำเร็จ ('+(c||'error')+') กรุณาลองใหม่')
+ }
 }
 async function doLogout(){const t=auth.access;if(t)authReq('/logout',{},t);authClear();bpState=null;wallet.coins=0;wallet.owned=['classic','chef'];wallet.skin='classic';prof.name='';showAuth('login')}
 
@@ -1918,13 +2001,20 @@ function applyWallet(j){
  if(j.skin&&wallet.owned.includes(j.skin))wallet.skin=j.skin;
  if(j.bp!==undefined)bpState=j.bp;saveWallet();return true
 }
+let apiErr='';                              // error code of the last api() call ('' = none / unreachable)
 async function api(action,extra){          // returns parsed JSON (even for server-side errors) or null if unreachable
- if(!SHOP.apiUrl)return null;
- const t=await authToken();if(!t)return {error:'unauthorized'};
- try{const r=await fetch(SHOP.apiUrl,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:AUTH_KEY},body:JSON.stringify({action,...extra})});return await r.json()}
+ apiErr='';if(!SHOP.apiUrl)return null;
+ const t=await authToken();if(!t){apiErr='unauthorized';return {error:'unauthorized'}}
+ try{const r=await fetch(SHOP.apiUrl,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:AUTH_KEY},body:JSON.stringify({action,...extra})});const j=await r.json();apiErr=(j&&j.error)||'';return j}
  catch(e){return null}
 }
 async function syncBalance(){const j=await api('get');if(j&&j.ok)applyWallet(j);return !!(j&&j.ok)}
+// หลังเข้าสู่ระบบทุกแบบ: ซิงก์กระเป๋า — ถ้าเป็นบัญชี Facebook ที่ยังไม่มีโปรไฟล์ (ยังไม่เคยกรอกวันเกิด) ให้ไปหน้ากรอกโปรไฟล์ก่อน
+async function enterGame(msg){
+ await syncBalance();
+ if(apiErr==='no_profile'){showCompleteProfile();return false}
+ showMenu(msg);return true
+}
 async function startTopup(baht){
  const j=await api('topup',{baht,return_url:location.href});
  if(!j)return 'เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้';
@@ -3122,11 +3212,13 @@ function showPlay(msg){
 }
 
 /* ---------- โปรไฟล์ ---------- */
-function showProfile(){
+function showProfile(msg){
  const ov=$('overlay');ov.style.display='grid';
  const rate=wallet.games?Math.round(wallet.wins/wallet.games*100):0,own=SKINS.filter(k=>wallet.owned.includes(k.id));
  ov.innerHTML=`<div class="dialog wide"><div class="emoji" style="font-size:0">.</div>${avatarHTML(true)}<h1 style="margin-top:10px">${esc(prof.name)}</h1>
  <div class="sub">${auth.user&&auth.user.email?esc(auth.user.email):''}</div>
+ <div class="accs" id="accs">${hasIdentity('email')?'<span class="acc on">✉️ อีเมล ✓</span>':''}${hasIdentity('facebook')?'<span class="acc on">Facebook ✓</span>':'<button type="button" class="ghost" id="plinkfb">🔗 เชื่อมต่อ Facebook</button>'}</div>
+ <p class="err" id="plerr" style="min-height:0;margin:4px 0 0">${msg?esc(msg):''}</p>
  <div class="hubinfo" style="max-width:340px;margin:8px auto 0;text-align:center">${xpBlock()}</div>
  <div class="stats3"><div><b>${wallet.games}</b><small>เกมที่เล่น</small></div><div><b>${wallet.wins}</b><small>ผ่านด่าน</small></div><div><b>${rate}%</b><small>อัตราผ่านด่าน</small></div>
  <div><b>${wallet.served_total}</b><small>จานที่เสิร์ฟ</small></div><div><b>${wallet.washed_total}</b><small>จานที่ล้าง</small></div><div><b>${wallet.streak}</b><small>เข้าเล่นต่อเนื่อง (วัน)</small></div></div>
@@ -3134,7 +3226,9 @@ function showProfile(){
  <div class="owned">${SKINS.map(k=>`<div class="sw ${wallet.owned.includes(k.id)?'':'off'}" title="${esc(k.name)}" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)">${wallet.owned.includes(k.id)?'🤖':'🔒'}</div>`).join('')}</div>
  <div class="sub">กำลังใช้: ${esc(skinById(wallet.skin).name)} · ${COIN} ${wallet.coins} · 🍬 ${wallet.candy}</div>
  <div class="btns" style="margin-top:14px"><button id="pshop">🛒 เปลี่ยนชุด</button><button class="ghost" id="pback2">← กลับ Lobby</button></div></div>`;
- $('pshop').onclick=()=>showShop();$('pback2').onclick=()=>showMenu()
+ $('pshop').onclick=()=>showShop();$('pback2').onclick=()=>showMenu();
+ if(msg)$('plerr').style.color='#9fe3b5';
+ const lk=$('plinkfb');if(lk)lk.onclick=()=>{lk.disabled=true;linkFacebook((m,ok)=>{const e=$('plerr');if(!e)return;e.textContent=m;e.style.color=ok?'#9fd3ff':'';if(!ok)lk.disabled=false})}
 }
 
 /* ---------- อันดับ: 1 ตาราง / 1 สถิติ (ข้อมูลจากเซิร์ฟเวอร์: ชื่อเล่น + ค่าสถิติเท่านั้น) ---------- */
@@ -3481,7 +3575,7 @@ function synthStep(i,t){
 
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
- if(auth.user){await syncBalance();showMenu();handleReturn()}else showAuth('login')})();
+ if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')})();
 window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
 </script>
 </body>
