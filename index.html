@@ -25,6 +25,8 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .brand,.stats,.pbtn{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);box-shadow:0 12px 35px #0004;border-radius:15px}
 .brand{padding:10px 15px}.brand b{font-size:18px;letter-spacing:.5px}.brand small{display:block;color:#a8bbcb;font-size:10px;letter-spacing:1.3px}
 .stats{display:flex;gap:18px;padding:11px 16px;font-weight:800}.stats span{color:var(--gold)}
+.pbar.eat b{background:#6bd6ff}.cb.long{font-size:18px;padding:1px 7px}.stats{position:relative;padding-bottom:17px}.stats small{color:#9fb5c9;font-weight:700;font-size:.78em;margin-left:2px}.stats .st.low span{color:#ff7a7a;animation:tmblink .7s infinite alternate}@keyframes tmblink{to{opacity:.45}}
+.stats .gbar{position:absolute;left:12px;right:12px;bottom:6px;height:6px;border-radius:4px;background:#0007;overflow:hidden}.stats .gbar b{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#7ee787,#ffd24a);transition:width .25s}.stats .gbar.hit b{background:linear-gradient(90deg,#ffd24a,#ff9ad5)}
 .pbtn{pointer-events:auto;width:44px;height:44px;border-radius:12px;font-size:18px;color:#fff;cursor:pointer;display:none;place-items:center;padding:0;flex:none}
 .pbtn.on{display:grid}
 .right{display:flex;gap:10px;align-items:flex-start}
@@ -483,6 +485,10 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
 #btnSauce{background:linear-gradient(180deg,#ff7a6c,#d4382c);border-color:#fff8}
 #btnShove.cd,#btnPeel.cd,#btnSauce.cd{background:#3a4272;color:#cfd6ff}
 @media (prefers-reduced-motion:reduce){.dialog button{transition:none}}
+/* ---- v2026-12-12: ยอดเงิน/เวลา + แท็กออเดอร์หลายจาน ---- */
+.stats,body.touch .stats{padding-bottom:17px}
+@media(max-width:650px){.stats{padding-bottom:16px}.stats small{font-size:.72em}}
+body.touch .cb{font-size:19px;padding:1px 7px}body.touch .cb.long{font-size:14px;padding:1px 6px}
 </style>
 </head>
 <body tabindex="0">
@@ -491,12 +497,12 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
  <div class="top">
   <div class="brand"><b>🤖 ROBOT CHEF 3D</b><small id="brandsub">TEAM KITCHEN</small></div>
   <div class="right">
-   <div class="stats"><div>⭐ <span id="score">0</span></div><div>🍽️ <span id="served">0/0</span></div><div>😠 <span id="lost">0</span></div></div>
+   <div class="stats"><div class="sm">💰 <span id="score">฿0</span><small id="tgt">/฿1,000</small></div><div class="st">⏱️ <span id="served">7:00</span></div><div class="sl">😠 <span id="lost">0</span></div><i class="gbar"><b id="gbar"></b></i></div>
    <button class="pbtn on" id="btnGfx" title="ตั้งค่า" aria-label="ตั้งค่า">⚙️</button>
    <button class="pbtn" id="btnPause">⏸</button>
   </div>
  </div>
- <div class="sub2"><div class="chip" id="chipP">🍽️ จานสะอาด <b id="pclean">10</b>/10 · 🧽 รอล้าง <b id="pdirty">0</b></div></div>
+ <div class="sub2"><div class="chip" id="chipP">🍽️ จานสะอาด <b id="pclean">14</b>/<span id="pmax">14</span> · 🧽 รอล้าง <b id="pdirty">0</b> · 🧺 รอเก็บ <b id="pspot">0</b></div></div>
 </div>
 <div id="tags"></div>
 <div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
@@ -1017,7 +1023,7 @@ function ambTick(){
 }
 
 /* ---------- stations ---------- */
-const PLATES=10;
+const PLATES=14;
 const stations=[];
 function addStation(o){stations.push(Object.assign({busy:null},o));return stations[stations.length-1]}
 function makeStove(x,z){
@@ -1265,6 +1271,35 @@ function diner(p,x,y,z,ry,style,food=0xe8a24a){const T=new THREE.Group();T.posit
 function dinTick(t){for(const d of DIN){d.g.rotation.x=Math.sin(t*2.4+d.ph)*.07;d.g.position.y=d.y0+Math.abs(Math.sin(t*1.2+d.ph))*.02}}
 function parasolAt(g,x,y,z,c,r=1.7){const p=new THREE.Group();p.position.set(x,y,z);g.add(p);cyl(p,0,1.2,0,.04,.04,2.4,mat(0xeeeeee),6);
  const d=new THREE.Mesh(new THREE.SphereGeometry(r,18,8,0,Math.PI*2,0,Math.PI/2),mat(c,.7));d.scale.y=.4;d.position.y=2.35;d.castShadow=true;p.add(d);return p}
+
+/* ================= โต๊ะลูกค้า: นั่งรอ → กิน → ทิ้งจานสกปรกไว้ให้เชฟเก็บ ================= */
+const TBLPOS=[[-7.6,11.1],[-2.2,11.5],[3.2,11.1]];            // อยู่นอกพื้นครัว ระดับพื้นตามแมพ (TBLG.y)
+const TBLG=new THREE.Group();TBLG.visible=false;scene.add(TBLG);
+const TBLM={wood:mat(0x9b6b45,.9),stool:mat(0xb4764a,.9)};
+function makePlateSlot(parent,x,y,z){
+ const pg=new THREE.Group();pg.position.set(x,y,z);parent.add(pg);
+ cyl(pg,0,0,0,.24,.24,.04,M.white,14);
+ const fm=mat(0xe8a24a,.8),food=sphere(pg,0,.07,0,.15,fm);food.scale.y=.55;pg.visible=false;return {g:pg,food,fm}
+}
+function showPlates(slots,served,dirty,eatK){        // served = เมนูที่เสิร์ฟแล้ว (มีอาหาร) · dirty = จานเปล่ารอเก็บ
+ for(let k=0;k<slots.length;k++){const s=slots[k];
+  if(k<served.length){s.g.visible=true;s.fm.color.setHex(served[k].color);s.food.scale.set(1,.55*eatK,1)}
+  else if(k<dirty){s.g.visible=true;s.fm.color.setHex(0x7a5a3a);s.food.scale.set(1.15,.18,1.15)}
+  else s.g.visible=false}
+}
+const TBL=TBLPOS.map(([x,z],i)=>{
+ const g=new THREE.Group();g.position.set(x,0,z);TBLG.add(g);
+ cyl(g,0,.8,0,.82,.82,.08,TBLM.wood);cyl(g,0,.4,0,.08,.08,.8,M.dark,8);cyl(g,0,.04,0,.45,.45,.08,M.dark,10);
+ for(const s of [-1,1])cyl(g,s*1.15,.27,0,.27,.27,.54,TBLM.stool,10);
+ const plates=[];for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.7;plates.push(makePlateSlot(g,Math.cos(a)*.42,.86,Math.sin(a)*.34))}
+ const ob=[999,z,1.7,1.0];obstacles.push(ob);
+ return {i,x,z,g,plates,ob,dirty:0,party:null,el:null,em:null,_t:''}
+});
+function makeTray(){                                   // ถาด/โต๊ะเล็กบนหัวเรือ ไว้วางจานตอนลูกค้ากินบนเรือ
+ const g=new THREE.Group();g.position.set(1.0,.26,0);box(g,0,.04,0,.95,.06,.75,TBLM.wood,false);
+ const plates=[];for(let k=0;k<4;k++)plates.push(makePlateSlot(g,k%2?.22:-.22,.1,k<2?-.2:.2));
+ return {g,plates}
+}
 
 /* ---- อูฐ (ตกแต่งในทะเลทราย + พาหนะของลูกค้า) ---- */
 function makeCamel(furc=0xc99a5b,saddle=0xb23b3b){const g=new THREE.Group(),fur=tmat(furc),dk=tmat(0x7a5a38),sd=tmat(saddle),eye=new THREE.MeshBasicMaterial({color:0x18213a});
@@ -1642,6 +1677,33 @@ const MENU_FARM=[
  {name:'ลาบหมู',emoji:'🥬',heat:'ไฟอ่อน-กลาง',zone:.4,patience:76,color:0x9a7a4a},
  {name:'แกงเขียวหวาน',emoji:'🍛',heat:'ไฟกลาง',zone:.6,patience:76,color:0x7aa84e},
  {name:'ไก่ย่าง',emoji:'🍗',heat:'ไฟแรง',zone:.85,patience:72,color:0xc87a2a}];
+/* ราคาเมนู (฿) · เมนูแต่ละด่านราคาไม่เท่ากัน ยิ่งทำยากยิ่งแพง */
+const PRICE={city:[80,120,90],beach:[110,140,190,160],desert:[90,100,130,150],sea:[130,160,140,300],farm:[90,100,110,130],snow:[90,90,130,100]};
+/* เซ็ตอาหาร: d = ลำดับเมนูในด่านนั้น · ส่งครบทุกจานของเซ็ตได้โบนัส SETB ของราคารวม */
+const SETS={
+ city:[{name:'เซ็ตคู่หู',emoji:'👫',d:[0,1]},{name:'เซ็ตจัดเต็ม',emoji:'🍱',d:[0,1,2]}],
+ beach:[{name:'เซ็ตทะเลคู่',emoji:'🌊',d:[0,3]},{name:'เซ็ตซีฟู้ดพรีเมียม',emoji:'🦀',d:[1,2,3]}],
+ desert:[{name:'เซ็ตเบดูอิน',emoji:'🐪',d:[0,2]},{name:'เซ็ตเจ้าชาย',emoji:'👑',d:[1,2,3]}],
+ sea:[{name:'เซ็ตกัปตัน',emoji:'⚓',d:[0,1]},{name:'เซ็ตราชาทะเล',emoji:'🦞',d:[1,2,3]}],
+ farm:[{name:'เซ็ตชาวนา',emoji:'🌾',d:[0,1]},{name:'เซ็ตเลี้ยงญาติ',emoji:'🍖',d:[1,2,3]}],
+ snow:[{name:'เซ็ตอุ่นกาย',emoji:'🧣',d:[0,2]},{name:'เซ็ตคริสต์มาส',emoji:'🎄',d:[1,2,3]}]};
+const SETB=.25;
+/* เป้ายอดเงิน/กติกาเงิน — ปรับตัวเลขตรงนี้ที่เดียว */
+const MONEY={
+ time:{easy:420,normal:420,hard:420},                 // วินาทีต่อด่าน
+ base:{easy:1000,normal:1500,hard:2200},               // เป้าของผู้เล่น 1 คน (฿)
+ mult:[1,1.8,2.6,3.3],                                 // คูณตามจำนวนผู้เล่น 1–4 คน
+ lost:50,                                              // ลูกค้าเดินหนี: หักเงิน
+ tip:.25,                                              // ทิปความเร็วสูงสุด (สัดส่วนของราคา)
+ svc:10,                                               // ค่าบริการเดินไปส่งถึงโต๊ะ/เรือ/รถ
+ eat:[14,22],                                          // เวลากินข้าว (วินาที) + 2.5 วิ ต่อจานที่เพิ่ม
+ last:25,                                              // นาทีสุดท้ายหยุดรับลูกค้าใหม่ (วินาที)
+ gapk:[1,.72,.56,.46],                                 // ผู้เล่นเยอะ ลูกค้ามาถี่ขึ้น
+ stars:[1,1.3,1.6],                                    // ดาว 1/2/3 = เกิน 100%/130%/160% ของเป้า
+ carry:6,                                              // ถือจานสกปรกได้สูงสุด (ใบ)
+ tblp:.6};                                             // โอกาสที่ลูกค้าเดินมาแล้วนั่งโต๊ะ (ถ้ามีโต๊ะว่าง)
+const goalOf=(diff,n)=>Math.round(MONEY.base[diff]*MONEY.mult[Math.max(1,Math.min(4,n))-1]/50)*50;
+const fmtB=v=>'฿'+Math.round(v).toLocaleString('en-US');
 let menu=MENU_CITY;
 const XMAS_END=Date.parse('2026-12-25T16:59:59Z');          // สิ้นวันที่ 25 ธ.ค. 2026 เวลาไทย
 const LEVELS={
@@ -1658,10 +1720,11 @@ const LEVELS={
  snow:{id:'snow',name:'ด่านหิมะคริสต์มาส',emoji:'❄️',desc:'ซุป & สตูว์ร้อน ๆ · ชนะรับ Candy 🍬 แลกชุดซานต้า',menu:MENU_SNOW,open:()=>Date.now()<XMAS_END,arrive:['walk','car'],
   pal:{ground:0xf4f8fb,walk:0xe3e9ee,roof:0xf2f6fa,leaf:0x2f7a55},weathers:['snow','blizzard','snownight','snowclear']}};
 const DIFFS={        // ยิ่งยาก: ลูกค้าเยอะขึ้น มาถี่ขึ้น เวลารอน้อยลง ล้างจานต้องขัดหลายครั้งขึ้น
- easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',total:n=>3+2*n,conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:20,candy:2},
- normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',total:n=>4+2*n,conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:25,candy:3},
- hard:{label:'ยาก',emoji:'🔥',desc:'ลูกค้าเยอะ มาถี่ เวลารอสั้น ล้างจานหนัก — ต้องช่วยกันหลายคน',total:n=>6+3*n,conc:n=>Math.min(5,n+2),gap:[14,3],pat:.7,wash:5,coin:30,candy:5}};
-const WIN_RATIO=.6;
+ easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:20,candy:2},
+ normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:25,candy:3},
+ hard:{label:'ยาก',emoji:'🔥',desc:'ลูกค้าเยอะ มาถี่ เวลารอสั้น ล้างจานหนัก — ต้องช่วยกันหลายคน',conc:n=>Math.min(5,n+2),gap:[14,3],pat:.7,wash:5,coin:30,candy:5}};
+for(const k in LEVELS)LEVELS[k].menu.forEach((d,i)=>{d.price=PRICE[k][i]});
+const fmtT=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const pref={level:'city',diff:'normal',weather:'rand'};
 const wxOK=(lv,w)=>w==='rand'||!!(LEVELS[lv]&&LEVELS[lv].weathers.includes(w));
 try{const q=JSON.parse(localStorage.getItem('rc_pref')||'{}');if(LEVELS[q.level])pref.level=q.level;if(DIFFS[q.diff])pref.diff=q.diff;if(typeof q.weather==='string')pref.weather=q.weather}catch(e){}
@@ -1669,12 +1732,12 @@ if(!LEVELS[pref.level].open())pref.level='city';
 if(!wxOK(pref.level,pref.weather))pref.weather='rand';
 const savePref=()=>{try{localStorage.setItem('rc_pref',JSON.stringify(pref))}catch(e){}};
 const MODES={duo:{max:2,min:2,label:'Duo · 2 คน'},team:{max:4,min:3,label:'Team · 3–4 คน'}};
-const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving'],MOODS=['','😋','😠'];
-const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],total:6,spawned:0,resolved:0,served:0,lost:0,score:0,maxConc:2,spawnT:0,nextId:1,evts:[],peels:[],bots:[],nextPeel:1,level:'city',weather:'clear',diff:'normal',plates:{clean:10,dirty:0,eat:[]}};
+const STAGES=['idle','claimed','hasIng','prepped','dish'],STATES=['arriving','waiting','leaving','eating'],MOODS=['','😋','😠'];
+const G={active:false,paused:false,ending:false,endT:0,host:true,online:false,me:null,chefs:[],customers:[],spawned:0,served:0,lost:0,money:0,target:1000,timeLeft:420,timeMax:420,hit:false,ordered:0,nTables:0,tables:[],nextTid:1,maxConc:2,spawnT:0,nextId:1,evts:[],peels:[],bots:[],nextPeel:1,level:'city',weather:'clear',diff:'normal',plates:{clean:14,dirty:0,eat:[]}};
 const SERVE_Z=3.4,CUST_Z=5.95,FR=.832,FS=.555;
 /* ส่งถึงที่: ลูกค้าบางคนรอรับอาหารที่รถ/เรือ/อูฐ — เชฟเดินอ้อมเคาน์เตอร์ออกไปส่งได้ถึงขอบลาน (ฝั่งขวากล้องเห็นน้อยลงเลยหดเข้ามา) */
 const HOWE={car:'🚗',jeep:'🚙',pickup:'🛻',tractor:'🚜',camel:'🐪',boat:'⛵',skiff:'🛶'};
-const CS={p:.45,bonus:12,patx:1.25};
+const CS={p:.45,pb:.85,bonus:12,patx:1.25};
 const ZOUTS={beach:15,sea:13};
 function zOut(x){return (ZOUTS[G.level]||12.9)-Math.max(0,x-3)*.6}
 const prof={name:''};
@@ -2143,7 +2206,7 @@ function onHostMsg(d){
  switch(d.t){
   case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,level:d.level,weather:d.weather,diff:d.diff,names:d.names,you:d.you,host:false,code:d.code};if(!G.active)showLobby();break;
   case 'reject':{const r=d.reason;netReset();showRoom('duo',r);break}
-  case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,total:d.total,level:d.level,weather:d.weather,diff:d.diff});break;
+  case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,target:d.target,time:d.time,level:d.level,weather:d.weather,diff:d.diff});break;
   case 's':applySnap(d);break;
   case 'end':G.active=false;showEnd(d.data);break;
  }
@@ -2157,20 +2220,20 @@ function hostStart(){
  L.players=L.players.filter(p=>!p.conn||(p.conn&&!p.left));
  if(!LEVELS[L.level]||!LEVELS[L.level].open())L.level='city';
  const wxId=pickWeather(L.level,L.weather);
- L.started=true;const names=L.players.map(p=>p.name),total=DIFFS[L.diff].total(names.length);
+ L.started=true;const names=L.players.map(p=>p.name),target=goalOf(L.diff,names.length),time=MONEY.time[L.diff];
  const skins=L.players.map(p=>p.skin);
- L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,skins,me:i,total,level:L.level,weather:wxId,diff:L.diff})}catch(e){}});
+ L.players.forEach((p,i)=>{if(p.conn)try{p.conn.send({t:'start',names,skins,me:i,target,time,level:L.level,weather:wxId,diff:L.diff})}catch(e){}});
  net.guests=L.players.filter(p=>p.conn).map(p=>p.conn);
- startGame({names,skins,me:0,host:true,online:true,total,level:L.level,weather:wxId,diff:L.diff})
+ startGame({names,skins,me:0,host:true,online:true,target,time,level:L.level,weather:wxId,diff:L.diff})
 }
 const MGT=['prep','cook','wash'];
 function snapshot(){
  const st=stations;
- return {t:'s',g:[G.score,G.served,G.lost,G.resolved,G.total],
+ return {t:'s',g:[G.money,G.served,G.lost,Math.ceil(G.timeLeft*10)/10,G.target],
   c:G.chefs.map(ch=>ch.gone?0:[rd(ch.fx?ch.fx.lx:ch.root.position.x),rd(ch.fx?ch.fx.lz:ch.root.position.z),rd(ch.root.rotation.y),STAGES.indexOf(ch.stage),ch.order?ch.order.id:0,rd(ch.battery,1),ch.moving?1:0,
-   ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0,ch.peel?1:0,ch.sauce|0,ch.bi|0]),
-  q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),c.chef?c.chef.i:-1,MOODS.indexOf(c.mood),rd(c.leaveT||0),c.how|0,c.cs?1:0]),
-  b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],k:G.peels.map(q=>[q.id,q.x,q.z]),sb:G.bots.map(b=>b.avail?1:0),e:G.evts}
+   ch.mg?[MGT.indexOf(ch.mg.type),st.indexOf(ch.mg.st),ch.mg.hits,ch.mg.need,rd(ch.mg.pos,3),rd(ch.mg.center,3),rd(ch.mg.width,3),rd(ch.mg.delay),ch.mg.dir,rd(ch.mg.speed,3)]:0,ch.peel?1:0,ch.sauce|0,ch.bi|0,ch.carry|0]),
+  q:G.customers.map(c=>[c.id,menu.indexOf(c.dish),c.slot,rd(c.rig.g.position.x),rd(c.rig.g.position.z),STATES.indexOf(c.state),rd(c.patience,1),rd(c.max,1),-1,MOODS.indexOf(c.mood),rd(c.leaveT||0),c.how|0,c.cs?1:0,c.tb,c.setI,rd(c.eatT,1),rd(c.eatMax,1),c.dirty|0,c.items.map(t=>[t.id,menu.indexOf(t.dish),t.st,t.chef?t.chef.i:-1])]),
+  b:st.map(s=>s.busy?s.busy.i:-1),p:[G.plates.clean,G.plates.dirty],tb:G.tables.map(T=>T.dirty),k:G.peels.map(q=>[q.id,q.x,q.z]),sb:G.bots.map(b=>b.avail?1:0),e:G.evts}
 }
 function netTick(dt){
  if(!net.guests.length){G.evts.length=0;return}
@@ -2179,21 +2242,26 @@ function netTick(dt){
 }
 function applySnap(m){
  if(!G.active||G.host)return;
- [G.score,G.served,G.lost,G.resolved,G.total]=m.g;if(m.p){G.plates.clean=m.p[0];G.plates.dirty=m.p[1]}hud();
+ [G.money,G.served,G.lost,G.timeLeft,G.target]=m.g;if(m.p){G.plates.clean=m.p[0];G.plates.dirty=m.p[1]}hud();
  const seen=new Set();
  for(const q of m.q){
-  const [id,di,slot,x,z,si,pat,max,ci,mi,lt,hw,csf]=q;seen.add(id);
+  const [id,di,slot,x,z,si,pat,max,ci,mi,lt,hw,csf,tb,seti,et,em,dr,its]=q;seen.add(id);
   let c=G.customers.find(c=>c.id===id);
-  if(!c){c=newCustomerObj(id,menu[di],slot,slotX(slot),max,hw|0,csf|0);c.rig.g.position.set(x,custY(z),z);c.lx=x;c.lz=z;c.tx=x;c.tz=z;G.customers.push(c)}
-  c.tx=x;c.tz=z;c.state=STATES[si];c.patience=pat;c.max=max;c.chef=ci>=0?G.chefs[ci]||null:null;c.mood=MOODS[mi];c.leaveT=lt
+  if(!c){const dl=(its&&its.length?its:[[0,di]]).map(i=>menu[i[1]]);
+   c=newCustomerObj(id,dl,slot,slotX(slot),max,hw|0,csf|0,tb==null?-1:tb,seti==null?-1:seti,its&&its.length?its.map(i=>i[0]):null);c.rig.g.position.set(x,custY(z),z);c.lx=x;c.lz=z;c.tx=x;c.tz=z;G.customers.push(c)}
+  c.tx=x;c.tz=z;c.state=STATES[si];c.patience=pat;c.max=max;c.mood=MOODS[mi];c.leaveT=lt;c.eatT=et||0;c.eatMax=em||1;c.dirty=dr|0;
+  if(its)its.forEach((it,k)=>{const t=c.items[k];if(t){t.st=it[2];t.chef=it[3]>=0?G.chefs[it[3]]||null:null}})
  }
  for(const c of G.customers)if(!seen.has(c.id))c.dead=true;
  purgeCustomers();
+ if(m.tb)m.tb.forEach((d,i)=>{if(G.tables[i])G.tables[i].dirty=d});
+ for(const T of G.tables)T.party=null;
+ for(const c of G.customers)if(c.tb>=0&&!c.dead&&c.state!=='leaving'){const T=G.tables[c.tb];if(T)T.party=c}
  m.c.forEach((e,i)=>{
   const ch=G.chefs[i];if(!ch)return;
   if(!e){if(!ch.gone){ch.gone=true;ch.root.visible=false;ch.tag.el.style.display='none'}return}
-  const [x,z,ry,si,oid,bat,mv,mg,pl,sa,sbi]=e;
-  ch.net={x,z,ry,mv:!!mv};ch.peel=pl?1:0;ch.sauce=sa|0;ch.bi=sbi|0;ch.stage=STAGES[si];ch.order=oid?G.customers.find(c=>c.id===oid)||null:null;ch.battery=bat;
+  const [x,z,ry,si,oid,bat,mv,mg,pl,sa,sbi,cy]=e;
+  ch.net={x,z,ry,mv:!!mv};ch.peel=pl?1:0;ch.sauce=sa|0;ch.bi=sbi|0;ch.stage=STAGES[si];ch.order=oid?findTicket(oid):null;ch.carry=cy|0;ch.battery=bat;
   if(!ch.placed){ch.root.position.set(x,0,z);ch.placed=true}
   if(mg){const o={type:MGT[mg[0]]||'prep',st:stations[mg[1]],hits:mg[2],need:mg[3],pos:mg[4],center:mg[5],width:mg[6],delay:mg[7],dir:mg[8],speed:mg[9]};
    if(!ch.mg){ch.mg=o;showMG(ch)}else Object.assign(ch.mg,o)}
@@ -2260,10 +2328,13 @@ const tagsEl=$('tags');let toastT;
 function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2000)}
 function evt(a){if(G.host&&net.guests.length)G.evts.push(a)}
 function toastAll(t){toast(t);evt(['toast',t])}
-function hud(){$('score').textContent=G.score;$('served').textContent=G.served+'/'+G.total;$('lost').textContent=G.lost;
- const P=G.plates;$('pclean').textContent=P.clean;$('pdirty').textContent=P.dirty;$('chipP').classList.toggle('warn',P.clean<=1)}
+function hud(){
+ $('score').textContent=fmtB(G.money);$('tgt').textContent='/'+fmtB(G.target);$('served').textContent=fmtT(G.timeLeft);$('lost').textContent=G.lost;
+ const gb=$('gbar');gb.style.width=Math.min(100,G.money/Math.max(1,G.target)*100).toFixed(1)+'%';gb.parentNode.classList.toggle('hit',G.money>=G.target);
+ $('served').parentNode.classList.toggle('low',G.active&&G.timeLeft<=30);
+ const P=G.plates;$('pclean').textContent=P.clean;$('pdirty').textContent=P.dirty;$('pmax').textContent=PLATES;$('pspot').textContent=spotDirty();$('chipP').classList.toggle('warn',P.clean<=1)}
 const _v=new THREE.Vector3();
-function place(el,x,y,z){_v.set(x,y,z).project(camera);el.style.transform=`translate(${((_v.x*.5+.5)*innerWidth).toFixed(1)}px,${((-_v.y*.5+.5)*innerHeight).toFixed(1)}px)`;el.style.visibility=_v.z>1?'hidden':'visible'}
+function place(el,x,y,z,m=0){_v.set(x,y,z).project(camera);let px=(_v.x*.5+.5)*innerWidth;if(m)px=Math.max(m,Math.min(innerWidth-m,px));el.style.transform=`translate(${px.toFixed(1)}px,${((-_v.y*.5+.5)*innerHeight).toFixed(1)}px)`;el.style.visibility=_v.z>1?'hidden':'visible'}
 function makeChefTag(ch){
  const el=document.createElement('div');el.className='tg';el.style.setProperty('--c',ch.hex);
  el.innerHTML=`<div class="in"><div class="msg"></div><div class="mini"></div><div class="key"></div><div class="key sh"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
@@ -2295,7 +2366,7 @@ function releaseStation(ch){if(ch.mg){if(ch.mg.st&&ch.mg.st.busy===ch)ch.mg.st.b
 function failOrder(ch,why){releaseStation(ch);ch.stage='claimed';ch.shake=1;evt(['shake',ch.i]);say(ch,why||'😅 อ๊ะ! เริ่มทำใหม่นะ',2400,'bad')}
 function dropOrder(ch,why){releaseStation(ch);
  if(ch.order){if(ch.stage==='dish')G.plates.dirty++;else G.plates.clean++;hud()}      // จานที่ถืออยู่กลับเข้าระบบ
- if(ch.order&&ch.order.chef===ch)ch.order.chef=null;ch.order=null;ch.stage='idle';if(why)say(ch,why,2400,'bad')}
+ if(ch.order&&ch.order.chef===ch){ch.order.chef=null;if(ch.order.st===1)ch.order.st=0}ch.order=null;ch.stage='idle';if(why)say(ch,why,2400,'bad')}
 function startMG(ch,st,type){
  const mg={type,st,hits:0,need:type==='cook'?4:3,pos:0,dir:1,delay:.8,center:.5,width:.2,speed:1};
  setZone(mg,ch.order.dish);ch.mg=mg;st.busy=ch;showMG(ch)
@@ -2355,9 +2426,11 @@ function act(ch,cpos){
  const st=ch.near;if(!st)return;
  switch(st.type){
   case 'fridge':
-   if(ch.stage==='idle'){const c=G.customers.find(c=>c.state==='waiting'&&!c.chef);if(!c){say(ch,'ยังไม่มีออเดอร์ใหม่');break}
-    if(G.plates.clean<=0){say(ch,'🍽️ จานหมด! ไปล้างจานที่อ่างก่อน',2600,'bad');break}
-    G.plates.clean--;hud();c.chef=ch;ch.order=c;ch.stage='hasIng';say(ch,`❄️ รับออเดอร์ ${c.dish.emoji} ${c.dish.name} + หยิบจาน`)}
+   if(ch.stage==='idle'){
+    if(ch.carry>0){say(ch,'🧺 มือเต็มจานสกปรก! ไปวางที่อ่างก่อน',2600,'bad');break}
+    const t=openTicket();if(!t){say(ch,'ยังไม่มีออเดอร์ใหม่');break}
+    if(G.plates.clean<=0){say(ch,'🍽️ จานหมด! ไปล้างจานที่อ่าง หรือเก็บจานจากโต๊ะ/เรือ',2600,'bad');break}
+    G.plates.clean--;hud();t.st=1;t.chef=ch;ch.order=t;ch.stage='hasIng';say(ch,`❄️ รับออเดอร์ ${t.dish.emoji} ${t.dish.name} (${fmtB(t.price)}) + หยิบจาน`)}
    else if(ch.stage==='claimed'){ch.stage='hasIng';say(ch,'❄️ หยิบวัตถุดิบใหม่')}
    else say(ch,'มีวัตถุดิบอยู่แล้ว');break;
   case 'prep':
@@ -2369,7 +2442,8 @@ function act(ch,cpos){
    if(st.busy&&st.busy!==ch){say(ch,'เตาไม่ว่าง');break}
    startMG(ch,st,'cook');break;
   case 'sink':
-   if(G.plates.dirty<=0){say(ch,'ไม่มีจานรอล้าง 👍');break}
+   if(ch.carry>0){const n=ch.carry;G.plates.dirty+=n;ch.carry=0;sfx('plop');hud();say(ch,`🧽 วางจานสกปรก ${n} ใบที่อ่าง`,1800)}
+   if(G.plates.dirty<=0){if(!ch.mg)say(ch,'ไม่มีจานรอล้าง 👍');break}
    if(st.busy&&st.busy!==ch){say(ch,'อ่างไม่ว่าง');break}
    startWash(ch,st);break;
   case 'charger':ch.battery=Math.min(100,ch.battery+25);say(ch,'🔋 ชาร์จ +25%');break;
@@ -2385,83 +2459,164 @@ function act(ch,cpos){
    b.avail=false;b.held=true;b.own=ch.i;ch.bi=b.k;ch.sauce=SAUCE_AMMO;sfx('plop');
    say(ch,'🍅 ได้'+SAUCE_NAMES[b.k%4]+' · กด G บีบ ×'+SAUCE_AMMO,1900);break}
   case 'serve':serveDish(ch);break;
+  case 'collect':{
+   const sp=st.sp;if(!sp||sp.dirty<=0){say(ch,'ไม่มีจานให้เก็บแล้ว');break}
+   const room=MONEY.carry-ch.carry;if(room<=0){say(ch,'🧺 มือเต็มแล้ว ไปวางที่อ่างล้างจานก่อน',2200,'bad');break}
+   const n=Math.min(sp.dirty,room);sp.dirty-=n;ch.carry+=n;ch.collected=(ch.collected|0)+n;ch.battery=Math.max(0,ch.battery-1);sfx('plop');hud();
+   say(ch,`🧺 เก็บจาน ${n} ใบ${sp.dirty>0?` (เหลือ ${sp.dirty})`:''} → ไปที่อ่างล้างจาน`,2200);break}
  }
 }
+const R2m=(a,b)=>a+Math.random()*(b-a);
+function openTicket(){for(const c of G.customers)if(c.state==='waiting')for(const t of c.items)if(t.st===0)return t;return null}
+function findTicket(id){for(const c of G.customers)for(const t of c.items)if(t.id===id)return t;return null}
+function spotDirty(){let n=0;for(const T of G.tables)if(T.i<G.nTables)n+=T.dirty;for(const c of G.customers)if(c.veh)n+=c.dirty;return n}
 function serveDish(ch){
- const c=ch.order;if(!c||c.state!=='waiting'){dropOrder(ch,'ลูกค้าไม่อยู่แล้ว');return}
- c.state='leaving';c.mood=MOODS[1];c.chef=null;ch.order=null;ch.stage='idle';ch.served++;G.plates.eat.push(5);ch.battery=Math.max(0,ch.battery-4);
- const bonus=Math.round(10*c.patience/c.max)+(c.cs?CS.bonus:0);G.score+=20+bonus;G.served++;G.resolved++;
- say(ch,`✅ ${c.cs?'ส่งถึงที่':'เสิร์ฟ'}สำเร็จ +${20+bonus}`);hud();checkEnd()
+ const t=ch.order;if(!t||t.st!==1||t.c.state!=='waiting'){dropOrder(ch,'ลูกค้าไม่อยู่แล้ว');return}
+ const c=t.c;t.st=2;t.chef=null;ch.order=null;ch.stage='idle';ch.served++;ch.battery=Math.max(0,ch.battery-4);
+ const fr=c.patience/c.max,tip=Math.round(t.price*MONEY.tip*fr),pay=t.price+tip+(c.rem?MONEY.svc:0),left=c.items.filter(x=>x.st<2).length,bonus=(!left&&c.set)?setBonus(c.set):0;
+ G.money+=pay+bonus;G.served++;c.paid+=pay+bonus;
+ if(!c.dine)G.plates.eat.push(5);                      // เคาน์เตอร์/ซื้อกลับ: จานกลับอ่างเองใน 5 วิ
+ say(ch,`✅ ${c.rem?'ส่งถึงที่':'เสิร์ฟ'} +${fmtB(pay)}${tip>0?' (ทิป '+fmtB(tip)+')':''}${bonus?` · 🎁 ${c.set.emoji}เซ็ตครบ +${fmtB(bonus)}`:''}`,2300);
+ if(!G.hit&&G.money>=G.target){G.hit=true;toastAll('🎯 ถึงเป้ายอดขายแล้ว! ทำต่อเพื่อเก็บดาวเพิ่ม')}
+ if(!left)finishParty(c);
+ hud()
 }
+const setBonus=s=>Math.round(s.d.reduce((a,i)=>a+menu[i].price,0)*SETB/5)*5;
+function finishParty(c){                              // เสิร์ฟครบทุกจานแล้ว
+ c.mood=MOODS[1];c.chef=null;
+ if(c.dine){c.state='eating';c.eatMax=c.eatT=R2m(MONEY.eat[0],MONEY.eat[1])+2.5*(c.items.length-1)}
+ else c.state='leaving'
+}
+function partyLeaves(c){                              // ลูกค้าลุกไป ทิ้งจานที่เสิร์ฟแล้วไว้ที่โต๊ะ/เรือ
+ const n=c.items.filter(t=>t.st===2).length;
+ if(c.tb>=0){const T=G.tables[c.tb];if(T&&T.party===c){T.party=null;T.dirty+=n}}
+ else if(c.dine&&c.cs)c.dirty=n
+}
+function endEating(c){c.state='leaving';c.eatT=0;partyLeaves(c);hud()}
 function timeoutCustomer(c){
- c.state='leaving';c.mood=MOODS[2];G.lost++;G.resolved++;G.score=Math.max(0,G.score-10);
- for(const ch of G.chefs)if(ch.order===c)dropOrder(ch,'😠 ลูกค้าเดินจากไป');
- c.chef=null;toastAll(`😠 ลูกค้าที่สั่ง ${c.dish.emoji} ${c.dish.name} รอนานเกินไป`);hud();checkEnd()
+ c.state='leaving';c.mood=MOODS[2];G.lost++;G.money=Math.max(0,G.money-MONEY.lost);
+ for(const t of c.items){const ch=t.chef;if(ch&&ch.order===t)dropOrder(ch,'😠 ลูกค้าเดินจากไป');t.chef=null}
+ partyLeaves(c);
+ toastAll(`😠 ลูกค้าที่สั่ง ${c.items.map(t=>t.dish.emoji).join('')} รอนานเกินไป −${fmtB(MONEY.lost)}`);hud()
 }
-function checkEnd(){if(G.resolved>=G.total&&!G.ending){G.ending=true;G.endT=1.6}}
 
 /* ================= CUSTOMERS ================= */
 function slotX(s){return (s-(G.maxConc-1)/2)*2.1}
-function newCustomerObj(id,dish,slot,x,max,how=0,cs=0){
+const seatXY=(T,id)=>({x:T.x+((id&1)?1.15:-1.15),z:T.z});
+function newCustomerObj(id,dishes,slot,x,max,how=0,cs=0,tb=-1,setI=-1,tids=null){
  const rig=makeCustomer();rig.g.scale.setScalar(.05);rig.g.rotation.y=Math.PI;scene.add(rig.g);
  const el=document.createElement('div');el.className='tg';el.style.visibility='hidden';
  el.innerHTML='<div class="in"><div class="cb"><span class="em"></span><i class="cd"></i></div><div class="pbar"><b></b></div></div>';tagsEl.appendChild(el);
- const c={id,dish,rig,slot,x,how:how|0,veh:null,state:'arriving',patience:max,max,chef:null,mood:'',el,em:el.querySelector('.em'),cd:el.querySelector('.cd'),bar:el.querySelector('.pbar'),barb:el.querySelector('.pbar b'),leaveT:0,_e:'',lx:x,lz:ZF-.3,tx:x,tz:ZF-.3,walk:0,hd:Math.PI};
- c.veh=makeVeh(c);c.cs=(cs&&c.veh)?1:0;if(c.veh){c.lx=c.tx=c.veh.dx;c.lz=c.tz=c.veh.dz}if(c.cs)c.x=c.veh.dx;
+ const c={id,dish:dishes[0],items:[],setI,set:setI>=0?(SETS[G.level]||[])[setI]||null:null,tb,rig,slot,x,sz:0,ex:0,ez:0,how:how|0,veh:null,cs:0,state:'arriving',patience:max,max,chef:null,mood:'',el,em:el.querySelector('.em'),cd:el.querySelector('.cd'),bar:el.querySelector('.pbar'),barb:el.querySelector('.pbar b'),leaveT:0,_e:'',lx:x,lz:ZF-.3,tx:x,tz:ZF-.3,walk:0,hd:Math.PI,eatT:0,eatMax:1,dirty:0,paid:0,comp:null,_sit:false,rem:false,dine:false};
+ c.items=dishes.map((d,i)=>({id:tids?tids[i]:G.nextTid++,c,dish:d,price:d.price,st:0,chef:null}));
+ if(tb>=0){
+  const T=G.tables[tb],s=seatXY(T,id),sd=T.x<-4?1:T.x>1?-1:((id>>1)&1?1:-1);
+  c.x=s.x;c.sz=s.z;c.ex=s.x+sd*3.8;c.ez=s.z+1.4;c.lx=c.tx=c.ex;c.lz=c.tz=c.ez;
+  if(dishes.length>=2){const r=makeCustomer(),o=seatXY(T,(id&1)^1);r.g.scale.setScalar(.9);r.g.position.set(o.x,0,o.z);r.g.rotation.y=(id&1)?Math.PI/2:-Math.PI/2;r.g.visible=false;scene.add(r.g);
+   r.legs.forEach(l=>{l.rotation.x=-1.5;l.position.y=.55;l.position.z=.3});c.comp=r}
+ }else{c.veh=makeVeh(c);c.cs=(cs&&c.veh)?1:0;if(c.veh){c.lx=c.tx=c.veh.dx;c.lz=c.tz=c.veh.dz}if(c.cs)c.x=c.veh.dx}
+ c.rem=tb>=0||!!c.cs;c.dine=tb>=0||(!!c.cs&&!!arrZ().boat);
+ if(c.veh&&c.dine&&c.veh.boat){const tr=makeTray();c.veh.g.add(tr.g);c.veh.tray=tr}
  return c
 }
-function spawnCustomer(){
- const used=new Set(G.customers.filter(c=>c.state!=='leaving').map(c=>c.slot));let slot=-1;
- for(let s=0;s<G.maxConc;s++)if(!used.has(s)){slot=s;break}
- if(slot<0)return false;
- const D=DIFFS[G.diff],dish=menu[Math.floor(Math.random()*menu.length)],x=slotX(slot),how=pickHow(),cs=how>0&&Math.random()<CS.p?1:0,max=Math.max(44*D.pat,(dish.patience-G.spawned*1.6)*D.pat)*(cs?CS.patx:1);
- const c=newCustomerObj(G.nextId++,dish,slot,x,max,how,cs);c.rig.g.position.set(c.tx,custY(c.tz),c.tz);G.customers.push(c);G.spawned++;return true
+function freeTable(){const a=G.tables.filter(T=>T.i<G.nTables&&!T.party&&T.dirty===0);return a.length?a[Math.floor(Math.random()*a.length)]:null}
+function rollItems(dine){                              // ออเดอร์ 1 โต๊ะ = หลายจาน หรือเป็นเซ็ต
+ const M=menu.length,SS=SETS[G.level]||[],rd=()=>Math.floor(Math.random()*M);
+ if(SS.length&&Math.random()<(dine?.22:.12)){const pool=dine?SS:SS.filter(s=>s.d.length<=2);if(pool.length){const s=pool[Math.floor(Math.random()*pool.length)];return {idx:s.d.slice(),setI:SS.indexOf(s)}}}
+ const q=Math.random(),k=dine?(q<.3?1:q<.7?2:q<.9?3:4):(q<.62?1:2),idx=[];for(let i=0;i<k;i++)idx.push(rd());
+ return {idx,setI:-1}
 }
+function spawnCustomer(){
+ const D=DIFFS[G.diff],A=arrZ();
+ let how=pickHow(),cs=0,T=null;
+ if(how>0)cs=Math.random()<(A.boat?CS.pb:CS.p)?1:0;
+ else if(Math.random()<MONEY.tblp)T=freeTable();
+ const used=new Set(G.customers.filter(c=>c.slot>=0&&(c.state!=='leaving'||c.dirty>0)).map(c=>c.slot));let slot=-1;
+ if(!T){for(let s=0;s<G.maxConc;s++)if(!used.has(s)){slot=s;break}if(slot<0)return false}
+ const dine=!!T||(cs&&!!A.boat),{idx,setI}=rollItems(dine),dishes=idx.map(i=>menu[i]);
+ const base=dishes.reduce((a,d)=>a+d.patience,0)/dishes.length,rem=!!T||cs;
+ const max=Math.max(44*D.pat,(base-G.spawned*1.6)*D.pat)*(rem?CS.patx:1)*(1+.55*(dishes.length-1));
+ const id=G.nextId++,c=newCustomerObj(id,dishes,T?-1:slot,T?0:slotX(slot),max,T?0:how,cs,T?T.i:-1,setI);
+ if(T)T.party=c;
+ c.rig.g.position.set(c.tx,custY(c.tz),c.tz);G.customers.push(c);G.spawned++;G.ordered+=dishes.length;return true
+}
+function tblHint(){try{const k='rcTblHint',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>{if(G.active)toastAll('🪑 ลูกค้านั่งโต๊ะ: เสิร์ฟถึงโต๊ะ → รอเขากิน → เก็บจาน 🧺 ไปล้างที่อ่าง')},700)}}catch(e){}}
 function csHint(){try{const k='rcCsHint',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>{if(G.active)toastAll('🚗🐪⛵ ลูกค้าบางคนรอรับอาหารที่พาหนะ · ถืออาหารเดินออกไปส่ง!')},900)}}catch(e){}}
-function svSpot(c){if(c.cs&&c.veh){const b=c.veh.boat;return {x:c.veh.dx,z:c.veh.dz-(b?1.5:.7),r:b?2.6:2.0}}return {x:c.x,z:SERVE_Z,r:0}}
-function purgeCustomers(){for(const c of G.customers)if(c.dead){scene.remove(c.rig.g);c.el.remove();if(c.veh)c.veh.cust=null}G.customers=G.customers.filter(c=>!c.dead)}
+function svSpot(c){if(c.tb>=0){const T=G.tables[c.tb];return {x:T.x,z:T.z,r:2.4}}if(c.cs&&c.veh){const b=c.veh.boat;return {x:c.veh.dx,z:c.veh.dz-(b?1.5:.7),r:b?2.6:2.0}}return {x:c.x,z:SERVE_Z,r:0}}
+function purgeCustomers(){for(const c of G.customers)if(c.dead){scene.remove(c.rig.g);if(c.comp)scene.remove(c.comp.g);c.el.remove();if(c.veh)c.veh.cust=null;if(c.tb>=0){const T=G.tables[c.tb];if(T&&T.party===c)T.party=null}}G.customers=G.customers.filter(c=>!c.dead)}
 function hostCustomers(dt){
- const active=G.customers.filter(c=>c.state!=='leaving').length;
- if(G.spawned<G.total&&active<G.maxConc){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=DIFFS[G.diff].gap[0]+Math.random()*DIFFS[G.diff].gap[1]}}
+ const D=DIFFS[G.diff],active=G.customers.filter(c=>c.state==='arriving'||c.state==='waiting').length;
+ if(G.timeLeft>MONEY.last&&!G.ending&&active<G.maxConc){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=D.gap[0]*MONEY.gapk[Math.max(0,Math.min(3,G.chefs.length-1))]+Math.random()*D.gap[1]}}
  for(const c of G.customers){
   const p=c.rig.g.position;
-  if(c.state==='arriving'){if(!custReady(c))continue;if(c.cs){c.state='waiting';csHint();continue}const dx=c.x-p.x,dz=CUST_Z-p.z,l=Math.hypot(dx,dz),sp=Math.min(l,dt*2.4);if(l>.03){p.x+=dx/l*sp;p.z+=dz/l*sp}else c.state='waiting'}
+  if(c.state==='arriving'){
+   if(!custReady(c))continue;
+   if(c.cs){c.state='waiting';csHint();continue}
+   const gz=c.tb>=0?c.sz:CUST_Z,dx=c.x-p.x,dz=gz-p.z,l=Math.hypot(dx,dz),sp=Math.min(l,dt*2.4);
+   if(l>.03){p.x+=dx/l*sp;p.z+=dz/l*sp}else{c.state='waiting';if(c.tb>=0)tblHint()}
+  }
   else if(c.state==='waiting'){c.patience-=dt;if(c.patience<=0){c.patience=0;timeoutCustomer(c)}}
+  else if(c.state==='eating'){c.eatT-=dt;if(c.eatT<=0)endEating(c)}
   else{
-   const side=c.x>=0?1:-1,tx=c.veh?c.veh.dx:c.x+side*2.4,tz=c.veh?c.veh.dz:ZF-.2,dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz);
+   const side=c.x>=0?1:-1;let tx,tz;
+   if(c.veh){tx=c.veh.dx;tz=c.veh.dz}else if(c.tb>=0){tx=c.ex;tz=c.ez}else{tx=c.x+side*2.4;tz=ZF-.2}
+   const dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz);
    if(l>.15){const sp=Math.min(l,dt*2.8);p.x+=dx/l*sp;p.z+=dz/l*sp}
-   else{c.leaveT+=dt;if(c.leaveT>(c.cs?1.3:.35))c.dead=true}
+   else if(!(c.dirty>0&&c.veh)){c.leaveT+=dt;if(c.leaveT>(c.cs?1.3:.35))c.dead=true}      // เรือที่ยังมีจานสกปรกค้างอยู่จะยังไม่ออกจากท่า
   }
  }
  purgeCustomers()
+}
+function setSit(c,on){if(c._sit===on)return;c._sit=on;c.rig.legs.forEach(l=>{if(on){l._o=[l.position.y,l.position.z];l.rotation.x=-1.5;l.position.y=.55;l.position.z=.3}else if(l._o){l.rotation.x=0;l.position.y=l._o[0];l.position.z=l._o[1]}})}
+function tableVis(T){
+ const on=T.i<G.nTables;if(T.g.visible!==on){T.g.visible=on;T.ob[0]=on?T.x:999}
+ if(!on)return;
+ const c=T.party,live=c&&!c.dead,sv=live?c.items.filter(t=>t.st===2).map(t=>t.dish):[];
+ showPlates(T.plates,sv,T.dirty,live&&c.state==='eating'?Math.max(.3,c.eatT/Math.max(1,c.eatMax)):1)
 }
 function visCustomers(dt){
  for(const c of G.customers){
   const g=c.rig.g,p=g.position;
   if(!G.host){const f=Math.min(1,dt*10);p.x+=(c.tx-p.x)*f;p.z+=(c.tz-p.z)*f}
-  const mv=Math.hypot(p.x-c.lx,p.z-c.lz)>.002;if(mv)c.hd=Math.atan2(p.x-c.lx,p.z-c.lz);c.lx=p.x;c.lz=p.z;c.walk+=dt*12;p.y=custY(p.z);g.visible=custReady(c)||c.state==='leaving';
-  const s=mv?Math.sin(c.walk)*.45:0;c.rig.legs[0].rotation.x=s;c.rig.legs[1].rotation.x=-s;
+  const seated=c.tb>=0&&(c.state==='waiting'||c.state==='eating');
+  const mv=Math.hypot(p.x-c.lx,p.z-c.lz)>.002;if(mv)c.hd=Math.atan2(p.x-c.lx,p.z-c.lz);c.lx=p.x;c.lz=p.z;c.walk+=dt*12;p.y=custY(p.z)+(seated?.045:0);g.visible=custReady(c)||c.state==='leaving'||c.state==='eating';
+  setSit(c,seated);
+  if(!seated){const s=mv?Math.sin(c.walk)*.45:0;c.rig.legs[0].rotation.x=s;c.rig.legs[1].rotation.x=-s}
   if(c.state==='arriving'){g.scale.setScalar(Math.min(1,g.scale.x+dt*2.5));g.rotation.y=mv?c.hd:Math.PI}
+  else if(seated){g.scale.setScalar(.9);g.rotation.y=(c.id&1)?-Math.PI/2:Math.PI/2}
   else{g.rotation.y=c.state==='leaving'&&mv?c.hd:0;g.scale.setScalar(c.state==='leaving'?Math.max(.01,1-Math.max(0,(c.leaveT||0)-(c.cs?1:0))*3):1)}
+  if(c.comp){const k=c.comp.g,T=G.tables[c.tb];k.visible=!!T&&seated;if(k.visible){const o=seatXY(T,(c.id&1)^1);k.position.set(o.x,custY(o.z)+.045,o.z)}}
+  const tr=c.veh&&c.veh.tray;if(tr){const sv=c.state==='leaving'?[]:c.items.filter(t=>t.st===2).map(t=>t.dish);showPlates(tr.plates,sv,c.dirty,c.state==='eating'?Math.max(.3,c.eatT/Math.max(1,c.eatMax)):1)}
  }
+ for(const T of G.tables)tableVis(T)
 }
 function updateCustTags(){
  for(const c of G.customers){
-  const show=c.state==='waiting'||(c.state==='leaving'&&(c.cs?c.leaveT<1:!(c.leaveT>0)));
+  const dirtyB=c.state==='leaving'&&c.dirty>0&&!!c.veh;
+  const show=c.state==='waiting'||c.state==='eating'||dirtyB||(c.state==='leaving'&&(c.cs?c.leaveT<1:!(c.leaveT>0)&&c.tb<0));
   c.el.style.visibility=show?'visible':'hidden';if(!show)continue;
-  place(c.el,c.rig.g.position.x,2.95,c.rig.g.position.z);
-  const e=c.state==='leaving'?c.mood:(c.cs&&c.veh?HOWE[c.veh.kind]+c.dish.emoji:c.dish.emoji);if(c._e!==e){c.em.textContent=e;c._e=e}
-  const r=c.patience/c.max;c.barb.style.width=(r*100).toFixed(0)+'%';c.bar.className='pbar'+(r<.25?' low':r<.5?' mid':'');
-  c.cd.style.background=c.chef?c.chef.hex:'transparent';c.cd.style.display=c.chef?'block':'none';
+  place(c.el,c.rig.g.position.x,2.95,c.rig.g.position.z,Math.min(90,innerWidth*.3));
+  let e;
+  if(c.state==='eating')e='😋';
+  else if(c.state==='leaving')e=dirtyB?'🧺×'+c.dirty:c.mood;
+  else e=(c.cs&&c.veh?HOWE[c.veh.kind]:c.tb>=0?'🪑'+(c.tb+1)+' ':'')+(c.set?c.set.emoji+' ':'')+c.items.map(t=>t.st===2?'✅':t.dish.emoji).join('');
+  if(c._e!==e){c.em.textContent=e;c._e=e;c.em.parentNode.classList.toggle('long',Array.from(e).length>7)}
+  const eat=c.state==='eating',r=eat?c.eatT/Math.max(1,c.eatMax):c.patience/c.max;c.barb.style.width=(r*100).toFixed(0)+'%';c.bar.className='pbar'+(eat?' eat':r<.25?' low':r<.5?' mid':'');
+  const ct=c.items.find(t=>t.st===1&&t.chef),hx=ct?ct.chef.hex:null;c.cd.style.background=hx||'transparent';c.cd.style.display=hx?'block':'none';
   c.bar.style.display=c.state==='leaving'?'none':'block'
  }
+ for(const T of G.tables){if(!T.el)continue;const on=T.i<G.nTables&&T.dirty>0;if(!on){T.el.style.visibility='hidden';continue}
+  place(T.el,T.x,2.3,T.z);const s='🧺×'+T.dirty;if(T._t!==s){T.em.textContent=s;T._t=s}}
 }
 
 /* ================= CHEF MOVEMENT / ANIMATION ================= */
 function blocked(x,z){for(const[ox,oz,hw,hd] of obstacles)if(Math.abs(x-ox)<hw+.35&&Math.abs(z-oz)<hd+.35)return true;return false}
 function stationsFor(ch){
- const l=stations.slice();
- if(ch.stage==='dish'&&ch.order&&ch.order.state==='waiting'){const o=ch.order,sp=svSpot(o);l.push({type:'serve',x:sp.x,z:sp.z,top:2.3,name:o.cs&&o.veh?'ส่งถึงที่ '+HOWE[o.veh.kind]:'เสิร์ฟลูกค้า',emoji:'🍽️',r:sp.r})}
+ const l=stations.slice(),o=ch.order;
+ if(ch.stage==='dish'&&o&&o.st===1&&o.c.state==='waiting'){const c=o.c,sp=svSpot(c);l.push({type:'serve',x:sp.x,z:sp.z,top:2.3,name:c.tb>=0?'เสิร์ฟโต๊ะ '+(c.tb+1):c.cs&&c.veh?'ส่งถึงที่ '+HOWE[c.veh.kind]:'เสิร์ฟลูกค้า',emoji:'🍽️',r:sp.r})}
+ if(ch.carry<MONEY.carry){
+  for(const T of G.tables)if(T.i<G.nTables&&T.dirty>0)l.push({type:'collect',x:T.x,z:T.z,top:2.3,name:'เก็บจานโต๊ะ '+(T.i+1)+' (×'+T.dirty+')',emoji:'🧺',r:2.4,sp:T});
+  for(const c of G.customers)if(c.dirty>0&&c.veh){const sp=svSpot(c);l.push({type:'collect',x:sp.x,z:sp.z,top:2.3,name:'เก็บจานที่เรือ (×'+c.dirty+')',emoji:'🧺',r:sp.r,sp:c})}}
  return l
 }
 function calcNear(ch){ch.near=null;let min=9;const r=ch.root.position;for(const s of stationsFor(ch)){const d=Math.hypot(r.x-s.x,r.z-s.z);if(d<(s.r||2.3)&&d<min){min=d;ch.near=s}}}
@@ -2827,8 +2982,8 @@ function animChef(ch,dt,t){
  }
  rig.head.rotation.y=Math.sin(t*1.0+ch.i)*.08;
  if(ch.shake>0){ch.shake=Math.max(0,ch.shake-dt*2);r.rotation.z=Math.sin(t*60)*.16*ch.shake}else r.rotation.z=0;
- rig.crate.visible=ch.stage==='hasIng'||ch.stage==='prepped';rig.plate.visible=ch.stage==='dish';rig.peel.visible=ch.peel>0;
- if(ch.order&&rig.plate.visible)rig.food.material.color.setHex(ch.order.dish.color)
+ rig.crate.visible=ch.stage==='hasIng'||ch.stage==='prepped';const carryOn=ch.carry>0&&ch.stage!=='dish';rig.plate.visible=ch.stage==='dish'||carryOn;rig.food.visible=!carryOn;rig.peel.visible=ch.peel>0;
+ if(ch.order&&rig.plate.visible&&!carryOn)rig.food.material.color.setHex(ch.order.dish.color)
  if(ch.push>0){ch.push-=dt;rig.arms.forEach(a=>a.rotation.x=-1.5)}                       // ท่าผลัก
  const diz=ch.stun>0;rig.stars.visible=diz;
  if(diz){rig.stars.rotation.y+=dt*6;rig.stars.position.y=3.65+Math.sin(t*5)*.06;r.rotation.z=Math.sin(t*4.2)*.13;rig.head.rotation.z=Math.sin(t*6.5)*.22}
@@ -2868,6 +3023,7 @@ function lifeChef(ch,dt,t,fx){
 }
 function hostSim(dt){
  hostCustomers(dt);
+ if(!G.ending){G.timeLeft-=dt;if(G.timeLeft<=0){G.timeLeft=0;G.ending=true;G.endT=1.2;toastAll('⏱️ หมดเวลา!')}const tl=Math.ceil(G.timeLeft);if(tl!==G._tl){G._tl=tl;hud()}}
  {const P=G.plates;let ch2=false;for(let i=P.eat.length-1;i>=0;i--){P.eat[i]-=dt;if(P.eat[i]<=0){P.eat.splice(i,1);P.dirty++;ch2=true}}if(ch2)hud()}
  for(const ch of G.chefs){
   if(ch.gone)continue;
@@ -2923,18 +3079,25 @@ function applyFx(dt,t){
 }
 
 /* ================= NAV ARROWS + TAGS ================= */
+function dirtySpot(ch){let best=null,bd=1e9;const rp=ch.root.position;
+ for(const T of G.tables)if(T.i<G.nTables&&T.dirty>0){const d=Math.hypot(rp.x-T.x,rp.z-T.z);if(d<bd){bd=d;best={x:T.x,z:T.z,top:2.4}}}
+ for(const c of G.customers)if(c.dirty>0&&c.veh){const d=Math.hypot(rp.x-c.veh.dx,rp.z-c.veh.dz);if(d<bd){bd=d;best={x:c.veh.dx,z:c.veh.dz,top:2.4}}}
+ return best}
 function targetOf(ch){
  if(ch.mg||ch.gone)return null;
  const nearestOf=type=>{let best=null,bd=1e9;for(const s of stations){if(s.type!==type)continue;const d=Math.hypot(ch.root.position.x-s.x,ch.root.position.z-s.z)+(s.busy&&s.busy!==ch?60:0);if(d<bd){bd=d;best=s}}return best};
  if(ch.battery<=0)return nearestOf('charger');
  switch(ch.stage){
-  case 'idle':{const need=G.customers.some(c=>c.state==='waiting'&&!c.chef),P=G.plates;
-   if(P.dirty>0&&(P.clean===0||!need))return nearestOf('sink');      // จานหมด / ว่างงาน → ไปล้างจาน
+  case 'idle':{const need=!!openTicket(),P=G.plates;
+   if(ch.carry>0)return nearestOf('sink');                           // มือเต็มจานสกปรก → ไปวางที่อ่าง
+   if(need&&(P.clean>0||P.dirty===0))return nearestOf('fridge');
+   const ds=dirtySpot(ch);if(ds)return ds;                           // ไม่มีออเดอร์ → ไปเก็บจานที่โต๊ะ/เรือ
+   if(P.dirty>0)return nearestOf('sink');
    return need?nearestOf('fridge'):null}
   case 'claimed':return nearestOf('fridge');
   case 'hasIng':return nearestOf('prep');
   case 'prepped':return nearestOf('stove');
-  case 'dish':{const o=ch.order;if(!o||o.state!=='waiting')return null;return o.cs&&o.veh?{x:o.veh.dx,z:o.veh.dz,top:2.4}:{x:o.x,z:SERVE_Z,top:2.3}}
+  case 'dish':{const o=ch.order;if(!o||o.st!==1||o.c.state!=='waiting')return null;const c=o.c;if(c.tb>=0){const T=G.tables[c.tb];return {x:T.x,z:T.z,top:2.3}}return c.cs&&c.veh?{x:c.veh.dx,z:c.veh.dz,top:2.4}:{x:c.x,z:SERVE_Z,top:2.3}}
  }
  return null
 }
@@ -2956,7 +3119,7 @@ function updateChefTags(){
  for(const ch of G.chefs){
   if(ch.gone)continue;
   const t=ch.tag;place(t.el,ch.root.position.x,3.25,ch.root.position.z);
-  const dots=ch.order?ch.order.dish.emoji+' '+'●'.repeat(STG[ch.stage]||0)+'○'.repeat(3-(STG[ch.stage]||0)):'';
+  const dots=(ch.order?ch.order.dish.emoji+' '+'●'.repeat(STG[ch.stage]||0)+'○'.repeat(3-(STG[ch.stage]||0)):'')+(ch.carry>0?(ch.order?' ':'')+'🧺×'+ch.carry:'');
   if(t._d!==dots){t.dots.textContent=dots;t._d=dots}
   t.batb.style.width=Math.round(ch.battery)+'%';t.bat.classList.toggle('low',ch.battery<=25);
   t.el.classList.toggle('sel',G.chefs.length>1&&ch.local);
@@ -2977,6 +3140,11 @@ function updateChefTags(){
 }
 
 /* ================= FLOW ================= */
+function tablesInit(n,level){
+ G.nTables=Math.min(TBL.length,n+1);G.tables=TBL;TBLG.position.y=(ARRZ[level]||ARRZ.city).y;TBLG.visible=true;
+ for(const T of TBL){T.party=null;T.dirty=0;const on=T.i<G.nTables;T.g.visible=on;T.ob[0]=on?T.x:999;
+  const el=document.createElement('div');el.className='tg';el.style.visibility='hidden';el.innerHTML='<div class="in"><div class="cb"><span class="em"></span></div></div>';tagsEl.appendChild(el);T.el=el;T.em=el.querySelector('.em');T._t=''}
+}
 function clearWorld(){
  for(const ch of G.chefs){scene.remove(ch.root);scene.remove(ch.nav.beacon);scene.remove(ch.nav.pivot)}
  for(const c of G.customers)scene.remove(c.rig.g);vehClear();
@@ -2993,12 +3161,13 @@ function startGame(cfg){
  menu=LEVELS[level].menu;applyScene(level,wxId);_pv='';
  for(let i=0;i<n;i++){
   const rig=makeRobot(COLORS[i],skinById((cfg.skins||[])[i]));rig.root.position.set((i-(n-1)/2)*1.7,0,2.7);scene.add(rig.root);
-  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,padShove:false,stun:0,shoveCd:0,immune:0,peel:0,peelCd:0,slipImm:0,padPeel:false,sauce:0,bi:0,sqCd:0,sqImm:0,stainT:0,stainCol:0xe53935,padSq:false,fx:null,soot:0,_sk:0,push:0,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
+  const ch={i,name:cfg.names[i],hex:HEX[i],rig,root:rig.root,local:i===cfg.me,inp:{sx:0,sy:0,run:false,mag:1},battery:100,served:0,washed:0,order:null,stage:'idle',mg:null,near:null,shake:0,walk:0,padAct:false,padShove:false,stun:0,shoveCd:0,immune:0,peel:0,peelCd:0,slipImm:0,padPeel:false,sauce:0,bi:0,sqCd:0,sqImm:0,stainT:0,stainCol:0xe53935,padSq:false,carry:0,collected:0,fx:null,soot:0,_sk:0,push:0,gone:false,placed:false,net:null,nav:makeNav(COLORS[i])};
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
  G.me=G.chefs[cfg.me];
- Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,resolved:0,served:0,lost:0,score:0,total:cfg.total||D.total(n),maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],peels:[],nextPeel:1,level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
- sauceReset(n);
+ const tmax=cfg.time||MONEY.time[diff];
+ Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,served:0,lost:0,money:0,target:cfg.target||goalOf(diff,n),timeLeft:tmax,timeMax:tmax,hit:false,ordered:0,nextTid:1,_tl:-1,maxConc:D.conc(n),spawnT:1.2,nextId:1,evts:[],peels:[],nextPeel:1,level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
+ sauceReset(n);tablesInit(n,level);
  $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label+' · '+WEATHERS[wxId].emoji;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
  document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';closeSetCard();rsReset();$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud();
@@ -3010,25 +3179,26 @@ function setPaused(v){
 }
 function endGame(){
  G.active=false;G.paused=false;
- const data={score:G.score,served:G.served,lost:G.lost,total:G.total,level:G.level,diff:G.diff,win:G.served>=Math.ceil(G.total*WIN_RATIO),res:G.chefs.map(c=>({name:c.name,served:c.served,washed:c.washed,hex:c.hex}))};
+ const ratio=G.money/Math.max(1,G.target),stars=ratio>=MONEY.stars[2]?3:ratio>=MONEY.stars[1]?2:ratio>=MONEY.stars[0]?1:0;
+ const data={money:G.money,target:G.target,stars,served:G.served,ordered:G.ordered,lost:G.lost,level:G.level,diff:G.diff,win:stars>=1,res:G.chefs.map(c=>({name:c.name,served:c.served,washed:c.washed,collected:c.collected|0,hex:c.hex}))};
  if(net.guests.length){const s=snapshot();for(const c of net.guests){try{c.send(s);c.send({t:'end',data})}catch(e){}}}
  showEnd(data)
 }
 function showEnd(d){
  $('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();
  for(const ch of G.chefs){ch.nav.beacon.visible=false;ch.nav.pivot.visible=false;ch.tag.key.classList.remove('on');ch.tag.keysh.classList.remove('on')}
- const win=!!d.win,ratio=d.served/d.total,L=LEVELS[d.level]||LEVELS.city,D=DIFFS[d.diff]||DIFFS.normal;
- const emoji=win?(ratio>=.85?'🏆':'🎉'):'🔋';
- const verdict=win?(ratio>=.85?'เชฟระดับมิชลิน!':'ผ่านด่านแล้ว เก่งมาก!'):`ต้องเสิร์ฟอย่างน้อย ${Math.ceil(d.total*WIN_RATIO)} จานถึงจะผ่านด่าน — ลองใหม่อีกครั้ง!`;
+ const win=!!d.win,st=d.stars|0,L=LEVELS[d.level]||LEVELS.city,D=DIFFS[d.diff]||DIFFS.normal;
+ const emoji=win?(st>=3?'🏆':'🎉'):'⏱️';
+ const verdict=win?(st>=3?'เชฟระดับมิชลิน! ยอดทะลุเป้าไปไกล':st>=2?'ยอดเยี่ยม ทะลุเป้าไปแล้ว!':'ผ่านด่านแล้ว เก่งมาก!'):`ยอดขายยังไม่ถึงเป้า ${fmtB(d.target)} — ลองใหม่อีกครั้ง!`;
  const isHost=G.host;
  const mine=d.res[G.me?G.me.i:0]||{served:0,washed:0},served=mine.served|0,washed=mine.washed|0,work=served+washed>0;
- if(work)api('earn',{served,washed,total:d.total,diff:d.diff,level:d.level,win}).then(j=>{const el=$('earnnote');if(!el)return;
+ if(work)api('earn',{served,washed,total:Math.max(1,Math.min(200,Math.max(d.served|0,d.ordered|0))),diff:d.diff,level:d.level,win}).then(j=>{const el=$('earnnote');if(!el)return;
   if(j&&j.ok){applyWallet(j);bpAddXp(j.bp_granted);el.innerHTML=`${COIN} +${j.granted}${j.capped?' (ถึงเพดานต่อช่วงเวลา)':''}${j.candy_granted?` · 🍬 +${j.candy_granted} Candy`:''}${j.xp_granted?` · ⭐ +${j.xp_granted} XP`:''}${j.bp_granted?` · 🎟️ +${j.bp_granted} BP`:''} · รวม ${COIN} ${wallet.coins} · 🍬 ${wallet.candy}`+(j.level>j.level_before?`<div class="lvup">⬆️ เลเวลอัป! Lv ${j.level_before} → Lv ${j.level}${j.level_coins?` · ${COIN} +${j.level_coins}`:''}</div>`:'')}
   else el.textContent='บันทึกรางวัลไม่สำเร็จ (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)'});
  const hint=win&&d.level==='snow'?(Date.now()<XMAS_END?'ด่านหิมะคริสต์มาส: ชนะแล้วได้ Candy 🍬 ไปแลกชุดซานต้าที่ร้านค้า':'ช่วงคริสต์มาสจบแล้ว จึงไม่ได้ Candy'):'';
- $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>${win?'ผ่านด่าน!':'ไม่ผ่านด่าน'}</h1><div class="sub">${L.emoji} ${esc(L.name)} · ${D.emoji} ${D.label}</div><p>คะแนนรวม <b style="color:#ffbd69;font-size:30px">${d.score}</b><br>เสิร์ฟสำเร็จ ${d.served}/${d.total} · ลูกค้าหนี ${d.lost}<br>${verdict}</p>
+ $('overlay').innerHTML=`<div class="dialog"><div class="emoji">${emoji}</div><h1>${win?'ผ่านด่าน!':'ไม่ผ่านด่าน'}</h1><div class="sub">${L.emoji} ${esc(L.name)} · ${D.emoji} ${D.label}</div><p>ยอดขาย <b style="color:#ffbd69;font-size:30px">${fmtB(d.money)}</b> <span style="opacity:.8">/ เป้า ${fmtB(d.target)}</span><br><span style="font-size:26px;letter-spacing:4px">${'⭐'.repeat(st)+'☆'.repeat(3-st)}</span><br>เสิร์ฟ ${d.served} จาน · ลูกค้าเดินหนี ${d.lost}<br>${verdict}</p>
  <p class="note" id="earnnote">${work?(win?COIN+' กำลังบันทึกรางวัล…':COIN+' กำลังบันทึกเหรียญ…'):COIN+' ไม่ได้ลงมือทำอะไรเลย จึงไม่ได้รางวัล'}</p>${hint?`<p class="note">${hint}</p>`:''}
- <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน · ล้าง ${c.washed|0} ใบ</span></div>`).join('')}</div>
+ <div class="res">${d.res.map((c,i)=>`<div style="--c:${c.hex}"><span>P${i+1} ${esc(c.name)}</span><span>${c.served} จาน · เก็บ ${c.collected|0} · ล้าง ${c.washed|0} ใบ</span></div>`).join('')}</div>
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับ Lobby'}</button></div></div>`;
  $('overlay').style.display='grid';
@@ -3042,11 +3212,11 @@ function chipsHTML(level,diff,id,wx){
  return `<div class="lbl">ด่าน</div><div class="chips" data-k="${id}lv">${Object.values(LEVELS).map(L=>`<button data-lv="${L.id}" class="${level===L.id?'on':''} ${L.open()?'':'lock'}">${L.emoji} ${L.name}${L.open()?'':' (จบแล้ว)'}</button>`).join('')}</div>
  <div class="lbl">สภาพอากาศ</div><div class="chips sm" data-k="${id}wx"><button data-wx="rand" class="${wx==='rand'?'on':''}">🎲 สุ่ม</button>${LEVELS[level].weathers.map(w=>`<button data-wx="${w}" class="${wx===w?'on':''}">${WEATHERS[w].emoji} ${WEATHERS[w].name}</button>`).join('')}</div>
  <div class="lbl">ความยาก</div><div class="chips" data-k="${id}df">${Object.entries(DIFFS).map(([k,D])=>`<button data-df="${k}" class="${diff===k?'on':''}">${D.emoji} ${D.label}</button>`).join('')}</div>
- <p class="note" style="margin:8px 0 0">${LEVELS[level].emoji} ${LEVELS[level].desc}<br>${wx==='rand'?'🎲 สภาพอากาศสุ่มทุกรอบ':WEATHERS[wx].emoji+' '+WEATHERS[wx].name}<br>${DIFFS[diff].emoji} ${DIFFS[diff].desc}</p>`
+ <p class="note" style="margin:8px 0 0">${LEVELS[level].emoji} ${LEVELS[level].desc}<br>${wx==='rand'?'🎲 สภาพอากาศสุ่มทุกรอบ':WEATHERS[wx].emoji+' '+WEATHERS[wx].name}<br>${DIFFS[diff].emoji} ${DIFFS[diff].desc}<br>🎯 เป้ายอดขาย ${fmtB(goalOf(diff,1))} ใน ${fmtT(MONEY.time[diff])} นาที (เล่นหลายคนเป้าเพิ่มตามจำนวนคน)</p>`
 }
 function avatarHTML(big){const k=skinById(wallet.skin);return `<div class="av${big?' big':''}" style="background:linear-gradient(135deg,${k.sw[0]} 50%,${k.sw[1]} 50%)">🤖<span class="lvb">Lv ${lvOf(wallet.xp)}</span></div>`}
 function xpBlock(){const x=xpInfo(wallet.xp);return `<div class="xpbar"><b style="width:${x.pct}%"></b></div><div class="xpt">${x.max?'เลเวลสูงสุดแล้ว 🏅':`XP ${x.cur}/${x.span} · อีก ${x.span-x.cur} XP ถึง Lv ${x.L+1}`}</div>`}
-function homeReset(){netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();prof.name=accName()}
+function homeReset(){TBLG.visible=false;netReset();G.active=false;G.online=false;G.host=true;$('btnPause').classList.remove('on');$('pausecard').style.display='none';hidePanel();prof.name=accName()}
 
 /* ================= PWA: ติดตั้งเป็นแอป + อัปเดตเวอร์ชัน ================= */
 const PWA={ev:null,upd:false,
@@ -3576,7 +3746,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;
 </script>
 </body>
 </html>
