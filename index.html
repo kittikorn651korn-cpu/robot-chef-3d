@@ -185,6 +185,7 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .gqb b{font-size:clamp(12px,3.5vw,15px);font-weight:900}.gqb small{font-size:11px;font-weight:400;color:#a8bbcb}
 .dialog .gqb.on{background:var(--gold);color:#263342;border-color:#fff8}.gqb.on small{color:#5a4a2c}
 .gqd{font-size:13px;line-height:1.6;color:#d6e3ee;min-height:5.2em;margin:6px 0 8px;text-align:left}
+.gq.tp{grid-template-columns:repeat(3,1fr)}.tpd{font-size:13px;line-height:1.6;color:#d6e3ee;min-height:3.2em;margin:6px 0 8px;text-align:left}
 .setsec{text-align:left;font-weight:700;margin-top:12px;color:var(--gold);font-size:14px}
 #setcard{z-index:12;display:none}
 .pcol{flex-direction:column;align-items:stretch}.pcol button{width:100%}
@@ -578,6 +579,23 @@ gqShadow();
 /* ================= TEXTURE PACK (วาดด้วยโค้ด ไม่พึ่งไฟล์ภาพ) =================
    วัสดุแบบเกมยุคใหม่ (PBR): สี + ความหยาบ(roughness) + ความนูน(bump) + แสงสะท้อนสภาพแวดล้อม(env) + tone mapping
    ระดับของวัสดุกำหนดโดย GFX.tx (ดูตาราง GQ ด้านบน) */
+/* ---- Texture Pack (ลายพื้น) — v=ความต่างสีแต่ละแผ่น  s=ความเข้มร่อง/เส้นแบ่ง  d=รายละเอียดเล็ก ๆ (เม็ด ลายไม้ คราบ)  w=ริ้วคลื่นน้ำ
+   คลีน (ค่าเริ่มต้น) = สีอ่อนเรียบ เส้นแบ่งจาง · เรียบ = สีล้วน · คลาสสิก = ลายเดิมทั้งหมด · จำค่าไว้ใน localStorage (rc_tp) · เปลี่ยนได้ทันที ไม่ต้องรีโหลด ---- */
+const TPS={
+ clean:{id:'clean',name:'คลีน',th:'สบายตา',v:.3,s:.45,d:.18,w:.4,desc:'ค่าเริ่มต้น · พื้นสีอ่อนเรียบ เส้นแบ่งจาง ๆ ไม่มีจุด/ลายไม้ถี่ ๆ · มองของบนพื้นและตัวละครได้ชัด สบายตา'},
+ flat:{id:'flat',name:'เรียบ',th:'สีล้วน',v:0,s:0,d:0,w:0,desc:'พื้นสีล้วนไม่มีลายเลย · เรียบที่สุด เหมาะกับคนที่เห็นลายแล้วตาลาย'},
+ classic:{id:'classic',name:'คลาสสิก',th:'ลายเต็ม',v:1,s:1,d:1,w:1,desc:'ลายพื้นแบบเดิม · กระเบื้องสลับสี ไม้เป็นแผ่น เม็ดทราย คราบ · ละเอียดแต่ค่อนข้างลายตา'}};
+function tpInitial(){try{const v=localStorage.getItem('rc_tp');if(TPS[v])return v}catch(e){}return 'clean'}
+const TP=Object.assign({},TPS[tpInitial()]),TXREG=[],TPCL=[];
+function cpar(c){if(c[0]==='#'){if(c.length===4)return[parseInt(c[1]+c[1],16),parseInt(c[2]+c[2],16),parseInt(c[3]+c[3],16)];return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]}const m=c.match(/[\d.]+/g);return[+m[0],+m[1],+m[2]]}
+function cmix(a,b,t){const x=cpar(a),y=cpar(b);return '#'+[0,1,2].map(i=>Math.round(x[i]+(y[i]-x[i])*t).toString(16).padStart(2,'0')).join('')}
+function tpCl(t){const c=t.clone();c.needsUpdate=true;TPCL.push(c);return c}
+function tpApply(id,save=true){const q=TPS[id];if(!q)return;Object.assign(TP,q);
+ if(save)try{localStorage.setItem('rc_tp',id)}catch(e){}
+ for(const r of TXREG){const g=r.c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,r.c.width,r.c.height);
+  if(r.m==null)r.draw(g,r.c.width,r.c.height);else{txS=7919;r.draw(g,r.c.width,r.c.height,r.m)}
+  g.restore();r.t.needsUpdate=true}
+ for(const t of TPCL)t.needsUpdate=true}
 const TXR=[],TXT=[],ROBM=[];let TXK=1,txS=1;
 const txr=()=>(txS=(txS*16807)%2147483647)/2147483647;
 const txAni=()=>Math.min(renderer.capabilities.getMaxAnisotropy(),GFX.cfg.an);
@@ -587,7 +605,7 @@ function txGrain(g,w,h,a){const id=g.getImageData(0,0,w,h),d=id.data;for(let i=0
 function txMake(size,draw,rx,ry){const o={};
  [['map',0,true],['bump',1,false],['rough',2,false]].forEach(([k,m,srgb])=>{
   const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');txS=7919;draw(g,size,size,m);
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=txAni();TXT.push(t);if(srgb)t.colorSpace=THREE.SRGBColorSpace;o[k]=t});
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=txAni();TXT.push(t);if(srgb)t.colorSpace=THREE.SRGBColorSpace;o[k]=t;TXREG.push({c,t,draw,m})});
  return o}
 function txUV(geo,w,h,d,t){const uv=geo.attributes.uv,sc=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];     // px nx py ny pz nz
  for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*sc[f][0]/t,uv.getY(i)*sc[f][1]/t)}uv.needsUpdate=true}
@@ -622,25 +640,27 @@ renderer.toneMapping=GFX.tx>0?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;re
 
 /* ---- ลายวัสดุ (ทุกฟังก์ชันวาด 3 โหมด: สี / ความสูง / ความหยาบ ด้วยตำแหน่งเดียวกัน) ---- */
 const WOODP={floor:['#c69a6d','#bb8c5f','#cfa577','#b98a5e','#c2935f'],deck:['#b48557','#a67a50','#bd9566','#ad8052']};
-function dTile(g,w,h,m){const n=2,sz=w/n,gp=5;
- g.fillStyle=txP(m,'#8fa196','#1c1c1c','#e6e6e6');g.fillRect(0,0,w,h);                        // ร่องยาแนว
- for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*sz+gp/2,y=j*sz+gp/2,t=sz-gp,bs=(i+j)%2?[170,188,177]:[208,220,211],v=(txr()-.5)*8;
+function dTile(g,w,h,m){const n=2,sz=w/n,gp=5,L=[208,220,211],D=[170,188,177],S=TP.s;
+ g.fillStyle=txP(m,cmix('#d0dcd3','#8fa196',S),cmix('#c8c8c8','#1c1c1c',S),cmix('#4a4a4a','#e6e6e6',S));g.fillRect(0,0,w,h);                        // ร่องยาแนว
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=i*sz+gp/2,y=j*sz+gp/2,t=sz-gp,bs=(i+j)%2?D.map((d,k)=>L[k]+(d-L[k])*TP.v):L,v=(txr()-.5)*8*TP.v;
   g.fillStyle=txP(m,`rgb(${bs[0]+v|0},${bs[1]+v|0},${bs[2]+v|0})`,'#c8c8c8','#4a4a4a');txRR(g,x,y,t,t,7);g.fill();
-  if(m===1){g.fillStyle='#f2f2f2';txRR(g,x+4,y+4,t-8,t-8,5);g.fill()}
-  if(m===0){for(let k=0;k<44;k++){g.fillStyle=`rgba(110,135,120,${.07+txr()*.1})`;g.fillRect(x+txr()*t,y+txr()*t,1+txr()*1.6,1+txr()*1.6)}
-   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.6;txRR(g,x+1.5,y+1.5,t-3,t-3,6);g.stroke()}}
- if(m===0)txGrain(g,w,h,5)}
-function dPlank(pal){return (g,w,h,m)=>{const n=6,bh=h/n;
- g.fillStyle=txP(m,'#5e3f26','#0c0c0c','#c8c8c8');g.fillRect(0,0,w,h);
- for(let i=0;i<n;i++){let x=-txr()*w*.7;
-  while(x<w){const len=w*(.5+txr()*.45),col=pal[Math.floor(txr()*pal.length)],y=i*bh+1.5,t=bh-3,gr=[];
-   for(let k=0;k<9;k++)gr.push([txr(),txr(),txr()]);const kn=txr()<.22?[txr(),txr()]:null;
-   g.fillStyle=txP(m,col,'#b4b4b4','#5c5c5c');g.fillRect(x+1.2,y,len-2.4,t);
-   for(const [a,b,c] of gr){const yy=y+2+a*(t-4),xx=x+b*len*.4,ll=len*(.35+c*.6);
-    g.strokeStyle=txP(m,`rgba(80,48,22,${.12+c*.16})`,'rgba(0,0,0,.35)','rgba(255,255,255,.18)');g.lineWidth=1;g.beginPath();g.moveTo(xx,yy);g.lineTo(Math.min(xx+ll,x+len-2),yy+(b-.5)*1.6);g.stroke()}
+  if(m===1){g.fillStyle=cmix('#c8c8c8','#f2f2f2',S);txRR(g,x+4,y+4,t-8,t-8,5);g.fill()}
+  if(m===0){for(let k=0,nk=Math.round(44*TP.d);k<nk;k++){g.fillStyle=`rgba(110,135,120,${.07+txr()*.1})`;g.fillRect(x+txr()*t,y+txr()*t,1+txr()*1.6,1+txr()*1.6)}
+   g.strokeStyle=`rgba(255,255,255,${.55*S})`;g.lineWidth=1.6;txRR(g,x+1.5,y+1.5,t-3,t-3,6);g.stroke()}}
+ if(m===0&&TP.d>0)txGrain(g,w,h,5*TP.d)}
+function dPlank(pal){return (g,w,h,m)=>{const cl=TP.id==='classic',n=cl?6:4,bh=h/n,b0=pal[0],S=TP.s,D=TP.d;
+ g.fillStyle=txP(m,cmix(b0,'#5e3f26',S),cmix('#b4b4b4','#0c0c0c',S),cmix('#5c5c5c','#c8c8c8',S));g.fillRect(0,0,w,h);
+ for(let i=0;i<n;i++){let x=cl?-txr()*w*.7:0;
+  while(x<w){const len=cl?w*(.5+txr()*.45):w,col=cmix(b0,pal[Math.floor(txr()*pal.length)],TP.v),y=i*bh+1.5,t=bh-3,gr=[];
+   for(let k=0;k<9;k++)gr.push([txr(),txr(),txr()]);const kn=D>.5&&txr()<.22?[txr(),txr()]:null;
+   g.fillStyle=txP(m,col,'#b4b4b4','#5c5c5c');if(cl)g.fillRect(x+1.2,y,len-2.4,t);else g.fillRect(0,y,w,t);
+   if(D>0)for(const [a,b,c] of gr){const yy=y+2+a*(t-4),xx=x+b*len*.4,ll=len*(.35+c*.6);
+    g.strokeStyle=txP(m,`rgba(80,48,22,${(.12+c*.16)*D})`,`rgba(0,0,0,${.35*D})`,`rgba(255,255,255,${.18*D})`);g.lineWidth=1;g.beginPath();g.moveTo(xx,yy);g.lineTo(Math.min(xx+ll,x+len-2),yy+(b-.5)*1.6);g.stroke()}
    if(kn){const kx=x+len*(.2+kn[0]*.6),ky=y+t*(.25+kn[1]*.5);g.strokeStyle=txP(m,'rgba(90,55,26,.38)','rgba(0,0,0,.4)','rgba(255,255,255,.2)');g.lineWidth=1.2;for(let r=2;r<7;r+=2){g.beginPath();g.ellipse(kx,ky,r*2.2,r*.9,0,0,6.3);g.stroke()}}
    x+=len}}
- if(m===0)txGrain(g,w,h,10)}}
+ if(m===0&&D>0)txGrain(g,w,h,10*D)}}
+// ไม้ระแนงดาดฟ้า/ท่าเรือ (ใช้ตอนกราฟิกต่ำ และบนเรือ) — คลีน/เรียบ ใช้แผ่นใหญ่ขึ้นและเส้นจางลง
+function dDeck(c,w,h){const n=TP.id==='classic'?4:2;for(let i=0;i<n;i++){c.fillStyle=i%2?cmix('#c39565','#b48557',TP.v):'#c39565';c.fillRect(0,i*h/n,w,h/n);c.fillStyle=cmix('#c39565','#8a6038',TP.s);c.fillRect(0,i*h/n,w,2);if(TP.id==='classic')c.fillRect((i*37)%w,i*h/n,2,h/n)}}
 function dWood(base){return (g,w,h,m)=>{g.fillStyle=txP(m,base,'#9a9a9a','#7a7a7a');g.fillRect(0,0,w,h);
  for(let i=0;i<80;i++){const y=txr()*h,l=w*(.3+txr()*.7),x=txr()*w,a=txr(),dk=a<.5;
   g.strokeStyle=txP(m,dk?`rgba(55,30,12,${.1+a*.3})`:`rgba(255,220,170,${.06+a*.16})`,dk?'rgba(0,0,0,.2)':'rgba(255,255,255,.18)','rgba(255,255,255,.12)');g.lineWidth=.7+txr()*1.6;
@@ -664,18 +684,19 @@ function dPlaster(g,w,h,m){g.fillStyle=txP(m,'#f5f1eb','#808080','#cccccc');g.fi
 function dBead(g,w,h,m){const n=8,sw=w/n;g.fillStyle=txP(m,'#f2f6f3','#b0b0b0','#aaaaaa');g.fillRect(0,0,w,h);
  for(let i=0;i<n;i++){const x=i*sw;g.fillStyle=txP(m,'rgba(60,85,70,.3)','#000','#e8e8e8');g.fillRect(x,0,2.6,h);g.fillStyle=txP(m,'rgba(255,255,255,.4)','#d8d8d8','#808080');g.fillRect(x+3,0,2,h)}
  if(m===0)txGrain(g,w,h,6)}
-function dRug(g,w,h,m){g.fillStyle=txP(m,'#f2e8e4','#909090','#e0e0e0');g.fillRect(0,0,w,h);
+function dRug(g,w,h,m){const S=TP.s;g.fillStyle=txP(m,'#f2e8e4','#909090','#e0e0e0');g.fillRect(0,0,w,h);
+ if(TP.id==='classic'){
  for(let y=0;y<h;y+=4){g.fillStyle=txP(m,(y/4)%2?'rgba(120,40,30,.12)':'rgba(255,255,255,.12)','rgba(0,0,0,.2)','rgba(0,0,0,0)');g.fillRect(0,y,w,2)}
- for(let x=0;x<w;x+=4){g.fillStyle=txP(m,(x/4)%2?'rgba(120,40,30,.09)':'rgba(255,255,255,.09)','rgba(0,0,0,.15)','rgba(0,0,0,0)');g.fillRect(x,0,2,h)}
- for(const [yy,col,lw] of [[h*.25,'rgba(255,255,255,.6)',5],[h*.75,'rgba(255,255,255,.6)',5],[h*.5,'rgba(110,35,25,.4)',3]]){g.strokeStyle=txP(m,col,'#ffffff','rgba(0,0,0,0)');g.lineWidth=lw;g.beginPath();for(let x=0;x<=w;x+=16){const y=yy+((x/16)%2?-7:7);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
- if(m===0)txGrain(g,w,h,8)}
-function dSlab(g,w,h,m){const n=2,sz=w/n;g.fillStyle=txP(m,'#b9b4a8','#202020','#f0f0f0');g.fillRect(0,0,w,h);
- for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=txr()*14;g.fillStyle=txP(m,`rgb(${242-v|0},${240-v|0},${236-v|0})`,'#d0d0d0','#e6e6e6');g.fillRect(i*sz+2,j*sz+2,sz-4,sz-4)}
- for(let i=0;i<30;i++){const x=txr()*w,y=txr()*h,r=4+txr()*16;g.fillStyle=txP(m,`rgba(110,105,95,${.03+txr()*.04})`,'rgba(0,0,0,.05)','rgba(0,0,0,0)');g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
- if(m!==2)txGrain(g,w,h,m===0?16:30)}
+ for(let x=0;x<w;x+=4){g.fillStyle=txP(m,(x/4)%2?'rgba(120,40,30,.09)':'rgba(255,255,255,.09)','rgba(0,0,0,.15)','rgba(0,0,0,0)');g.fillRect(x,0,2,h)}}
+ for(const [yy,col,lw] of [[h*.25,`rgba(255,255,255,${.6*S})`,5],[h*.75,`rgba(255,255,255,${.6*S})`,5],[h*.5,`rgba(110,35,25,${.4*S})`,3]]){g.strokeStyle=txP(m,col,cmix('#909090','#ffffff',S),'rgba(0,0,0,0)');g.lineWidth=lw;g.beginPath();for(let x=0;x<=w;x+=16){const y=yy+((x/16)%2?-7:7);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ if(m===0&&TP.d>0)txGrain(g,w,h,8*TP.d)}
+function dSlab(g,w,h,m){const n=2,sz=w/n,S=TP.s;g.fillStyle=txP(m,cmix('#f2f0ec','#b9b4a8',S),cmix('#d0d0d0','#202020',S),cmix('#e6e6e6','#f0f0f0',S));g.fillRect(0,0,w,h);
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=txr()*14*TP.v;g.fillStyle=txP(m,`rgb(${242-v|0},${240-v|0},${236-v|0})`,'#d0d0d0','#e6e6e6');g.fillRect(i*sz+2,j*sz+2,sz-4,sz-4)}
+ for(let i=0,ni=Math.round(30*TP.d);i<ni;i++){const x=txr()*w,y=txr()*h,r=4+txr()*16;g.fillStyle=txP(m,`rgba(110,105,95,${.03+txr()*.04})`,'rgba(0,0,0,.05)','rgba(0,0,0,0)');g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
+ if(m!==2&&TP.d>0)txGrain(g,w,h,(m===0?16:30)*TP.d)}
 function dGrit(g,w,h,m){g.fillStyle=txP(m,'#f3f3f3','#808080','#e6e6e6');g.fillRect(0,0,w,h);
- for(let i=0;i<260;i++){const x=txr()*w,y=txr()*h,r=.8+txr()*2.2,a=txr();g.fillStyle=txP(m,a>.5?'rgba(255,255,255,.5)':'rgba(90,90,90,.16)',a>.5?'rgba(255,255,255,.3)':'rgba(0,0,0,.25)','rgba(0,0,0,0)');g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
- if(m!==2)txGrain(g,w,h,m===0?18:34)}
+ for(let i=0,ni=Math.round(260*TP.d);i<ni;i++){const x=txr()*w,y=txr()*h,r=.8+txr()*2.2,a=txr();g.fillStyle=txP(m,a>.5?'rgba(255,255,255,.5)':'rgba(90,90,90,.16)',a>.5?'rgba(255,255,255,.3)':'rgba(0,0,0,.25)','rgba(0,0,0,0)');g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}
+ if(m!==2&&TP.d>0)txGrain(g,w,h,(m===0?18:34)*TP.d)}
 function dPanel(g,w,h,m){g.fillStyle=txP(m,'#ffffff','#a0a0a0','#9a9a9a');g.fillRect(0,0,w,h);
  g.strokeStyle=txP(m,'rgba(40,60,70,.38)','#000','#e0e0e0');g.lineWidth=2;g.strokeRect(6,6,w-12,h-12);g.beginPath();g.moveTo(6,h*.62);g.lineTo(w-6,h*.62);g.stroke();
  for(const [x,y] of [[14,14],[w-14,14],[14,h-14],[w-14,h-14]]){g.fillStyle=txP(m,'rgba(40,60,70,.5)','#fff','#808080');g.beginPath();g.arc(x,y,3,0,6.3);g.fill()}
@@ -685,7 +706,7 @@ let _txRob=null;const txRobot=()=>_txRob||(_txRob=txMake(128,dPanel));
 function box(p,x,y,z,w,h,d,m,cast=true){const gg=new THREE.BoxGeometry(w,h,d);if(m.userData.tile)txUV(gg,w,h,d,m.userData.tile);const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o}
 function cyl(p,x,y,z,r1,r2,h,m,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function sphere(p,x,y,z,r,m){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o}
-function canvasTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+function canvasTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;TXREG.push({c,t,draw});return t}
 function plane(w,d,x,z,tex){const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:tex,roughness:.85}));o.rotation.x=-Math.PI/2;o.position.set(x,.01,z);o.receiveShadow=true;scene.add(o);return o}
 
 const obstacles=[];                         // [x,z,halfW,halfD]
@@ -693,9 +714,9 @@ const DECO={},DECO_LV={city:['city'],snow:['city','snow'],desert:['desert'],sea:
 function decoApply(level){const on=new Set(DECO_LV[level]||[]);for(const k in DECO)for(const[o,x]of DECO[k])o[0]=on.has(k)?x:999}
 const MIDZ=(ZB+ZF)/2;
 box(scene,0,-.2,MIDZ,RX*2+.4,.4,ZF-ZB+.4,M.floor,false);
-const tileTex=canvasTex(128,128,(g,w)=>{const s=w/2;for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#d1dcd3':'#e3ebe4';g.fillRect(i*s,j*s,s,s);g.strokeStyle='#b6c5ba';g.lineWidth=3;g.strokeRect(i*s,j*s,s,s)}},RX*2/3.2,(KF-ZB)/3.2);
+const tileTex=canvasTex(128,128,(g,w)=>{const s=w/2;for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?cmix('#e3ebe4','#d1dcd3',TP.v):'#e3ebe4';g.fillRect(i*s,j*s,s,s);g.strokeStyle=cmix('#e3ebe4','#b6c5ba',TP.s);g.lineWidth=3;g.strokeRect(i*s,j*s,s,s)}},RX*2/3.2,(KF-ZB)/3.2);
 const kfl=plane(RX*2,KF-ZB,0,(KF+ZB)/2,tileTex);txBind(kfl.material,txMake(256,dTile,RX*2/3.2,(KF-ZB)/3.2),{bump:.9,env:.18});
-const plankTex=canvasTex(128,128,(g,w,h)=>{const n=4;for(let i=0;i<n;i++){g.fillStyle=i%2?'#b98a5e':'#c69a6d';g.fillRect(0,i*h/n,w,h/n);g.fillStyle='#8f6542';g.fillRect(0,i*h/n,w,2)}},RX*2/2.4,4.6/2.4);
+const plankTex=canvasTex(128,128,(g,w,h)=>{const n=4;for(let i=0;i<n;i++){g.fillStyle=i%2?cmix('#c69a6d','#b98a5e',TP.v):'#c69a6d';g.fillRect(0,i*h/n,w,h/n);g.fillStyle=cmix('#c69a6d','#8f6542',TP.s);g.fillRect(0,i*h/n,w,2)}},RX*2/2.4,4.6/2.4);
 const dfl=plane(RX*2,ZF-5,0,(5+ZF)/2,plankTex);txBind(dfl.material,txMake(512,dPlank(WOODP.floor),RX*2/3.6,(ZF-5)/3.6),{bump:1.1,env:.25});
 Object.assign(M.wood.userData,{tile:1.6});Object.assign(M.top.userData,{tile:1.3});Object.assign(M.steel.userData,{tile:1.5});Object.assign(M.wall.userData,{tile:3});Object.assign(M.wain.userData,{tile:2});Object.assign(M.rug.userData,{tile:1.2});
 txBind(M.wood,txMake(256,dWood('#986b4a')),{color:0xffffff,bump:.7,env:.12});
@@ -736,7 +757,7 @@ const CITY={group:new THREE.Group(),ground:null,walk:null,roofs:[],leaf:mat(0x4f
 {
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x9aa89c,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);CITY.ground=gm;txBind(gm.material,txMake(256,dGrit,500/9,500/9),{bump:.5});
  const sw=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshStandardMaterial({color:0xcfc9bc,roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,GY+.01,TCZ);sw.receiveShadow=true;scene.add(sw);CITY.walk=sw;txBind(sw.material,txMake(256,dSlab,TW/3.1,TD/3.1),{bump:.8});
- const roadTex=(horiz,len)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3d4348';g.fillRect(0,0,w,h);g.fillStyle='#e8e2c0';if(horiz)g.fillRect(8,h/2-3,w*.5,6);else g.fillRect(w/2-3,8,6,h*.5);txGrain(g,w,h,18)},horiz?len/8:1,horiz?1:len/8);
+ const roadTex=(horiz,len)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3d4348';g.fillRect(0,0,w,h);g.fillStyle='#e8e2c0';if(horiz)g.fillRect(8,h/2-3,w*.5,6);else g.fillRect(w/2-3,8,6,h*.5);TP.d>0&&txGrain(g,w,h,18*TP.d)},horiz?len/8:1,horiz?1:len/8);
  const road=(horiz,c,y)=>{const len=160+(horiz?2*DXS:DZFm-DZB),m=new THREE.Mesh(new THREE.PlaneGeometry(horiz?len:6,horiz?6:len),new THREE.MeshStandardMaterial({map:roadTex(horiz,len),roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(horiz?0:c,GY+y,horiz?c:(DZB+DZFm)/2);m.receiveShadow=true;CITY.group.add(m)};
  road(true,17+DZFm,.02);road(true,-17+DZB,.02);road(false,-19-DXS,.03);road(false,19+DXS,.03);
  const WINP=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)WINP.push(Math.random()<.42);
@@ -802,7 +823,7 @@ const SEAY=GY+.06;
   const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;g.add(m);return m};
  // sea
  const seaTex=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#d8f1f4';c.fillRect(0,0,w,h);c.lineCap='round';
-  for(let i=0;i<46;i++){const x=Math.random()*w,y=Math.random()*h,l=14+Math.random()*30;c.strokeStyle=Math.random()<.5?'rgba(255,255,255,.75)':'rgba(120,190,205,.45)';c.lineWidth=2+Math.random()*2;
+  for(let i=0,ni=Math.round(46*TP.w);i<ni;i++){const x=Math.random()*w,y=Math.random()*h,l=14+Math.random()*30;c.strokeStyle=Math.random()<.5?'rgba(255,255,255,.75)':'rgba(120,190,205,.45)';c.lineWidth=2+Math.random()*2;
    for(const ox of [-w,0,w]){c.beginPath();c.moveTo(x+ox,y);c.quadraticCurveTo(x+ox+l/2,y-5,x+ox+l,y);c.stroke()}}},1/16,1/16);
  BEACH.seaTex=seaTex;BEACH.zf=zf;
  const shSea=path([[-270,-270],[270,-270],[270,270],[-270,270],[-270,-270]],new THREE.Shape());shSea.holes.push(path(ring(0),new THREE.Path()));
@@ -811,7 +832,7 @@ const SEAY=GY+.06;
  strip(-3.2,.2,new THREE.MeshStandardMaterial({color:0xcdb583,roughness:1}),GY+.03);                 // wet sand
  for(const [a,b,o] of [[.1,1.2,.65],[1.5,2.2,.4]]){const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:o,depthWrite:false});strip(a,b,m,SEAY+.02);BEACH.foam.push({m,o,ph:a*3})}
  // boardwalk deck under the kitchen
- const plank=canvasTex(128,128,(c,w,h)=>{const n=4;for(let i=0;i<n;i++){c.fillStyle=i%2?'#b48557':'#c39565';c.fillRect(0,i*h/n,w,h/n);c.fillStyle='#8a6038';c.fillRect(0,i*h/n,w,2);c.fillRect((i*37)%w,i*h/n,2,h/n)}},TW/3.2,TD/3.2);
+ const plank=canvasTex(128,128,dDeck,TW/3.2,TD/3.2);
  const deck=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshStandardMaterial({map:plank,roughness:.9}));deck.rotation.x=-Math.PI/2;deck.position.set(0,GY+.045,TCZ);deck.receiveShadow=true;g.add(deck);BEACH.deck=deck;txBind(deck.material,txMake(512,dPlank(WOODP.deck),TW/3.6,TD/3.6),{bump:1.1});
  // pier out to sea (back right)
  {const pl=new THREE.MeshStandardMaterial({color:0xa97a4e,roughness:.9}),post=mat(0x6b4b32);
@@ -1471,7 +1492,7 @@ function dinerBoat(canopy,S){const b=new THREE.Group();b.rotation.order='YXZ';
 {
  const S=mkStage('desert'),g=S.group;
  const sand=[0xe8cc96,0xdfbf84,0xeed6a4,0xd9b67a];
- const tile=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#d8b98a';c.fillRect(0,0,w,h);for(let j=0;j<4;j++)for(let i=0;i<4;i++){c.fillStyle=['#dcbf90','#d2b180','#e0c597','#cdab79'][(i*3+j*5)%4];c.fillRect(i*32+1.5,j*32+1.5,29,29)}},TW/3.2,TD/3.2);
+ const tile=canvasTex(128,128,(c,w,h)=>{c.fillStyle=TP.id==='classic'?'#d8b98a':cmix('#d8b98a','#caa979',TP.s*.5);c.fillRect(0,0,w,h);for(let j=0;j<4;j++)for(let i=0;i<4;i++){c.fillStyle=cmix('#d8b98a',['#dcbf90','#d2b180','#e0c597','#cdab79'][(i*3+j*5)%4],TP.id==='classic'?1:TP.v*.35);c.fillRect(i*32+1.5,j*32+1.5,29,29)}},TW/3.2,TD/3.2);
  flat(g,TW,TD,0,GY+.045,TCZ,new THREE.MeshStandardMaterial({map:tile,roughness:.95}));
  // ทางทรายที่รถ/อูฐวิ่ง
  flat(g,220+2*DXS,3.6,0,GY+.03,14.7+DZFm,new THREE.MeshStandardMaterial({color:0xd6b57c,roughness:1}));
@@ -1526,7 +1547,7 @@ function dinerBoat(canopy,S){const b=new THREE.Group();b.rotation.order='YXZ';
 {
  const S=mkStage('sea'),g=S.group;
  const seaTex=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#bfe9f1';c.fillRect(0,0,w,h);c.lineCap='round';
-  for(let i=0;i<50;i++){const x=Math.random()*w,y=Math.random()*h,l=14+Math.random()*30;c.strokeStyle=Math.random()<.5?'rgba(255,255,255,.75)':'rgba(90,170,200,.45)';c.lineWidth=2+Math.random()*2;
+  for(let i=0,ni=Math.round(50*TP.w);i<ni;i++){const x=Math.random()*w,y=Math.random()*h,l=14+Math.random()*30;c.strokeStyle=Math.random()<.5?'rgba(255,255,255,.75)':'rgba(90,170,200,.45)';c.lineWidth=2+Math.random()*2;
    for(const ox of [-w,0,w]){c.beginPath();c.moveTo(x+ox,y);c.quadraticCurveTo(x+ox+l/2,y-5,x+ox+l,y);c.stroke()}}},1/16,1/16);S.seaTex=seaTex;
  const sea=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x2a9fc0,map:seaTex,roughness:.28,metalness:.12}));sea.rotation.x=-Math.PI/2;sea.position.y=SEA2Y;sea.receiveShadow=true;g.add(sea);S.sea=sea;
  // ---- ตัวเรือ: ลำใหญ่ ท้ายเรือยาวไปด้านหลัง
@@ -1535,9 +1556,9 @@ function dinerBoat(canopy,S){const b=new THREE.Group();b.rotation.order='YXZ';
  const HWD=34+2*DXS;
  box(g,0,(HY+H0)/2,HC,HWD,HY-H0,HD,hullM);
  box(g,0,GY-.3,HC,HWD+.1,.18,HD+.1,creamM,false);box(g,0,GY-.58,HC,HWD+.12,.1,HD+.12,redM,false);rect(g,HWD+.6,HD+.6,1.0,0,HY+.06,HC,trimM);
- const plank=canvasTex(128,128,(c,w,h)=>{const n=4;for(let i=0;i<n;i++){c.fillStyle=i%2?'#b48557':'#c39565';c.fillRect(0,i*h/n,w,h/n);c.fillStyle='#8a6038';c.fillRect(0,i*h/n,w,2);c.fillRect((i*37)%w,i*h/n,2,h/n)}},TW/3.2,TD/3.2);
+ const plank=canvasTex(128,128,dDeck,TW/3.2,TD/3.2);
  flat(g,TW,TD,0,GY+.05,TCZ,new THREE.MeshStandardMaterial({map:plank,roughness:.9}));
- const plank2=plank.clone();plank2.needsUpdate=true;plank2.repeat.set((33+2*DXS)/3.2,11/3.2);flat(g,33+2*DXS,11.2,0,GY+.05,-18.4+DZB,new THREE.MeshStandardMaterial({map:plank2,roughness:.9}));
+ const plank2=tpCl(plank);plank2.repeat.set((33+2*DXS)/3.2,11/3.2);flat(g,33+2*DXS,11.2,0,GY+.05,-18.4+DZB,new THREE.MeshStandardMaterial({map:plank2,roughness:.9}));
  // ช่องหน้าต่างกลมข้างลำเรือ (เรืองแสงตอนกลางคืน)
  const pm=new THREE.MeshStandardMaterial({color:0xf7e7b0,emissive:0xffc866,emissiveIntensity:.15,roughness:.4});S.glow.push({m:pm,d:.15,n:2.6});
  for(const sx of [-1,1])for(let z=-22+DZB;z<=12+DZFm;z+=4){const o=cyl(g,sx*(17.03+DXS),GY-.62,z,.3,.3,.08,pm,12);o.rotation.z=Math.PI/2;o.castShadow=false}
@@ -1608,16 +1629,16 @@ function dinerBoat(canopy,S){const b=new THREE.Group();b.rotation.order='YXZ';
 /* ---------- ฉากชนบท: นาข้าว โรงนา ไซโล กังหันลม เรือนไทยใต้ถุนสูง ควาย ไก่ หุ่นไล่กา ถนนลูกรัง หิ่งห้อยตอนกลางคืน ---------- */
 {
  const S=mkStage('farm'),g=S.group;
- const yard=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#cbb07a';c.fillRect(0,0,w,h);for(let i=0;i<70;i++){c.fillStyle=Math.random()<.5?'#bfa16a':'#d8bd8a';c.beginPath();c.arc(Math.random()*w,Math.random()*h,2+Math.random()*5,0,6.283);c.fill()}
-  for(let i=0;i<16;i++){c.fillStyle='#8da85a';c.fillRect(Math.random()*w,Math.random()*h,2,6)}},TW/4,TD/4);
+ const yard=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#cbb07a';c.fillRect(0,0,w,h);for(let i=0,ni=Math.round(70*TP.d);i<ni;i++){c.fillStyle=cmix('#cbb07a',Math.random()<.5?'#bfa16a':'#d8bd8a',TP.v);c.beginPath();c.arc(Math.random()*w,Math.random()*h,2+Math.random()*5,0,6.283);c.fill()}
+  for(let i=0,ni=Math.round(16*TP.d);i<ni;i++){c.fillStyle='#8da85a';c.fillRect(Math.random()*w,Math.random()*h,2,6)}},TW/4,TD/4);
  flat(g,TW,TD,0,GY+.045,TCZ,new THREE.MeshStandardMaterial({map:yard,roughness:1}));
- const road=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#c8a870';c.fillRect(0,0,w,h);c.fillStyle='#b99659';c.fillRect(0,14,w,10);c.fillRect(0,40,w,10);for(let i=0;i<40;i++){c.fillStyle='#d9bf8c';c.fillRect(Math.random()*w,Math.random()*h,3,2)}},40*(240+2*DXS)/240,1);
+ const road=canvasTex(128,64,(c,w,h)=>{c.fillStyle='#c8a870';c.fillRect(0,0,w,h);c.fillStyle=cmix('#c8a870','#b99659',TP.s);c.fillRect(0,14,w,10);c.fillRect(0,40,w,10);for(let i=0,ni=Math.round(40*TP.d);i<ni;i++){c.fillStyle=cmix('#c8a870','#d9bf8c',TP.v);c.fillRect(Math.random()*w,Math.random()*h,3,2)}},40*(240+2*DXS)/240,1);
  flat(g,240+2*DXS,5.4,0,GY+.03,14.9+DZFm,new THREE.MeshStandardMaterial({map:road,roughness:1}));
  // ---- นาข้าว: แปลงเขียว/ทอง/น้ำขัง + คันนา
- const rice=(a,b)=>canvasTex(64,64,(c,w,h)=>{c.fillStyle=a;c.fillRect(0,0,w,h);c.strokeStyle=b;c.lineWidth=2;for(let x=2;x<w;x+=6)for(let y=0;y<h;y+=8){c.beginPath();c.moveTo(x,y+6);c.lineTo(x+(y%16?1:-1),y);c.stroke()}},1,1);
+ const rice=(a,b)=>canvasTex(64,64,(c,w,h)=>{c.fillStyle=a;c.fillRect(0,0,w,h);c.strokeStyle=cmix(a,b,.35+.65*TP.v);c.lineWidth=2;for(let x=2;TP.d>0&&x<w;x+=6)for(let y=0;y<h;y+=8){c.beginPath();c.moveTo(x,y+6);c.lineTo(x+(y%16?1:-1),y);c.stroke()}},1,1);
  const FM=[0,1,2].map(i=>{const t=[rice('#79b94c','#4f9a37'),rice('#d8bf55','#b08c2a'),rice('#5fa83f','#3e8030')][i];return t}),bund=mat(0x8a6a45,1);
  const WAT=new THREE.MeshStandardMaterial({color:0x7fbfb0,roughness:.12,metalness:.15});
- const paddy=(x,z,w,d,k)=>{let m;if(k===3)m=WAT;else{const t=FM[k].clone();t.needsUpdate=true;t.repeat.set(w/5,d/5);m=new THREE.MeshStandardMaterial({map:t,roughness:1})}
+ const paddy=(x,z,w,d,k)=>{let m;if(k===3)m=WAT;else{const t=tpCl(FM[k]);t.repeat.set(w/5,d/5);m=new THREE.MeshStandardMaterial({map:t,roughness:1})}
   flat(g,w,d,x,GY+.02,z,m);for(const[bx,bz,bw,bd]of [[x,z-d/2,w+.6,.5],[x,z+d/2,w+.6,.5],[x-w/2,z,.5,d],[x+w/2,z,.5,d]]){const o=box(g,bx,GY+.1,bz,bw,.2,bd,bund,false);o.castShadow=false}};
  {let k=0;const EXG=Math.ceil(DXS/17)*17;for(let cx=-84-EXG;cx<=84+EXG;cx+=17)for(let cz=-36+DZB;cz>=-90+DZB;cz-=15){paddy(cx,cz,15.4,13.4,(k++*7+(cx<0?1:0))%4)}}
  if(WS===1){for(const[x,z,k]of [[-44,-12,0],[-44,2,3],[-60,-12,1],[-60,2,0],[44,-12,2],[44,2,3],[60,-12,0],[60,2,1],[-30,-26,3],[30,-30,1],[0,-34,0]])paddy(x,z,k===3?14:13,12,k)}
@@ -3384,16 +3405,22 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 function gfxPicker(){const c=GFX.cfg;
  return `<div class="gq" role="radiogroup" aria-label="คุณภาพกราฟิก">${GQ.map(q=>`<button class="gqb${q.id===GFX.q?' on':''}" data-q="${q.id}" role="radio" aria-checked="${q.id===GFX.q}"><b>${q.name}</b><small>${q.th}</small></button>`).join('')}</div>
  <p class="gqd">${c.desc}</p>`}
-function gfxBind(root){
- root.querySelectorAll('.gqb').forEach(b=>b.onclick=()=>{
+function tpPicker(){return `<div class="gq tp" role="radiogroup" aria-label="Texture Pack">${Object.values(TPS).map(q=>`<button class="gqb tpb${q.id===TP.id?' on':''}" data-t="${q.id}" role="radio" aria-checked="${q.id===TP.id}"><b>${q.name}</b><small>${q.th}</small></button>`).join('')}</div><p class="tpd">${TPS[TP.id].desc}</p>`}
+function tpBind(root){root.querySelectorAll('.tpb').forEach(b=>b.onclick=()=>{
+  if(b.dataset.t!==TP.id)tpApply(b.dataset.t);
+  root.querySelectorAll('.tpb').forEach(x=>{const on=x.dataset.t===TP.id;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  root.querySelector('.tpd').textContent=TPS[TP.id].desc})}
+function gfxBind(root){tpBind(root);
+ root.querySelectorAll('.gqb:not(.tpb)').forEach(b=>b.onclick=()=>{
   if(b.dataset.q!==GFX.q)gqApply(b.dataset.q);
-  root.querySelectorAll('.gqb').forEach(x=>{const on=x.dataset.q===GFX.q;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  root.querySelectorAll('.gqb:not(.tpb)').forEach(x=>{const on=x.dataset.q===GFX.q;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
   root.querySelector('.gqd').textContent=GFX.cfg.desc})}
 function showSettings(){
  const ov=$('overlay');ov.style.display='grid';
  ov.innerHTML=`<div class="dialog"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
  <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
  <p class="note">ถ้าภาพกระตุก ให้ลดระดับลง · ปรับได้ระหว่างเล่นจากหน้า ESC หรือปุ่ม 🖼️</p>
+ <div class="setsec">🎨 Texture Pack (ลายพื้น)</div>${tpPicker()}
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="smusic"></button><input type="range" id="svol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
  <div class="setsec">👤 บัญชี</div><div class="musicrow"><button id="slogout" class="out">🚪 ออกจากระบบ</button></div><p class="note">เล่นอยู่ในชื่อ ${esc(prof.name)}</p>
@@ -3407,6 +3434,7 @@ function openSetCard(){
  const c=$('setcard');
  c.innerHTML=`<div class="dialog" style="width:min(440px,100%)"><div class="emoji">⚙️</div><h1>ตั้งค่า</h1>
  <div class="setsec">🖼️ คุณภาพกราฟิก</div>${gfxPicker()}
+ <div class="setsec">🎨 Texture Pack (ลายพื้น)</div>${tpPicker()}
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="gmusic"></button><input type="range" id="gvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
  <div class="btns" style="margin-top:14px"><button id="setclose">ปิด</button><button class="ghost" id="setlobby">${net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}</button></div></div>`;
@@ -3886,7 +3914,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__tpApply=tpApply;window.__TXREG=TXREG;
 </script>
 </body>
 </html>
