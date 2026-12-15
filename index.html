@@ -491,9 +491,80 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
 .stats,body.touch .stats{padding-bottom:17px}
 @media(max-width:650px){.stats{padding-bottom:16px}.stats small{font-size:.72em}}
 body.touch .cb{font-size:19px;padding:1px 7px}body.touch .cb.long{font-size:14px;padding:1px 6px}
+
+/* ===== หน้าโหลด: #boot = ตอนเปิดเกม · #ld = ก่อนเข้าด่าน ===== */
+#boot,#ld{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;text-align:center;color:#f4f7fb;font-family:Prompt,system-ui,"Noto Sans Thai",sans-serif;
+ background:radial-gradient(120% 90% at 50% 18%,var(--l1,#1d3a5f) 0%,#0d1636 58%,#070c1f 100%);transition:opacity .4s ease,visibility .4s}
+#boot.done,#ld:not(.on){opacity:0;visibility:hidden;pointer-events:none}
+#ld.on{transition-duration:.12s}
+.ldc{width:min(460px,92vw);display:flex;flex-direction:column;align-items:center;gap:10px}
+.bt-logo{width:clamp(64px,15vh,112px);height:auto;aspect-ratio:1;border-radius:24%;box-shadow:0 12px 40px #0009,0 0 0 3px #ffffff22;animation:btbob 1.3s ease-in-out infinite alternate}
+@keyframes btbob{to{transform:translateY(-7px) rotate(-2deg)}}
+.bt-title{font-weight:800;font-style:italic;font-size:clamp(26px,6vh,42px);letter-spacing:1.5px;line-height:1.1;text-shadow:0 3px 0 #0a1230,0 0 26px #4aa3ff66}
+.bt-sub{color:var(--gold);letter-spacing:6px;font-size:12px;font-weight:700;margin-top:-4px}
+.lbar{position:relative;width:min(300px,76vw);height:13px;border-radius:99px;background:#0b1430;border:2px solid #ffffff2e;overflow:hidden;margin-top:8px}
+.lbar i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(0);border-radius:99px;background:linear-gradient(90deg,#7ee787,#ffd24a);overflow:hidden}
+.lbar i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff88 50%,transparent 70%);transform:translateX(-100%);animation:btsh 1.1s linear infinite}
+@keyframes btsh{to{transform:translateX(100%)}}
+#boot .lbar i{animation:btfill 12s cubic-bezier(.08,.7,.25,1) forwards}
+@keyframes btfill{to{transform:scaleX(.93)}}
+#boot.bad .lbar i{animation-play-state:paused;background:var(--red)}
+.bt-msg,.ld-msg{font-size:14px;font-weight:700;color:#dbe8f5;min-height:1.4em}
+.bt-tip,.ld-tip{max-width:min(420px,90vw);font-size:13px;line-height:1.6;color:#b9cce0;min-height:3.2em}
+.bt-err{display:flex;flex-direction:column;align-items:center;gap:8px}.bt-err[hidden]{display:none}
+.bt-err button{border:0;border-radius:12px;background:var(--gold);color:#273344;font:800 15px Prompt,system-ui,sans-serif;padding:11px 26px;cursor:pointer}
+#ld .lbar i{transition:transform var(--d,1.4s) cubic-bezier(.3,.65,.35,1)}
+#ld.run .lbar i{transform:scaleX(1)}
+.ld-badge{width:clamp(60px,14vh,92px);aspect-ratio:1;border-radius:26%;display:grid;place-items:center;font-size:clamp(34px,8vh,54px);background:#ffffff14;border:2px solid #ffffff30;box-shadow:0 12px 36px #0007;animation:btbob 1.3s ease-in-out infinite alternate}
+.ld-name{font-weight:800;font-size:clamp(22px,5vh,32px);line-height:1.2;text-shadow:0 3px 0 #0a1230}
+.ld-desc{font-size:12.5px;color:#aebfd1;line-height:1.5;max-width:min(420px,90vw)}
+.ld-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ld-chips span{padding:4px 12px;border-radius:99px;background:#ffffff16;border:1px solid #ffffff28;font-size:13px;font-weight:700}
+.ld-goal{font-size:14px;color:#e8f1fa;line-height:1.6;background:#0b143099;border:1px solid #ffffff20;border-radius:14px;padding:8px 14px}.ld-goal b{color:var(--gold)}
+@media (max-height:430px){.bt-sub,.ld-desc{display:none}.bt-logo{width:54px}.ld-badge{width:52px;font-size:30px}.ldc{gap:6px}.ld-goal{padding:5px 12px;font-size:13px}.bt-tip,.ld-tip{min-height:2.4em}}
+@media (prefers-reduced-motion:reduce){.bt-logo,.ld-badge{animation:none}.lbar i::after{animation:none}}
 </style>
+<link rel="preload" href="fonts/prompt-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/prompt-thai-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/prompt-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body tabindex="0">
+<div id="boot" role="status" aria-live="polite"><div class="ldc">
+ <img class="bt-logo" src="icons/icon-192.png" alt="" width="112" height="112">
+ <div class="bt-title">ROBOT CHEF 3D</div><div class="bt-sub">TEAM KITCHEN</div>
+ <div class="lbar"><i></i></div>
+ <div class="bt-msg" id="btMsg">กำลังโหลดเกม…</div>
+ <div class="bt-tip" id="btTip"></div>
+ <div class="bt-err" id="btErr" hidden><button id="btRetry">🔄 ลองใหม่</button></div>
+</div></div>
+<script>
+/* หน้าโหลดตอนเปิดเกม: โชว์ทันทีระหว่างโหลดเอนจิน 3D / สร้างฉาก / เช็กบัญชี — โมดูลหลักเรียก __bootDone() เมื่อเมนูพร้อม */
+(function(){
+ var T=['กด E (หรือปุ่ม E บนมือถือ) ที่สถานีเพื่อหยิบของ ทำอาหาร และล้างจาน',
+  'ลูกศรเหลืองที่พื้นข้างตัวเชฟคือเส้นทางไปจุดถัดไป ตามลูกศรไปได้เลย',
+  'ป้ายที่ลอยติดขอบจอคือลูกค้าที่อยู่นอกจอ รีบเดินไปรับออเดอร์ก่อนที่เขาจะโกรธ',
+  'ไม่มีจับเวลา: ชนะเมื่อทำเงินถึงเป้าหมาย แพ้เมื่อลูกค้าโกรธครบโควตา',
+  'ดูจำนวนจานสะอาดที่มุมขวาบน ถ้าใกล้หมดให้เก็บจานสกปรกไปล้างที่อ่าง',
+  'ลูกค้านั่งโต๊ะนอกร้าน ต้องถือจานเดินไปเสิร์ฟถึงโต๊ะ วิ่งได้ด้วย Shift หรือปุ่ม RUN',
+  'เล่นออนไลน์ชวนเพื่อนได้ (Duo / Team) โควตาลูกค้าโกรธจะเพิ่มตามจำนวนผู้เล่น',
+  'ภาพกระตุกหรือลายตา? ปรับคุณภาพกราฟิกและ Texture Pack ได้ที่ ⚙️ ตั้งค่า',
+  'เล่นหลายคนแกล้งเพื่อนได้ด้วยกล้วย 🍌 และซอส 🍅'];
+ window.__TIPS=T;
+ var g=function(i){return document.getElementById(i)},b=g('boot'),msg=g('btMsg'),tip=g('btTip'),err=g('btErr'),t0=Date.now(),dead=false,k=Math.floor(Math.random()*T.length),iv,er;
+ function nt(){if(tip)tip.textContent='💡 '+T[k++%T.length]}nt();iv=setInterval(nt,3500);
+ function fail(t){if(dead)return;if(msg)msg.textContent=t;if(err)err.hidden=false;b.classList.add('bad')}
+ window.__boot=function(t){if(msg&&t&&!dead)msg.textContent=t};
+ window.__bootFail=function(){fail('โหลดเอนจิน 3D ไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')};
+ er=setTimeout(function(){fail('โหลดนานกว่าปกติ — ถ้าสัญญาณช้าให้รอสักครู่ หรือกดลองใหม่')},25000);
+ addEventListener('error',function(e){if(!dead&&e&&e.message&&!/ResizeObserver/.test(e.message))fail('เกมเริ่มทำงานไม่สำเร็จ — กดลองใหม่')});
+ window.__bootDone=function(){
+  if(dead)return;dead=true;clearInterval(iv);clearTimeout(er);
+  if(msg)msg.textContent='พร้อมแล้ว!';
+  var bar=b.querySelector('.lbar i');
+  if(bar){var cs=getComputedStyle(bar).transform;bar.style.animation='none';bar.style.transform=cs==='none'?'scaleX(0)':cs;void bar.offsetWidth;bar.style.transition='transform .25s ease-out';bar.style.transform='scaleX(1)'}
+  setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add('done');setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},700)})})},Math.max(250,700-(Date.now()-t0)))};
+ var rb=g('btRetry');if(rb)rb.onclick=function(){location.reload()};
+})();
+</script>
 <div id="game"></div>
 <div class="hud">
  <div class="top">
@@ -515,8 +586,18 @@ body.touch .cb{font-size:19px;padding:1px 7px}body.touch .cb.long{font-size:14px
 <div class="ov" id="overlay"></div>
 <div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button><button class="ghost" id="plobby">🏠 กลับ Lobby</button></div></div></div>
 <div class="ov" id="setcard"></div>
+<div id="ld" role="status" aria-live="polite"><div class="ldc">
+ <div class="ld-badge" id="ldEmoji">🏙️</div>
+ <div class="ld-name" id="ldName"></div>
+ <div class="ld-desc" id="ldDesc"></div>
+ <div class="ld-chips" id="ldChips"></div>
+ <div class="ld-goal" id="ldGoal"></div>
+ <div class="lbar"><i></i></div>
+ <div class="ld-msg" id="ldMsg"></div>
+ <div class="ld-tip" id="ldTip"></div>
+</div></div>
 
-<script type="module">
+<script type="module" onerror="window.__bootFail&&__bootFail()">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2348,7 +2429,7 @@ function onGuest(conn){
 function onHostMsg(d){
  if(!d||typeof d!=='object')return;
  switch(d.t){
-  case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,level:d.level,weather:d.weather,diff:d.diff,names:d.names,you:d.you,host:false,code:d.code};if(!G.active)showLobby();break;
+  case 'lobby':net.lobbyMsg={mode:d.mode,max:d.max,min:d.min,level:d.level,weather:d.weather,diff:d.diff,names:d.names,you:d.you,host:false,code:d.code};if(!G.active&&!ldBusy)showLobby();break;
   case 'reject':{const r=d.reason;netReset();showRoom('duo',r);break}
   case 'start':startGame({names:d.names,skins:d.skins,me:d.me,host:false,online:true,target:d.target,limit:d.limit,level:d.level,weather:d.weather,diff:d.diff});break;
   case 's':applySnap(d);break;
@@ -3313,7 +3394,7 @@ function clearWorld(){
  for(const s of stations){s.busy=null;if(s.flame){s.flame.intensity=0;s.flame.distance=5;s.ringMat.emissiveIntensity=0;s.pan.position.set(0,1.42,0);s.pan.rotation.set(0,0,0);s.g.rotation.z=0;s.rum=0;s.boomT=-1;s.vent=0}}
  fxClear()
 }
-function startGame(cfg){
+function startGameNow(cfg){
  clearWorld();const n=cfg.names.length;
  const level=LEVELS[cfg.level]?cfg.level:'city',diff=DIFFS[cfg.diff]?cfg.diff:'normal',D=DIFFS[diff];
  const wxId=pickWeather(level,cfg.weather&&cfg.weather!=='rand'?cfg.weather:pref.weather);
@@ -3331,6 +3412,38 @@ function startGame(cfg){
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
  document.body.classList.toggle('multi',n>1);$('overlay').style.display='none';$('pausecard').style.display='none';closeSetCard();rsReset();$('btnPause').classList.toggle('on',!G.online);$('btnPause').textContent='⏸';hud();
  if(n>1)try{const k='rcPrankHint',c=+(localStorage.getItem(k)||0);if(c<2){localStorage.setItem(k,c+1);setTimeout(()=>{if(G.active)toast('🍌🍅 แกล้งเพื่อนได้ · หยิบกล้วย/ซอสที่โต๊ะ')},2500)}}catch(e){}
+}
+
+/* ===== หน้าโหลดก่อนเข้าด่าน: โชว์ชื่อแมพ/ความยาก/เป้าหมาย + เกร็ด แล้วค่อยสร้างด่านจริง (startGameNow) =====
+   · ข้ามเฟรมให้หน้าโหลดวาดก่อนค่อยทำงานหนัก · แถบโหลดเป็น CSS (วิ่งต่อแม้เธรดหลักกำลังสร้างฉาก)
+   · เกมเริ่มทำงานตอนด่านสร้างเสร็จ (ก่อนหน้าโหลดจางหาย) ลูกค้าจึงไม่ถูกจับเวลาระหว่างรอโหลด */
+let ldBusy=false,ldTipI=Math.floor(Math.random()*99);
+const ldSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ldFrames=n=>new Promise(res=>{let k=0,fin=false;const done=()=>{if(!fin){fin=true;res()}},st=()=>{if(++k>=n)done();else requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(done,150*n)});
+const ldMix=(hex,t)=>{const a=[0x0d,0x16,0x36],r=[hex>>16&255,hex>>8&255,hex&255];return 'rgb('+a.map((v,i)=>Math.round(v+(r[i]-v)*t)).join(',')+')'};
+async function startGame(cfg,opts){
+ if(ldBusy)return;ldBusy=true;
+ const fast=!!(opts&&opts.fast),D=fast?450:1500,el=$('ld');
+ try{
+  const level=LEVELS[cfg.level]?cfg.level:'city',diff=DIFFS[cfg.diff]?cfg.diff:'normal',n=cfg.names.length,L=LEVELS[level],DF=DIFFS[diff];
+  const wxId=pickWeather(level,cfg.weather&&cfg.weather!=='rand'?cfg.weather:pref.weather);
+  cfg=Object.assign({},cfg,{weather:wxId});
+  const target=cfg.target||goalOf(diff,n),limit=cfg.limit||limitOf(diff,n),tips=window.__TIPS||[];
+  $('ldEmoji').textContent=L.emoji;$('ldName').textContent=L.name;$('ldDesc').textContent=L.desc;
+  $('ldChips').innerHTML=`<span>${DF.emoji} ${DF.label}</span><span>${WEATHERS[wxId].emoji} ${WEATHERS[wxId].name}</span><span>${n>1?'👥 '+n+' ผู้เล่น':'👤 เล่นคนเดียว'}</span>`;
+  $('ldGoal').innerHTML=`🎯 ทำเงินให้ถึง <b>฿${(+target).toLocaleString('en-US')}</b> · ลูกค้าโกรธครบ <b>${limit}</b> คน = แพ้`;
+  $('ldTip').textContent=tips.length?'💡 '+tips[ldTipI++%tips.length]:'';
+  $('ldMsg').textContent='กำลังเตรียมครัว…';
+  el.style.setProperty('--l1',ldMix(L.pal.ground,.42));el.style.setProperty('--d',D+'ms');
+  el.classList.remove('run');el.classList.add('on');void el.offsetWidth;
+  await ldFrames(2);el.classList.add('run');
+  await ldSleep(D*.45);$('ldMsg').textContent='กำลังจัดโต๊ะและตกแต่งร้าน…';
+  await ldSleep(Math.max(0,D-250-D*.45));
+  startGameNow(cfg);
+  $('ldMsg').textContent='เปิดร้านแล้ว!';
+  await ldSleep(fast?60:220);
+ }catch(e){console.error(e);showMenu('เริ่มเกมไม่สำเร็จ ลองอีกครั้ง')}
+ el.classList.remove('on','run');ldBusy=false
 }
 function setPaused(v){
  if(!G.active||G.online)return;G.paused=v;if(v)rsReset();down.clear();joy.active=false;joy.sx=joy.sy=0;
@@ -3361,7 +3474,7 @@ function showEnd(d){
  ${isHost?'':'<p class="note">รอหัวห้องเริ่มรอบใหม่…</p>'}
  <div class="btns">${isHost?'<button id="again">เล่นอีกครั้ง</button>':''}<button class="ghost" id="tomenu">${net.role?'ออกจากห้อง':'กลับ Lobby'}</button></div></div>`;
  $('overlay').style.display='grid';
- if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else{const lv=LEVELS[d.level]&&LEVELS[d.level].open()?d.level:'city';startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false,level:lv,weather:pref.weather,diff:d.diff})}};
+ if(isHost)$('again').onclick=()=>{if(net.role==='host')hostStart();else{const lv=LEVELS[d.level]&&LEVELS[d.level].open()?d.level:'city';startGame({names:[G.me.name],skins:[wallet.skin],me:0,host:true,online:false,level:lv,weather:pref.weather,diff:d.diff},{fast:true})}};
  $('tomenu').onclick=()=>showMenu()
 }
 
@@ -3458,7 +3571,7 @@ function lobbyReset(){clearTimeout(lobbyReset.t);for(const id of ['plobby','setl
 function lobbyBtn(b){
  if(!b.dataset.arm){b.dataset.arm=1;b.textContent=net.role?'⚠️ กดอีกครั้งเพื่อออกจากห้อง':'⚠️ กดอีกครั้งเพื่อกลับ Lobby';b.classList.add('warn');clearTimeout(lobbyReset.t);lobbyReset.t=setTimeout(lobbyReset,4000);return}
  lobbyReset();closeSetCard();$('pausecard').style.display='none';showMenu()}
-function restartGame(){if(!G.lastCfg||G.online)return;closeSetCard();startGame(Object.assign({},G.lastCfg))}
+function restartGame(){if(!G.lastCfg||G.online)return;closeSetCard();startGame(Object.assign({},G.lastCfg),{fast:true})}
 
 /* ---------- Lobby (หน้าหลัก) — แบบเกมมือถือ ---------- */
 const RANKS=[[1,'เด็กล้างจาน','♣'],[3,'เชฟฝึกหัด','♣'],[6,'เชฟประจำครัว','♦'],[10,'หัวหน้าเชฟ','♥'],[15,'เชฟมิชลิน','♠'],[20,'ราชาแห่งครัว','♠'],[30,'ตำนานแห่งครัว','♠']];
@@ -3922,10 +4035,10 @@ function synthStep(i,t){
  if(pos===0&&bar%4===0){ch.forEach((x,k)=>tone(t,x+12+k*12,e*7,.05,'sine'))}        // แพดบางๆ ต้นวลี
 }
 
-(async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
+(async()=>{try{window.__boot&&window.__boot('กำลังเชื่อมต่อบัญชี…');const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
- if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__place=place;window.__tpApply=tpApply;window.__TXREG=TXREG;
+ if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')}finally{window.__bootDone&&window.__bootDone()}})();
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGameNow;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__place=place;window.__tpApply=tpApply;window.__TXREG=TXREG;
 </script>
 </body>
 </html>
