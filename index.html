@@ -45,6 +45,7 @@ body{margin:0;background:#101b29;color:#f4f7fb;font-family:system-ui,"Noto Sans 
 .nm .bat.low b{background:var(--red)}
 .key{display:none;background:var(--gold);color:#263342;font-weight:900;font-size:12px;padding:4px 10px;border-radius:9px;white-space:nowrap}
 .key.on{display:block}
+.tg.off .cb{box-shadow:0 0 0 3px #ffd24a,0 4px 14px #000a}
 .msg{display:none;background:#102234ee;border:1px solid #64849c;font-weight:800;font-size:12px;padding:5px 10px;border-radius:10px;white-space:nowrap}
 .msg.on{display:block}.msg.bad{border-color:var(--red);color:#ffd2cc;background:#3a1714f0}
 .mini{display:none;background:var(--c);color:#17212c;font-weight:900;font-size:12px;padding:3px 9px;border-radius:9px;white-space:nowrap;box-shadow:0 3px 10px #0006}
@@ -2476,8 +2477,18 @@ function hud(){
  const gb=$('gbar');gb.style.width=Math.min(100,G.money/Math.max(1,G.target)*100).toFixed(1)+'%';gb.parentNode.classList.toggle('hit',G.money>=G.target);
  $('lost').parentNode.classList.toggle('low',G.active&&G.limit-G.lost<=1);
  const P=G.plates;$('pclean').textContent=P.clean;$('pdirty').textContent=P.dirty;$('pmax').textContent=PLATES;$('pspot').textContent=spotDirty();$('chipP').classList.toggle('warn',P.clean<=1)}
-const _v=new THREE.Vector3();
-function place(el,x,y,z,m=0){_v.set(x,y,z).project(camera);let px=(_v.x*.5+.5)*innerWidth;if(m)px=Math.max(m,Math.min(innerWidth-m,px));el.style.transform=`translate(${px.toFixed(1)}px,${((-_v.y*.5+.5)*innerHeight).toFixed(1)}px)`;el.style.visibility=_v.z>1?'hidden':'visible'}
+const _v=new THREE.Vector3(),_w=new THREE.Vector3();
+/* วางป้ายบนจอ · m>0 = ป้ายลูกค้า/จานสกปรก: ถ้าเป้าหมายอยู่นอกจอ (ซ้าย/ขวา/บน/ล่าง) ให้ดันป้ายเข้ามาติดขอบจอตามทิศที่ไปหา
+   (เดิมดันแค่แนวนอน → ลูกค้าโต๊ะที่อยู่ใต้จอไม่มีป้ายให้เห็นเลย เดินหนีโดยไม่รู้ตัว) */
+const EDGE_MT=isTouch?110:150,EDGE_MB=isTouch?150:64;
+function place(el,x,y,z,m=0){_v.set(x,y,z);_w.copy(_v).applyMatrix4(camera.matrixWorldInverse);_v.project(camera);let px=(_v.x*.5+.5)*innerWidth,py=(-_v.y*.5+.5)*innerHeight;
+ if(m){const L=m,R=innerWidth-m,T=EDGE_MT,B=Math.max(T+40,innerHeight-EDGE_MB);let off=false;
+  if(-_w.z<.05){const l=Math.hypot(_w.x,_w.y);                // เป้าหมายอยู่หลังกล้อง (เช่นโต๊ะหน้าร้านฝั่งใกล้กล้อง) → ใช้ทิศในมุมกล้องแทนพิกัดที่ฉายสลับด้าน
+   if(l>1e-3){px=innerWidth/2+_w.x/l*1e5;py=innerHeight/2-_w.y/l*1e5}else{px=innerWidth/2;py=innerHeight*10}}
+  if(px<L||px>R||py<T||py>B){off=true;const cx=innerWidth/2,cy=(T+B)/2,dx=px-cx,dy=py-cy,
+   sx=dx>0?(R-cx)/dx:dx<0?(L-cx)/dx:1e9,sy=dy>0?(B-cy)/dy:dy<0?(T-cy)/dy:1e9,s=Math.min(sx,sy);px=cx+dx*s;py=cy+dy*s}
+  el.classList.toggle('off',off)}
+ el.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;el.style.visibility=(!m&&_v.z>1)?'hidden':'visible'}
 function makeChefTag(ch){
  const el=document.createElement('div');el.className='tg';el.style.setProperty('--c',ch.hex);
  el.innerHTML=`<div class="in"><div class="msg"></div><div class="mini"></div><div class="key"></div><div class="key sh"></div><div class="nm"><div class="row"><span class="pn">P${ch.i+1}</span><span class="nn"></span><span class="dots"></span></div><div class="bat"><b></b></div></div></div>`;
@@ -2752,7 +2763,7 @@ function updateCustTags(){
   c.bar.style.display=c.state==='leaving'?'none':'block'
  }
  for(const T of G.tables){if(!T.el)continue;const on=T.i<G.nTables&&T.dirty>0;if(!on){T.el.style.visibility='hidden';continue}
-  place(T.el,T.x,2.3,T.z);const s='🧺×'+T.dirty;if(T._t!==s){T.em.textContent=s;T._t=s}}
+  place(T.el,T.x,2.3,T.z,Math.min(90,innerWidth*.3));const s='🧺×'+T.dirty;if(T._t!==s){T.em.textContent=s;T._t=s}}
 }
 
 /* ================= CHEF MOVEMENT / ANIMATION ================= */
@@ -3914,7 +3925,7 @@ function synthStep(i,t){
 (async()=>{const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__tpApply=tpApply;window.__TXREG=TXREG;
+window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGame;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__place=place;window.__tpApply=tpApply;window.__TXREG=TXREG;
 </script>
 </body>
 </html>
