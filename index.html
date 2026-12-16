@@ -492,6 +492,26 @@ body{font-family:Prompt,"Noto Sans Thai",system-ui,sans-serif;background:#0d1236
 @media(max-width:650px){.stats{padding-bottom:16px}.stats small{font-size:.72em}}
 body.touch .cb{font-size:19px;padding:1px 7px}body.touch .cb.long{font-size:14px;padding:1px 6px}
 
+/* ===== หลอดเตา (มินิเกมผัด): ใหญ่ ชัด มีสเกลความร้อน + โซนเรืองแสงเมื่อเข็มอยู่ในโซน ===== */
+#mgPanel.cook{width:min(660px,94vw);padding:14px 24px 16px}
+#mgPanel.cook .mgt{font-size:21px;margin-bottom:12px}
+#mgPanel.cook .track{height:70px;border-radius:35px;border:3px solid #ffffff4d;box-shadow:inset 0 4px 12px #000a,0 0 0 3px #0a0f33;
+ background:linear-gradient(#0007,#0000 38%,#0008),repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#ffffff2e calc(10% - 2px) 10%),linear-gradient(90deg,#2b78c8 0%,#37aebf 22%,#e9cb48 50%,#ee8a33 75%,#dc3f2d 100%)}
+#mgPanel.cook .zone{border-radius:16px;border:4px solid #fff;background:linear-gradient(#b4ffd8,#27c983);box-shadow:0 0 0 3px #0a0f33,0 0 18px #7fffc4cc;transition:box-shadow .08s,border-color .08s}
+#mgPanel.cook .track.inz .zone{border-color:#ffe45c;filter:brightness(1.18);box-shadow:0 0 0 3px #0a0f33,0 0 30px #fff,0 0 52px #7fffc4}
+#mgPanel.cook .zone.hit{background:#fff;border-color:#fff}
+#mgPanel.cook .needle{width:12px;margin-left:-6px;border-radius:6px;box-shadow:0 0 0 2px #0a0f33,0 0 16px #fff}
+#mgPanel.cook .mgs{font-size:15px;font-weight:800;margin-top:9px}
+#mgPanel.cook .mgs span{flex:1;color:#cfe0f5}#mgPanel.cook .mgs span:first-child{text-align:left;color:#7fc4ff}
+#mgPanel.cook .mgs span:nth-child(2){text-align:center;color:#ffe08a}#mgPanel.cook .mgs span:last-child{text-align:right;color:#ff9a7a}
+#mgPanel.cook .pips{gap:13px;margin-top:12px}#mgPanel.cook .pip{width:22px;height:22px}
+#mgPanel.cook .mgh{font-size:14px;margin-top:9px}
+body.touch #mgPanel.cook{width:clamp(280px,calc(100vw - 400px),540px);padding:10px 16px 12px}
+body.touch #mgPanel.cook .track{height:58px;border-radius:29px}body.touch #mgPanel.cook .mgt{font-size:17px;margin-bottom:8px}
+body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.cook .pip{width:18px;height:18px}
+@media (orientation:portrait){body.touch #mgPanel.cook{width:min(94vw,540px)}}
+@media (max-height:430px){body.touch #mgPanel.cook .mgh{display:none}body.touch #mgPanel.cook .track{height:50px}body.touch #mgPanel.cook .pips{margin-top:7px}}
+@media (prefers-reduced-motion:reduce){#mgPanel.cook .zone{transition:none}}
 /* ===== หน้าโหลด: #boot = ตอนเปิดเกม · #ld = ก่อนเข้าด่าน ===== */
 #boot,#ld{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;text-align:center;color:#f4f7fb;font-family:Prompt,system-ui,"Noto Sans Thai",sans-serif;
  background:radial-gradient(120% 90% at 50% 18%,var(--l1,#1d3a5f) 0%,#0d1636 58%,#070c1f 100%);transition:opacity .4s ease,visibility .4s}
@@ -578,7 +598,7 @@ body.touch .cb{font-size:19px;padding:1px 7px}body.touch .cb.long{font-size:14px
  <div class="sub2"><div class="chip" id="chipP">🍽️ จานสะอาด <b id="pclean">14</b>/<span id="pmax">14</span> · 🧽 รอล้าง <b id="pdirty">0</b> · 🧺 รอเก็บ <b id="pspot">0</b></div></div>
 </div>
 <div id="tags"></div>
-<div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>อ่อน</span><span>แรง</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
+<div id="mgPanel"><div class="mgt" id="mgTitle"></div><div class="track" id="mgTrack"><div class="fill" id="mgFill"></div><div class="zone" id="mgZone"></div><div class="needle" id="mgNeedle"></div></div><div class="mgs" id="mgScale"><span>❄️ ไฟอ่อน</span><span>ไฟกลาง</span><span>ไฟแรง 🔥</span></div><div class="pips" id="mgPips"></div><div class="mgh" id="mgHint"></div></div>
 <div id="boomFlash"></div>
 <div id="toast"></div><div id="sauceFx"></div>
 <div id="rot" role="alert"><div class="ph"></div><b>หมุนมือถือเป็นแนวนอน</b><small>เกมนี้เล่นในแนวนอนเท่านั้น<br>ถ้าหมุนไม่ได้ ให้ปิดการล็อคหมุนหน้าจอของเครื่องก่อน</small><button id="rotskip">เล่นแนวตั้งต่อไป</button></div>
@@ -1924,7 +1944,7 @@ const MONEY={
  tip:.25,                                              // ทิปความเร็วสูงสุด (สัดส่วนของราคา)
  svc:10,                                               // ค่าบริการเดินไปส่งถึงโต๊ะ/เรือ/รถ
  eat:[14,22],                                          // เวลากินข้าว (วินาที) + 2.5 วิ ต่อจานที่เพิ่ม
- gapk:[1,.72,.56,.46],                                 // ผู้เล่นเยอะ ลูกค้ามาถี่ขึ้น
+ gapk:[1.4,.72,.56,.46], /* เล่นคนเดียว: ช่วงห่างระหว่างลูกค้า +40% */                                 // ผู้เล่นเยอะ ลูกค้ามาถี่ขึ้น
  carry:6,                                              // ถือจานสกปรกได้สูงสุด (ใบ)
  tblp:.6};                                             // โอกาสที่ลูกค้าเดินมาแล้วนั่งโต๊ะ (ถ้ามีโต๊ะว่าง)
 const goalOf=(diff,n)=>Math.round(MONEY.base[diff]*MONEY.mult[Math.max(1,Math.min(4,n))-1]/50)*50;
@@ -2589,7 +2609,7 @@ function showMG(ch){          // ใหญ่เฉพาะจอของเ�
  if(!ch.local){mgRender(ch);return}
  const w=mg.type==='wash',d=ch.order?ch.order.dish:menu[0];
  MGP.el.style.setProperty('--c',ch.hex);MGP.el.classList.add('on');MGP.t='';
- MGP.track.classList.toggle('wash',w);MGP.scale.style.display=mg.type==='cook'?'flex':'none';
+ MGP.el.classList.toggle('cook',mg.type==='cook');MGP.track.classList.toggle('wash',w);MGP.scale.style.display=mg.type==='cook'?'flex':'none';
  MGP.pips.innerHTML=Array.from({length:mg.need},()=>'<i class="pip"></i>').join('');
  const key=isTouch?'แตะปุ่ม E':'กด E / Space / Enter';
  MGP.hint.textContent=w?key+' รัว ๆ เพื่อขัดจาน · เดินออกเพื่อหยุด':key+' ตอนเข็มอยู่ในโซนเขียว';
@@ -2610,9 +2630,9 @@ function startWash(ch,st){
  const mg={type:'wash',st,hits:0,need:DIFFS[G.diff].wash,pos:0,dir:1,delay:0,center:0,width:0,speed:0};
  ch.mg=mg;st.busy=ch;showMG(ch)
 }
-function setZone(mg,dish){       // เตาและเขียงใช้ความเร็วเข็มเท่ากัน
- mg.speed=.55+.12*mg.hits;
- if(mg.type==='cook'){mg.width=.22-.025*mg.hits;mg.center=clamp(dish.zone+(Math.random()-.5)*.12,mg.width/2+.03,1-mg.width/2-.03)}
+function setZone(mg,dish){       // เขียงเหมือนเดิม · เตา: โซนกว้างขึ้น (.30→.21) เข็มช้าลง (.48→.75)
+ mg.speed=mg.type==='cook'?.48+.09*mg.hits:.55+.12*mg.hits;
+ if(mg.type==='cook'){mg.width=.30-.03*mg.hits;mg.center=clamp(dish.zone+(Math.random()-.5)*.12,mg.width/2+.03,1-mg.width/2-.03)}
  else{mg.width=.28-.02*mg.hits;mg.center=.2+Math.random()*.6}
 }
 function mgRender(ch){
@@ -2621,7 +2641,7 @@ function mgRender(ch){
  t.mini.classList.toggle('on',!ch.local);
  if(!ch.local)return;
  if(w){MGP.fill.style.width=(mg.hits/mg.need*100).toFixed(1)+'%';const ti='🧽 ล้างจาน · เหลือจานสกปรก '+G.plates.dirty+' ใบ';if(MGP.t!==ti){MGP.title.textContent=ti;MGP.t=ti}}
- else{MGP.zone.style.left=((mg.center-mg.width/2)*100).toFixed(1)+'%';MGP.zone.style.width=(mg.width*100).toFixed(1)+'%';MGP.needle.style.left=(mg.pos*100).toFixed(1)+'%';
+ else{MGP.zone.style.left=((mg.center-mg.width/2)*100).toFixed(1)+'%';MGP.zone.style.width=(mg.width*100).toFixed(1)+'%';MGP.needle.style.left=(mg.pos*100).toFixed(1)+'%';MGP.track.classList.toggle('inz',mg.delay<=0&&Math.abs(mg.pos-mg.center)<=mg.width/2);
   if(MGP.t!==MGP.title.dataset.base){MGP.title.textContent=MGP.title.dataset.base;MGP.t=MGP.title.dataset.base}}
  [...MGP.pips.children].forEach((p,i)=>p.classList.toggle('on',i<mg.hits));
  if(!w&&mg.hits>(ch._h||0)){MGP.zone.classList.add('hit');setTimeout(()=>MGP.zone.classList.remove('hit'),120)}
@@ -2784,7 +2804,7 @@ function svSpot(c){if(c.tb>=0){const T=G.tables[c.tb];return {x:T.x,z:T.z,r:2.4}
 function purgeCustomers(){for(const c of G.customers)if(c.dead){scene.remove(c.rig.g);if(c.comp)scene.remove(c.comp.g);c.el.remove();if(c.veh)c.veh.cust=null;if(c.tb>=0){const T=G.tables[c.tb];if(T&&T.party===c)T.party=null}}G.customers=G.customers.filter(c=>!c.dead)}
 function hostCustomers(dt){
  const D=DIFFS[G.diff],active=G.customers.filter(c=>c.state==='arriving'||c.state==='waiting').length;
- if(!G.ending&&active<G.maxConc*(WS>1?2:1)){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=D.gap[0]*MONEY.gapk[Math.max(0,Math.min(3,G.chefs.length-1))]+Math.random()*D.gap[1]}}
+ if(!G.ending&&active<G.maxConc*(WS>1&&G.chefs.length>1?2:1)){G.spawnT-=dt;if(G.spawnT<=0){if(spawnCustomer())G.spawnT=D.gap[0]*MONEY.gapk[Math.max(0,Math.min(3,G.chefs.length-1))]+Math.random()*D.gap[1]}}
  for(const c of G.customers){
   const p=c.rig.g.position;
   if(c.state==='arriving'){
@@ -3406,7 +3426,7 @@ function startGameNow(cfg){
   ch.tag=makeChefTag(ch);G.chefs.push(ch)
  }
  G.me=G.chefs[cfg.me];
- Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,served:0,lost:0,money:0,target:cfg.target||goalOf(diff,n),limit:cfg.limit||limitOf(diff,n),hit:false,won:false,ordered:0,nextTid:1,maxConc:D.conc(n)*CONCK,spawnT:1.2,nextId:1,evts:[],peels:[],nextPeel:1,level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
+ Object.assign(G,{active:true,paused:false,ending:false,endT:0,host:cfg.host,online:!!cfg.online,spawned:0,served:0,lost:0,money:0,target:cfg.target||goalOf(diff,n),limit:cfg.limit||limitOf(diff,n),hit:false,won:false,ordered:0,nextTid:1,maxConc:D.conc(n)*CONCK,spawnT:n>1?1.2:4,nextId:1,evts:[],peels:[],nextPeel:1,level,weather:wxId,diff,plates:{clean:PLATES,dirty:0,eat:[]}});
  sauceReset(n);tablesInit(n,level);camFollow(1,true);
  $('brandsub').textContent=LEVELS[level].emoji+' '+LEVELS[level].name.toUpperCase()+' · '+D.label+' · '+WEATHERS[wxId].emoji;
  down.clear();joy.active=false;joy.sx=joy.sy=0;runOn=false;$('btnRun').classList.remove('on');
