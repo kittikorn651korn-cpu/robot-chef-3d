@@ -856,8 +856,9 @@ box(scene,0,.62,4.6,CNL,1.2,1.25,M.wood);box(scene,0,1.28,4.6,CNL+.2,.16,1.35,M.
 /* ---------- city around the kitchen ---------- */
 const GY=-.41;
 const CITY={group:new THREE.Group(),ground:null,walk:null,roofs:[],leaf:mat(0x4f9b62),sides:[],lamps:[]};scene.add(CITY.group);
+const ARTP={};        // แผ่นลายพื้นลานสีสัน (ต่อแมพ) — สร้างด้านล่างก่อนบล็อกของตกแต่งลาน
 {
- const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x9aa89c,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);CITY.ground=gm;txBind(gm.material,txMake(256,dGrit,500/9,500/9),{bump:.5});
+ const gm=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x86bb72,roughness:1}));gm.rotation.x=-Math.PI/2;gm.position.y=GY;gm.receiveShadow=true;scene.add(gm);CITY.ground=gm;txBind(gm.material,txMake(256,dGrit,500/9,500/9),{bump:.5});
  const sw=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshStandardMaterial({color:0xcfc9bc,roughness:.95}));sw.rotation.x=-Math.PI/2;sw.position.set(0,GY+.01,TCZ);sw.receiveShadow=true;scene.add(sw);CITY.walk=sw;txBind(sw.material,txMake(256,dSlab,TW/3.1,TD/3.1),{bump:.8});
  const roadTex=(horiz,len)=>canvasTex(128,128,(g,w,h)=>{g.fillStyle='#3d4348';g.fillRect(0,0,w,h);g.fillStyle='#e8e2c0';if(horiz)g.fillRect(8,h/2-3,w*.5,6);else g.fillRect(w/2-3,8,6,h*.5);TP.d>0&&txGrain(g,w,h,18*TP.d)},horiz?len/8:1,horiz?1:len/8);
  const road=(horiz,c,y)=>{const len=160+(horiz?2*DXS:DZFm-DZB),m=new THREE.Mesh(new THREE.PlaneGeometry(horiz?len:6,horiz?6:len),new THREE.MeshStandardMaterial({map:roadTex(horiz,len),roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(horiz?0:c,GY+y,horiz?c:(DZB+DZFm)/2);m.receiveShadow=true;CITY.group.add(m)};
@@ -865,10 +866,10 @@ const CITY={group:new THREE.Group(),ground:null,walk:null,roofs:[],leaf:mat(0x4f
  const WINP=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)WINP.push(Math.random()<.42);
  const winTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#d3c8b6';g.fillRect(0,0,w,h);WINP.forEach((on,k)=>{const i=k%4,j=k>>2;g.fillStyle=on?'#f6e08c':'#6f93a8';g.fillRect(4+i*31,6+j*31,23,19)})},1,1);
  const winEmi=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);WINP.forEach((on,k)=>{const i=k%4,j=k>>2;if(on){g.fillStyle='#ffd27a';g.fillRect(4+i*31,6+j*31,23,19)}})},1,1);
- const TINTS=[0xffffff,0xffe9d0,0xd8e6ff,0xf3d9d9,0xe0f0dc,0xf0e6c8];
+ const TINTS=[0xffffff,0xffd6b0,0xb8d8ff,0xffc4cc,0xc4ecc0,0xfff0a0,0xd2c4ff,0xa8e8e0],ROOFC=[0xd9604c,0x3f86c4,0x3fa88a,0xe0a638,0x8a64b8,0xd9739a,0x5f9f4a,0xe07a3a];
  const rnd=(a,b)=>a+Math.random()*(b-a);
  const building=(x,z,w,d,h)=>{const rx=Math.max(1,Math.round(w/7)),ry=Math.max(1,Math.round(h/7)),t=winTex.clone(),e=winEmi.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(rx,ry);e.repeat.set(rx,ry);
-  const side=new THREE.MeshStandardMaterial({map:t,color:TINTS[Math.floor(Math.random()*TINTS.length)],roughness:.9,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0}),roof=mat(0x7d8790);CITY.roofs.push(roof);CITY.sides.push(side);
+  const side=new THREE.MeshStandardMaterial({map:t,color:TINTS[Math.floor(Math.random()*TINTS.length)],roughness:.9,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0}),roof=mat(0x7d8790);roof.userData.c=ROOFC[Math.floor(Math.random()*ROOFC.length)];CITY.roofs.push(roof);CITY.sides.push(side);
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,roof,roof,side,side]);m.position.set(x,GY+h/2,z);CITY.group.add(m)};
  // ถนนวิ่งตัดผ่านแถวตึก → เว้นช่องตรงถนน (กว้างถนน 6 + ขอบ .9 ข้างละ) ไม่งั้นรถวิ่งทะลุตึก
  const GAPX=[[-22.9-DXS,-15.1-DXS],[15.1+DXS,22.9+DXS]],GAPZ=[[-20.9+DZB,-13.1+DZB],[13.1+DZFm,20.9+DZFm]];
@@ -1118,9 +1119,10 @@ function applyScene(level,wid){
  WXS.def=W;WXS.id=wid;WXS.level=level;placeKitchen(level);decoApply(level);
  XMAS.on=snowLv;XMAS.group.visible=snowLv;CITY.group.visible=!own;CITY.walk.visible=!own;BEACH.group.visible=beach;CITY.ground.visible=level!=='sea';
  for(const k in MAPS){const M2=MAPS[k],on=k===level;M2.group.visible=on;if(on){M2.glow.forEach(o=>o.m.emissiveIntensity=o.d+(o.n-o.d)*lit);if(M2.apply)M2.apply(W,wid,lit)}}
+ for(const k in ARTP){const a=ARTP[k];a.visible=k===level;if(a.visible)a.material.color.setScalar(wet)}
  const sky=(wid==='clear'&&L.clearSky)||W.sky;WXS.sky.setHex(sky);scene.background.setHex(sky);scene.fog.color.setHex(sky);
  CITY.ground.material.color.setHex(pal.ground).multiplyScalar(wet);
- if(!own){CITY.walk.material.color.setHex(pal.walk).multiplyScalar(wet);CITY.roofs.forEach(m=>m.color.setHex(pal.roof).multiplyScalar(wet));CITY.leaf.color.setHex(pal.leaf)}
+ if(!own){CITY.walk.material.color.setHex(pal.walk).multiplyScalar(wet);CITY.roofs.forEach(m=>m.color.setHex(level==='snow'?pal.roof:(m.userData.c||pal.roof)).multiplyScalar(wet));CITY.leaf.color.setHex(pal.leaf)}
  hemi.color.setHex(W.hemi[0]);hemi.groundColor.setHex(W.hemi[1]);WXS.hemiI=hemi.intensity=W.hemi[2];txEnvK(clamp(W.hemi[2]/2,.25,1.1));
  sun.color.setHex(W.sun[0]);WXS.sunI=sun.intensity=W.sun[1];sun.position.set(...W.sun[2]);WXS.sunOff=W.sun[2];
  WXS.fogN=W.fog[0];WXS.fogF=W.fog[1];fogUpdate();
@@ -1823,6 +1825,64 @@ function dinerBoat(canopy,S){const b=new THREE.Group();b.rotation.order='YXZ';
 }
 
 /* ---------- ตกแต่งลานรอบๆ ครัว: ของตกแต่งตามธีมแมพ (ชนได้ แต่เว้นทางเดินกลาง/ที่โต๊ะ/หน้าครัวไว้) ---------- */
+/* ---------- ลายพื้นลานสีสัน: แผ่นโปร่งใสวาดทับพื้นลาน (ไม่ชน ไม่บังอะไร) ----------
+   พรม/ผ้าปู/ห่วงยางใต้โต๊ะลูกค้าทุกตัว · ทางเดินสีจากหน้าร้าน · ลายปูใหญ่ตามธีมแมพ · วาดใหม่ตาม Texture Pack (เรียบ = ไม่มีเส้นปูกระเบื้อง) */
+{
+ const RC=['#e8503a','#ffd24a','#3aa0d8','#4cc38a','#b07cf0','#ff7aa8'];
+ const art=(id,paint)=>{
+  const W=1024,H=Math.round(W*TD/TW),S=W/TW;
+  const tex=canvasTex(W,H,(g,w,h)=>{
+   g.clearRect(0,0,w,h);let sd=913;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+   const X=x=>(x+TXN)*S,Z=z=>(z-TZ0N)*S;
+   const C=(x,z,rad,col,a=1)=>{g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(X(x),Z(z),rad*S,0,6.2832);g.fill();g.globalAlpha=1};
+   const R=(x0,z0,ww,dd,col,a=1)=>{g.globalAlpha=a;g.fillStyle=col;g.fillRect(X(x0),Z(z0),ww*S+.5,dd*S+.5);g.globalAlpha=1};
+   const Ck=(T,c1,a1,c2,a2)=>{let i=0;for(let x=-TXN;x<TXN;x+=T,i++){let j=0;for(let z=TZ0N;z<TZ1N;z+=T,j++)R(x,z,T,T,(i+j)&1?c1:c2,(i+j)&1?a1:a2)}};
+   const grid=(T,col)=>{if(TP.d<=0)return;g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();for(let x=-TXN;x<TXN;x+=T){g.moveTo(X(x),0);g.lineTo(X(x),h)}for(let z=TZ0N;z<TZ1N;z+=T){g.moveTo(0,Z(z));g.lineTo(w,Z(z))}g.stroke()};
+   paint({g,X,Z,S,r,C,R,Ck,grid,PX0:ZF+.5,PL:TZ1N-ZF-.5});
+   g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fillRect(X(-RX-.3),0,(2*RX+.6)*S,Z(ZF+.5));g.restore()},1,1);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(TW,TD),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  m.rotation.x=-Math.PI/2;m.position.set(0,GY+.08,TCZ);m.receiveShadow=true;m.renderOrder=1;m.visible=false;scene.add(m);ARTP[id]=m};
+ const tables=f=>TBLPOS.forEach(([x,z],i)=>f(x,z,i));
+ // เมืองยามปกติ: กระเบื้องปูสลับสีส้มอิฐ/ฟ้า · พรมแดงขอบทองจากหน้าร้าน · พรมกลมสีสดใต้โต๊ะ
+ art('city',({C,R,Ck,grid,PX0,PL})=>{
+  Ck(7,'rgb(224,118,98)',.26,'rgb(92,166,206)',.22);grid(7,'rgba(255,255,255,.25)');
+  R(-5.2,PX0,10.4,PL,'#c9473f',.72);R(-5.2,PX0,.38,PL,'#ffd24a',.92);R(4.82,PX0,.38,PL,'#ffd24a',.92);
+  for(let z=PX0+2;z<PX0+PL-1;z+=3)R(-.13,z,.26,1.4,'#fff',.7);
+  tables((x,z,i)=>{C(x,z,3.5,'#fff',.6);C(x,z,3.2,RC[i%6],.84);C(x,z,2.3,'#fff',.3);C(x,z,1.8,RC[(i+3)%6],.6)})});
+ // คริสต์มาส: ลายปูฟ้าน้ำแข็ง/ชมพู · ทางเดินลายไม้เท้าลูกอม · พรมแดง-เขียวใต้โต๊ะ
+ art('snow',({C,R,Ck,grid,PX0,PL})=>{
+  Ck(7,'rgb(120,170,235)',.22,'rgb(240,112,122)',.17);grid(7,'rgba(255,255,255,.4)');
+  R(-5.2,PX0,10.4,PL,'#ffffff',.85);for(let z=PX0,k=0;z<PX0+PL;z+=1.6,k++)if(k&1)R(-5.2,z,10.4,1.6,'#d8352a',.8);
+  R(-5.2,PX0,.3,PL,'#2f8f4e',.9);R(4.9,PX0,.3,PL,'#2f8f4e',.9);
+  tables((x,z,i)=>{C(x,z,3.5,'#fff',.75);C(x,z,3.2,i&1?'#2f8f4e':'#c8392b',.88);C(x,z,2.2,'#fff',.35);C(x,z,.9,'#ffd24a',.85)})});
+ // ทะเลทราย: ลายโมร็อกโกส้ม/เขียวมรกต · พรมทอแดงขอบทองซิกแซก · พรมกิลิมวงกลมใต้โต๊ะ
+ art('desert',({g,X,Z,S,C,R,Ck,grid,PX0,PL})=>{
+  Ck(8,'rgb(214,88,54)',.3,'rgb(24,170,176)',.28);grid(8,'rgba(255,240,200,.3)');
+  R(-5.2,PX0,10.4,PL,'#a8342c',.8);R(-5.2,PX0,.4,PL,'#f0b43c',.95);R(4.8,PX0,.4,PL,'#f0b43c',.95);
+  g.fillStyle='#f5e6c4';g.globalAlpha=.9;for(const sx of [-1,1])for(let z=PX0+1;z<PX0+PL-1.6;z+=1.6){g.beginPath();g.moveTo(X(sx*4.3),Z(z));g.lineTo(X(sx*3.4),Z(z+.8));g.lineTo(X(sx*4.3),Z(z+1.6));g.fill()}g.globalAlpha=1;
+  tables((x,z)=>{C(x,z,3.5,'#f5e6c4',.88);C(x,z,3.2,'#b3382c',.9);C(x,z,2.6,'#f0b43c',.92);C(x,z,2.0,'#1f8a8a',.92);C(x,z,1.3,'#f5e6c4',.92);C(x,z,.6,'#b3382c',.95);for(let k=0;k<8;k++)C(x+Math.cos(k*.7854)*2.9,z+Math.sin(k*.7854)*2.9,.2,'#f5e6c4',.95)})});
+ // เรือ: แถบทาสีฟ้าอมเขียวขวางดาดฟ้า · แถบแดงริมกราบ · ทางเดินกรมท่าขอบขาว · ห่วงยางแดง-ขาวใต้โต๊ะ
+ art('sea',({g,X,Z,S,C,R,PX0,PL})=>{
+  for(let z=TZ0N,k=0;z<TZ1N;z+=9,k++)if(k&1)R(-TXN,z,TW,4.5,'rgb(32,150,205)',.46);
+  R(-TXN,TZ0N,2.6,TD,'#c93a3a',.38);R(TXN-2.6,TZ0N,2.6,TD,'#c93a3a',.38);
+  R(-5.2,PX0,10.4,PL,'#1b3f7a',.74);R(-5.2,PX0,.3,PL,'#fff',.92);R(4.9,PX0,.3,PL,'#fff',.92);for(let z=PX0+1.5;z<PX0+PL-1;z+=3)R(-.14,z,.28,1.5,'#fff',.8);
+  tables((x,z)=>{C(x,z,3.4,'#fff',.92);g.fillStyle='#d6322e';g.globalAlpha=.92;for(let k=0;k<8;k+=2){g.beginPath();g.moveTo(X(x),Z(z));g.arc(X(x),Z(z),3.4*S,k*Math.PI/4,(k+1)*Math.PI/4);g.closePath();g.fill()}g.globalAlpha=1;C(x,z,2.3,'#1b3f7a',.78);C(x,z,2.3,'#fff',.12)})});
+ // ชนบท: ผืนหญ้าเขียวสองเฉด + ดอกไม้เล็ก ๆ · ทางดินลูกรัง · ผ้าปูลายสก๊อตแดง-ขาวใต้โต๊ะ
+ art('farm',({g,C,R,r,PX0,PL})=>{
+  R(-TXN,TZ0N,TW,TD,'#79b24e',.55);
+  for(let k=0;k<190;k++)C(-TXN+r()*TW,TZ0N+r()*TD,2+r()*5,r()<.5?'#5ea03e':'#9ad45e',.4);
+  R(-5.8,PX0,11.6,PL,'#d6b67f',.92);R(-5.8,PX0,.35,PL,'#b8975f',.8);R(5.45,PX0,.35,PL,'#b8975f',.8);
+  const FL=['#ff6f91','#ffd24a','#ffffff','#b48cff','#ff8a3d'];
+  for(let k=0;k<340;k++){const x=-TXN+r()*TW,z=TZ0N+r()*TD;if(Math.abs(x)<RX+1&&z<ZF+1||Math.abs(x)<6.2&&z>PX0)continue;C(x,z,.2+r()*.1,FL[k%5],.95)}
+  tables((x,z)=>{const x0=x-3.5,z0=z-3.5;R(x0,z0,7,7,'#fff',.92);for(let j=0;j<7;j+=2)R(x0,z0+j,7,1,'#d6453f',.5);for(let i=0;i<7;i+=2)R(x0+i,z0,1,7,'#d6453f',.5)})});
+ // ชายหาด: แถบส้มปะการัง/ฟ้าเทอร์ควอยซ์ขวางทางเดินไม้ · ทางเดินลายขาว-น้ำเงิน · ผ้าปูชายหาดลายทางใต้โต๊ะ
+ art('beach',({C,R,PX0,PL})=>{
+  for(let z=TZ0N,k=0;z<TZ1N;z+=8,k++)R(-TXN,z,TW,8,k&1?'rgb(255,128,112)':'rgb(66,190,212)',.18);
+  for(let z=PX0,k=0;z<PX0+PL;z+=1.4,k++)R(-5.2,z,10.4,1.4,k&1?'#ffffff':'#2b7fc8',.74);
+  const TW2=[['#e8503a','#ffd24a'],['#3aa0d8','#ffffff'],['#4cc38a','#ffffff'],['#ff7aa8','#ffd24a'],['#b07cf0','#ffffff']];
+  tables((x,z,i)=>{const[a,b]=TW2[i%5],x0=x-3.6,z0=z-2.4;for(let k=0;k<9;k++)R(x0+k*.8,z0,.8,4.8,k&1?b:a,.9);R(x0-.12,z0-.12,7.44,.12,'#fff',.8);R(x0-.12,z0+4.8,7.44,.12,'#fff',.8)})});
+}
+
 if(WS>1){
  let sd=20261213;const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};   // สุ่มแบบกำหนดค่าเริ่มต้น: ทุกเครื่องในห้องเห็นของตกแต่ง/ที่ชนเหมือนกัน
  const BY=GY+.05,rr=(a,b)=>a+rnd()*(b-a),pk=a=>a[Math.floor(rnd()*a.length)];
@@ -1848,7 +1908,9 @@ if(WS>1){
   well(g,x,z){cyl(g,x,BY+.5,z,1.3,1.4,1.0,stone,14);ns(cyl(g,x,BY+.95,z,1.0,1.0,.08,water,14));for(const s of [-1,1])cyl(g,x+s*1.3,BY+1.6,z,.08,.08,2.2,dwood,6);box(g,x,BY+2.8,z,3.0,.14,1.8,wood);sol(x,z,1.6,1.6)},
   palm(g,x,z){palmT(g,x,z,rr(4.2,5.2),rr(.6,1.1),rr(0,6.3),.9,BY);sol(x,z,.45,.45)},
   parasol(g,x,z){const c=pk([0xe8503a,0xffd24a,0x3a8ac0,0xff7aa8]);cyl(g,x,BY+1.2,z,.05,.05,2.4,white,6);const d=new THREE.Mesh(new THREE.SphereGeometry(1.6,18,8,0,Math.PI*2,0,Math.PI/2),mat(c,.7));d.scale.y=.4;d.position.set(x,BY+2.35,z);d.castShadow=true;g.add(d);sol(x,z,.35,.35)},
-  lounger(g,x,z){const c=pk([0xe53935,0xffb300,0x1e88e5,0xff6f91]);box(g,x,BY+.32,z,.75,.1,1.8,mat(c));const bk=box(g,x,BY+.62,z-.9,.75,.1,.8,mat(c));bk.rotation.x=-.9;sol(x,z,.5,1.0)}
+  lounger(g,x,z){const c=pk([0xe53935,0xffb300,0x1e88e5,0xff6f91]);box(g,x,BY+.32,z,.75,.1,1.8,mat(c));const bk=box(g,x,BY+.62,z-.9,.75,.1,.8,mat(c));bk.rotation.x=-.9;sol(x,z,.5,1.0)},
+  balloons(g,x,z){cyl(g,x,BY+.18,z,.32,.38,.36,dwood,8);const cs=[0xe8503a,0xffd24a,0x3aa0d8,0x4cc38a,0xff7aa8,0xb07cf0];for(let i=0;i<5;i++){const a=i*1.26+rr(0,.5),h=rr(3.0,4.2),dx=Math.cos(a)*rr(.3,.9),dz=Math.sin(a)*rr(.3,.9);ns(cyl(g,x+dx,BY+h/2,z+dz,.012,.012,h,white,3));const b=sphere(g,x+dx,BY+h+.4,z+dz,.5,mat(cs[(i+Math.floor(rnd()*6))%6],.35,.1));b.scale.y=1.2;ns(b)}sol(x,z,.4,.4)},
+  gift(g,x,z){const cs=[0xd8352a,0x2f8f4e,0x3a74c8,0xe0a020],c1=pk(cs),c2=pk(cs),rb=mat(0xffd24a,.4,.3);box(g,x,BY+.5,z,1.3,1.0,1.3,mat(c1,.6));box(g,x,BY+.5,z,1.34,1.04,.22,rb,false);box(g,x,BY+.5,z,.22,1.04,1.34,rb,false);box(g,x+.55,BY+1.3,z+.1,.8,.6,.8,mat(c2,.6));box(g,x+.55,BY+1.3,z+.1,.84,.64,.14,rb,false);sphere(g,x+.55,BY+1.72,z+.1,.2,rb);sol(x+.3,z,1.2,.9)}
  };
  const placed=[];
  const free=(x,z,r)=>{
@@ -1862,12 +1924,12 @@ if(WS>1){
  const hero=(g,kind,pts,r)=>{for(const[x,z]of pts){K[kind](g,x,z);placed.push([x,z,r])}};
  const beds=(g,n)=>{for(let k=0,t=0;k<n&&t<300;t++){const x=rr(-EDGE_X+3,EDGE_X-3),z=rr(-4,12.9+DZF-10);if(!free(x,z,1.2))continue;K.bed(g,x,z);placed.push([x,z,1.2]);k++}};
  const P2=[[-14.5,45],[14.5,45]];
- CUR='city';hero(CITY.group,'fountain',P2,2.7);scatter(CITY.group,['planter','planter','bench','bench','tree','tree','tree'],26);beds(CITY.group,10);
- CUR='snow';scatter(XMAS.group,['pine','pine','pine','snowman','bench'],18);
- placed.length=0;CUR='desert';hero(MAPS.desert.group,'well',P2,1.6);scatter(MAPS.desert.group,['cactus','cactus','palm','palm','stall','jar','jar','bench'],26);
- placed.length=0;CUR='sea';hero(MAPS.sea.group,'crates',P2,1.5);scatter(MAPS.sea.group,['crates','barrel','barrel','lounger','parasol','bench'],26);
- placed.length=0;CUR='farm';hero(MAPS.farm.group,'hay',P2,1.1);scatter(MAPS.farm.group,['hay','hay','cart','planter','tree','bench','barrel'],26);beds(MAPS.farm.group,8);
- placed.length=0;CUR='beach';hero(BEACH.group,'parasol',P2,.4);scatter(BEACH.group,['parasol','parasol','lounger','palm','palm','bench'],26);
+ CUR='city';hero(CITY.group,'fountain',P2,2.7);scatter(CITY.group,['planter','planter','bench','tree','tree','stall','parasol','parasol','balloons','balloons'],26);beds(CITY.group,10);
+ CUR='snow';scatter(XMAS.group,['pine','pine','pine','snowman','gift','gift','balloons','bench'],18);
+ placed.length=0;CUR='desert';hero(MAPS.desert.group,'well',P2,1.6);scatter(MAPS.desert.group,['cactus','cactus','palm','palm','stall','stall','jar','jar','parasol','balloons','bench'],26);
+ placed.length=0;CUR='sea';hero(MAPS.sea.group,'crates',P2,1.5);scatter(MAPS.sea.group,['crates','barrel','lounger','lounger','parasol','parasol','balloons','stall','bench'],26);
+ placed.length=0;CUR='farm';hero(MAPS.farm.group,'hay',P2,1.1);scatter(MAPS.farm.group,['hay','hay','cart','planter','planter','tree','stall','balloons','parasol','bench'],26);beds(MAPS.farm.group,8);
+ placed.length=0;CUR='beach';hero(BEACH.group,'parasol',P2,.4);scatter(BEACH.group,['parasol','parasol','lounger','lounger','palm','palm','balloons','stall','bench'],26);
 }
 
 /* ---------- โต๊ะนอกร้านในเมือง + เรือกินข้าวริมหาด (ต่อจากระบบพาหนะ) ---------- */
@@ -1954,7 +2016,7 @@ let menu=MENU_CITY;
 const XMAS_END=Date.parse('2026-12-25T16:59:59Z');          // สิ้นวันที่ 25 ธ.ค. 2026 เวลาไทย
 const LEVELS={
  city:{id:'city',name:'ร้านในเมือง',emoji:'🏙️',desc:'ข้าวผัด · ต้มยำ · ผัดกะเพรา · ลูกค้าขับรถมาจอดหน้าร้าน',menu:MENU_CITY,open:()=>true,arrive:['walk','car','car'],
-  pal:{ground:0x9aa89c,walk:0xcfc9bc,roof:0x7d8790,leaf:0x4f9b62},weathers:['clear','sunset','night','rain','storm','fog']},
+  pal:{ground:0x86bb72,walk:0xcfc9bc,roof:0x7d8790,leaf:0x4f9b62},clearSky:0x92cff2,weathers:['clear','sunset','night','rain','storm','fog']},
  beach:{id:'beach',name:'ร้านริมหาด',emoji:'🏖️',desc:'อาหารทะเลสด · ต้มข่า · ปลาหมึก · ปู · กุ้ง · ลูกค้าพายเรือหางยาวมาเทียบฝั่ง · โต๊ะกินข้าวบนเรือ',menu:MENU_BEACH,open:()=>true,clearSky:0x9fd8ee,arrive:['walk','boat','boat'],
   pal:{ground:0xe6d3a3},weathers:['clear','sunset','night','rain','storm','fog']},
  desert:{id:'desert',name:'ร้านกลางทะเลทราย',emoji:'🏜️',desc:'ซุปเลนทิล · ฟาลาเฟล · ข้าวหมกไก่ · เคบับ · ลูกค้าขี่อูฐ/ขับจี๊ปมา · พายุทราย',menu:MENU_DESERT,open:()=>true,clearSky:0x9bd0f0,arrive:['walk','camel','camel','jeep'],
@@ -1964,7 +2026,7 @@ const LEVELS={
  farm:{id:'farm',name:'ร้านบ้านนา',emoji:'🌾',desc:'ต้มแซ่บ · ลาบหมู · แกงเขียวหวาน · ไก่ย่าง · นาข้าว ควาย โรงนา · ลูกค้าขับกระบะ/รถไถมา',menu:MENU_FARM,open:()=>true,clearSky:0xa4d4f0,arrive:['walk','pickup','pickup','tractor'],
   pal:{ground:0x8fc46a},weathers:['clear','sunset','night','rain','storm','fog']},
  snow:{id:'snow',name:'ด่านหิมะคริสต์มาส',emoji:'❄️',desc:'ซุป & สตูว์ร้อน ๆ · ชนะรับ Candy 🍬 แลกชุดซานต้า',menu:MENU_SNOW,open:()=>Date.now()<XMAS_END,arrive:['walk','car'],
-  pal:{ground:0xf4f8fb,walk:0xe3e9ee,roof:0xf2f6fa,leaf:0x2f7a55},weathers:['snow','blizzard','snownight','snowclear']}};
+  pal:{ground:0xf4f8fb,walk:0xe3e9ee,roof:0xf2f6fa,leaf:0x2f7a55},clearSky:0xa9d6f6,weathers:['snow','blizzard','snownight','snowclear']}};
 const DIFFS={        // ยิ่งยาก: ลูกค้าเยอะขึ้น มาถี่ขึ้น เวลารอน้อยลง ล้างจานต้องขัดหลายครั้งขึ้น
  easy:{label:'ง่าย',emoji:'🙂',desc:'ลูกค้าน้อย เวลารอเยอะ ล้างจานเร็ว',conc:n=>n+1,gap:[29,3],pat:1.25,wash:3,coin:20,candy:2},
  normal:{label:'ปกติ',emoji:'😐',desc:'สมดุลกำลังดี',conc:n=>n+1,gap:[23.5,3],pat:1,wash:4,coin:25,candy:3},
@@ -4058,7 +4120,7 @@ function synthStep(i,t){
 (async()=>{try{window.__boot&&window.__boot('กำลังเชื่อมต่อบัญชี…');const link=parseAuthHash();if(link&&link.type==='recovery'&&link.access){showReset(link.access,'',link.refresh,link.expires);return}
  await initAuth();if(link&&await handleAuthLink(link))return;
  if(auth.user){if(await enterGame())handleReturn()}else showAuth('login')}finally{window.__bootDone&&window.__bootDone()}})();
-window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGameNow;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__place=place;window.__tpApply=tpApply;window.__TXREG=TXREG;
+window.__ARTP=ARTP;window.__G=G;window.__end=endGame;window.__mk=makeRobot;window.__SKINS=SKINS;window.__cam=camera;window.__cust=makeCustomer;window.__ST=stations;window.__net=net;window.__music=music;window.__SY=SY;window.__FX=FX;window.__sfx=sfxS;window.__sauce=sauceScreen;window.__GFX=GFX;window.__R=renderer;window.__sun=sun;window.__scene=scene;window.__KL=KL;window.__OBS=obstacles;window.__placeKitchen=placeKitchen;window.__CS=CS;window.__zOut=zOut;window.__act=act;window.__blocked=blocked;window.__hostSim=hostSim;window.__svSpot=svSpot;window.__spawnC=spawnCustomer;window.__VEH=VEH;window.__HOWS=HOWS;window.__LEVELS=LEVELS;window.__MAPS=MAPS;window.__custY=custY;window.__vehTick=vehTick;window.__start=startGameNow;window.__cars=cars;window.__CITY=CITY;window.__timeout=timeoutCustomer;window.__hostC=hostCustomers;window.__visC=visCustomers;window.__TBL=TBL;window.__MONEY=MONEY;window.__goalOf=goalOf;window.__openT=openTicket;window.__serve=serveDish;window.__SETS=SETS;window.__stFor=stationsFor;window.__targetOf=targetOf;window.__snap=snapshot;window.__applySnap=applySnap;window.__tick=hud;window.__WS=WS;window.__FOC=FOC;window.__camFollow=camFollow;window.__setK=v=>{camK=v;fogUpdate()};window.__KC=KCELLS;window.__SHELVES=shelves;window.__WSC={NX,NZ,ZS,CW,CD,KF,DZF,RX,WXH,ZB,ZF,EDGE_X,EDGE_Z0,SLOTDX,CONCK};window.__TP=TP;window.__place=place;window.__tpApply=tpApply;window.__TXREG=TXREG;
 </script>
 </body>
 </html>
