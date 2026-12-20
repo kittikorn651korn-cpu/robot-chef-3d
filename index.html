@@ -3709,8 +3709,8 @@ function sauceScreen(col){      // จอของคนโดนเปื้อ
 const HORN_R=6.5,HORN_T=3.2,HORN_IMM=9,HORN_CD=5,HORN_AMMO=2,HORN_BACK=9;
 const BUB_R=3.6,BUB_COS=Math.cos(55*Math.PI/180),BUB_T=3.4,BUB_IMM=9,BUB_CD=1.2,SOAP_AMMO=2,SOAP_BACK=8;
 const HRINGS=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;m.userData.t=9;scene.add(m);return m});
-function hornRing(x,z){HRINGS.forEach((m,k)=>{m.position.set(x,.16,z);m.userData.t=-k*.16;m.visible=false})}
-function hornTick(dt){for(const m of HRINGS){const u=m.userData;if(u.t>=2)continue;u.t+=dt;if(u.t<0)continue;const k=u.t/.6;if(k>=1){m.visible=false;u.t=9;continue}m.visible=true;m.scale.setScalar(.6+HORN_R*1.15*(1-(1-k)*(1-k)));m.material.opacity=.8*(1-k)}}
+function hornRing(x,z,R=HORN_R){HRINGS.forEach((m,k)=>{m.position.set(x,.16,z);m.userData.t=-k*.16;m.userData.R=R;m.visible=false})}
+function hornTick(dt){for(const m of HRINGS){const u=m.userData;if(u.t>=2)continue;u.t+=dt;if(u.t<0)continue;const k=u.t/.6;if(k>=1){m.visible=false;u.t=9;continue}m.visible=true;m.scale.setScalar(.6+(u.R||HORN_R)*1.15*(1-(1-k)*(1-k)));m.material.opacity=.8*(1-k)}}
 function hornLocal(){
  if(!G.active||G.paused||!G.me||G.me.gone||G.chefs.length<2)return;
  if(G.host)doHorn(G.me);else if(net.conn)try{net.conn.send({t:'hn'})}catch(e){}
@@ -4575,8 +4575,8 @@ function lobStep(a,F,gx,gz,sp,dt){
   for(let m=0;m<8;m++){const ni=i+LBN8[m][0],nj=j+LBN8[m][1];if(ni<0||nj<0||ni>=g.nx||nj>=g.nz)continue;const k=nj*g.nx+ni;if(!LB.comp[k]||F.d[k]<0||F.d[k]>=bd)continue;
    if(m>=4&&(!LB.comp[j*g.nx+ni]||!LB.comp[nj*g.nx+i]))continue;bd=F.d[k];bk=k}
   if(bk>=0){const q=lobC(bk);tx=q[0];tz=q[1]}}
- const want=Math.atan2(tx-p.x,tz-p.z);a.hdg=lobAng(a.hdg,want,dt*13);
- const nx=p.x+Math.sin(a.hdg)*sp*dt,nz=p.z+Math.cos(a.hdg)*sp*dt;
+ const zz=a.dizzy>0,want=Math.atan2(tx-p.x,tz-p.z)+(zz?Math.sin(LB.t*5.5+a.i*1.9)*1.25:0);a.hdg=lobAng(a.hdg,want,dt*(zz?6:13));   // มึนงง = เดินเซ
+ const sv=zz?sp*.7:sp,nx=p.x+Math.sin(a.hdg)*sv*dt,nz=p.z+Math.cos(a.hdg)*sv*dt;
  if(!blocked(nx,p.z))p.x=nx;if(!blocked(p.x,nz))p.z=nz;
  a.root.rotation.y=a.hdg;a.moving=true
 }
@@ -4587,7 +4587,7 @@ function lobFleeCell(a,from){
 }
 function lobAct(a,dt){
  a.moving=false;a.running=false;
- if(a.stun>0)a.stun-=dt;if(a.slipImm>0)a.slipImm-=dt;
+ if(a.stun>0)a.stun-=dt;if(a.slipImm>0)a.slipImm-=dt;if(a.dizzy>0)a.dizzy-=dt;
  if(a.fx||a.stun>0)return;
  const p=a.root.position,o=a.go;
  if(o){
@@ -4618,13 +4618,13 @@ function lobMake(i){
  const bub=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false}));bub.renderOrder=60;bub.visible=false;LB.grp.add(bub);
  LB.grp.add(rig.root);
  return {i,rig,root:rig.root,bub,moving:false,running:false,walk:0,shake:0,stage:'idle',carry:0,order:null,peel:0,push:0,stun:0,soot:0,_sk:0,stainT:0,stainCol:0xe53935,sauce:0,bi:0,cheer:0,sqz:0,served:0,fx:null,mg:null,battery:1,slipImm:0,
-  go:null,work:null,pose:null,look:null,hdg:0,hist:[],bubT:0,bubD:1,arrived:false,name:'lobby'+i,shoot:null,sneeze:0}
+  go:null,work:null,pose:null,look:null,hdg:0,hist:[],bubT:0,bubD:1,arrived:false,name:'lobby'+i,shoot:null,sneeze:0,horn:0,soap:0,dizzy:0,sbT:0,hoverY:0}
 }
 function lobPoseFix(a,dt,t){
  const rig=a.rig,r=a.root,st=a.work&&a.work.st;
  rig.bottle.visible=a.sauce>0;if(a.sauce>0&&rig._bc!==a.bi){rig._bc=a.bi;if(rig.bottle.userData.bm)rig.bottle.userData.bm.color.setHex(SAUCE_COLS[a.bi%4])}
  if(a.stainT>0){a.stainT-=dt;rig.stainM.color.setHex(a.stainCol);rig.stainM.opacity=clamp(a.stainT*1.2,0,1);rig.stain.visible=true}else rig.stain.visible=false;
- rig.peel.visible=a.peel>0;
+ rig.peel.visible=a.peel>0;rig.horn.visible=a.horn>0;rig.soap.visible=a.soap>0;if(!a.fx)r.position.y=a.hoverY||0;
  if(!a.fx){
   if(a.work){
    const k=a.work.kind;r.rotation.y=a.hdg=lobAng(r.rotation.y,Math.atan2(st.x-r.position.x,st.z-r.position.z),dt*10);
@@ -4683,7 +4683,7 @@ function lobSep(){
   if(d<.85&&d>.001){const px=p.x+dx/d*(.85-d)*.5,pz=p.z+dz/d*(.85-d)*.5;if(!blocked(px,p.z))p.x=px;if(!blocked(p.x,pz))p.z=pz}}}
 }
 function lobReset(){
- for(const a of LB.A){a.go=null;a.work=null;a.pose=null;a.look=null;a.peel=0;a.sauce=0;a.stage='idle';a.stainT=0;a.soot=0;a.cheer=0;a.push=0;a.shake=0;a.bubT=0;a.shoot=null;a.arrived=false;a.sneeze=0;a.hist.length=0;lobTint(a,0xffffff,0);
+ for(const a of LB.A){a.go=null;a.work=null;a.pose=null;a.look=null;a.peel=0;a.sauce=0;a.stage='idle';a.stainT=0;a.soot=0;a.cheer=0;a.push=0;a.shake=0;a.bubT=0;a.shoot=null;a.arrived=false;a.sneeze=0;a.hist.length=0;lobTint(a,0xffffff,0);a.horn=0;a.soap=0;a.dizzy=0;a.sbT=0;a.hoverY=0;a.root.position.y=0;a.root.rotation.z=0;a.rig.bub.visible=false;
   a.rig.sq.rotation.x=0;a.rig.sq.position.y=0;a.rig.head.rotation.set(0,0,0);a.rig.torso.rotation.z=0}
  for(const p of LB.peels)LB.grp.remove(p.mesh);LB.peels.length=0;for(const q of LB.props)if(q.mesh)LB.grp.remove(q.mesh);LB.props.length=0;LB.epT=0
 }
@@ -4840,7 +4840,76 @@ function* epConga(){
  for(const a of row){a.pose=null;a.cheer=1.6;lobSay(a,'🎉',1.6)}
  yield 2
 }
-const LB_EP=[epBanana,epSauce,epStove,epFlour,epConga];
+
+/* ---------- มุกใหม่ในล็อบบี้: 📣 โทรโข่ง / 🫧 ฟองสบู่ (ใช้ท่า/เอฟเฟ็กต์เดียวกับในเกม) ---------- */
+const LB_HORN_R=11.5,LB_HORN_T=4.4,LB_BUB_T=4.2;
+function lobHorn(a,vs){
+ a.horn=Math.max(0,a.horn-1);a.push=.45;const p=a.root.position;hornRing(p.x,p.z,LB_HORN_R);lobSay(a,'📣',1.3);FX.cam=.5;FX.amp=.07;
+ for(const v of vs){v.dizzy=LB_HORN_T;v.work=null;v.pose=null;v.look=null;v.go=null;v.sqz=1;lobSay(v,'😵‍💫',2.4)}
+}
+function lobBubble(a,v){
+ const p=a.root.position,q=v.root.position;a.soap=Math.max(0,a.soap-1);a.push=.4;a.pose=null;const yaw=Math.atan2(q.x-p.x,q.z-p.z);a.root.rotation.y=a.hdg=yaw;
+ const dx=Math.sin(yaw),dz=Math.cos(yaw),sx=p.x+dx*.9,sy=1.4,sz=p.z+dz*.9,L=.45,tx=q.x,tz=q.z,ty=1.5;
+ for(let i=0;i<12;i++){const f=.5+Math.random()*.5;
+  spawn(FX.drop,sx,sy,sz,(tx-sx)*f/L+(Math.random()-.5)*.8,(ty-sy)*f/L+(Math.random()-.5)*.8,(tz-sz)*f/L+(Math.random()-.5)*.8,L,.22,.34,.8,i%2?0xbfeaff:0xffffff,0,0)}
+ v.go=null;v.work=null;v.pose=null;v.look=null;v.moving=false;v.stun=v.sbT=LB_BUB_T;lobSay(v,'😮',1.3)
+}
+function* lobSneakTo(a,x,z){        // เดินปกติจนใกล้ แล้วค่อยย่องช่วงสุดท้าย (ตอนไม่ยาวเกิน)
+ const q=a.root.position,dx=x-q.x,dz=z-q.z,L=Math.hypot(dx,dz)||1,k=Math.max(0,L-3.4)/L,m=lobC(lobNear(q.x+dx*k,q.z+dz*k));
+ lobGo(a,m[0],m[1],0,.7);yield U(()=>!a.go,12);
+ a.pose=lobPoseSneak;lobGo(a,x,z,2,.55);yield U(()=>!a.go,10)
+}
+/* ---------- มุกที่ 6: โทรโข่งป่วนครัว ---------- */
+function* epHorn(){
+ const [A,B,C,D]=lobCast(),hrn=lobPick('horn'),stv=lobPick('stove'),stp=lobPick('prep'),snk=lobPick('sink');
+ lobWorkAt(A,'cook',stv);lobWorkAt(C,'chop',stp);lobWorkAt(D,'wash',snk);
+ lobGoSt(B,hrn,0,()=>{B.horn=2;lobSay(B,'😏',1.4)});
+ yield U(()=>B.horn>0&&!B.go&&A.work&&C.work&&D.work,18);yield .4;
+ // B ย่องเข้าไปกลางวงทุกคน แล้วยกโทรโข่งขึ้นตะโกน!
+ const P3=[A,C,D].map(v=>v.root.position),sp=lobC(lobNear((P3[0].x+P3[1].x+P3[2].x)/3,(P3[0].z+P3[1].z+P3[2].z)/3));
+ yield* lobSneakTo(B,sp[0],sp[1]);
+ B.pose=lobPoseAim;lobSay(B,'🤫',1);yield .8;lobSay(B,'📣',.9);yield .5;
+ let vs=[A,C,D].filter(v=>!v.fx&&lobR(B,v)<=LB_HORN_R);lobHorn(B,vs);B.pose=lobPoseLaugh;lobSay(B,'🤣',1.7);
+ for(const v of vs){const q=lobC(lobNear(v.root.position.x+(Math.random()-.5)*5,v.root.position.z+(Math.random()-.5)*5));lobGo(v,q[0],q[1],2,.9)}   // เหยื่อมึน เดินเซ
+ yield 1.6;
+ yield U(()=>vs.every(v=>v.dizzy<=0),8);
+ // หายมึนแล้วโกรธ! ทุกคนไล่ B ส่วน B วิ่งหนี
+ lobSay(A,'💢',1.5);lobSay(C,'😡',1.4);B.pose=null;B.cheer=0;lobFlee(B,A);for(const c of [A,C,D])lobChase(c,B,.9);yield .6;
+ yield U(()=>[A,C,D].some(c=>lobR(c,B)<4.8),8);
+ // B หันมาตะโกนซ้ำใส่กลุ่มคนที่ไล่มา
+ lobIdle(B);B.look=A;B.pose=lobPoseAim;lobSay(B,'📣',1);yield .55;
+ vs=[A,C,D].filter(v=>!v.fx&&lobR(B,v)<=LB_HORN_R);lobHorn(B,vs);B.pose=lobPoseLaugh;
+ for(const v of vs){const q=lobC(lobNear(v.root.position.x+(Math.random()-.5)*6,v.root.position.z+(Math.random()-.5)*6));lobGo(v,q[0],q[1],2,.9)}
+ yield 1.4;
+ yield U(()=>vs.every(v=>v.dizzy<=0),8);
+ for(const a of LB.A){a.go=null;a.look=null;a.pose=lobPoseLaugh;a.cheer=1.6;lobSay(a,['😅','🤪','😂','🙌'][a.i],2.2)}
+ yield 2.6
+}
+/* ---------- มุกที่ 7: ฟองสบู่ขังเพื่อน ---------- */
+function* epBubble(){
+ const [A,B,C,D]=lobCast(),sph=lobPick('soap'),stv=lobPick('stove'),stp=lobPick('prep'),snk=lobPick('sink');
+ lobWorkAt(A,'cook',stv);lobWorkAt(C,'chop',stp);lobWorkAt(D,'wash',snk);
+ lobGoSt(B,sph,0,()=>{B.soap=2;lobSay(B,'🫧',1.4)});
+ yield U(()=>B.soap>0&&!B.go&&A.work&&C.work&&D.work,18);yield .4;
+ // B ย่องไปข้างหลัง A แล้วเป่าฟองขังไว้ ลอยอยู่กลางครัว
+ const sp=lobBehind(A,1.9);yield* lobSneakTo(B,sp[0],sp[1]);
+ B.pose=lobPoseAim;yield .5;lobBubble(B,A);yield .45;
+ B.pose=lobPoseTaunt;lobSay(B,'😝',1.6);C.work=null;D.work=null;C.look=A;D.look=A;C.pose=lobPoseLaugh;D.pose=lobPoseLaugh;lobSay(C,'😂',2);lobSay(D,'🤣',2);
+ yield 1.5;
+ // ฟองที่ 2: C เห็นแล้ววิ่งหนี B ไล่เป่าตามไป
+ C.pose=null;C.look=null;D.pose=null;D.look=B;lobSay(C,'😱',1.2);lobFlee(C,B);B.pose=null;lobChase(B,C,1);
+ yield U(()=>lobR(B,C)<3.2,7);
+ B.go=null;lobIdle(B);lobBubble(B,C);B.pose=lobPoseTaunt;lobSay(B,'😎',1.5);
+ yield U(()=>A.stun<=0,8);
+ // A ฟองแตกตกลงมา โกรธจัดไล่ B ที่กระสุนหมดแล้ว
+ lobSay(A,'💢',1.6);B.pose=null;lobFlee(B,A);lobChase(A,B,.9);D.pose=lobPoseLaugh;
+ yield U(()=>lobR(A,B)<1.3,10);
+ lobIdle(A);lobIdle(B);B.sqz=1;A.push=.5;lobSay(B,'😖',1.4);lobSay(A,'😤',1.4);
+ yield U(()=>C.stun<=0,6);
+ for(const a of LB.A){a.go=null;a.look=null;a.pose=lobPoseLaugh;a.cheer=1.6;lobSay(a,['🫧','😆','🤣','😂'][a.i],2.2)}
+ yield 2.6
+}
+const LB_EP=[epBanana,epSauce,epStove,epFlour,epConga,epHorn,epBubble];
 function* lobDirector(){
  for(;;){
   yield U(()=>LB.A.every(a=>!a.fx&&a.stun<=0),10);lobReset();
@@ -4873,7 +4942,7 @@ function lobTick(dt,now){
  else if(LB.c){LB.cto-=dt;if(LB.c()||LB.cto<=0)LB.c=null}
  if(LB.w<=0&&!LB.c&&LB.gen){const r=LB.gen.next();if(r.done)LB.gen=lobDirector();else{const v=r.value;if(typeof v==='number')LB.w=v;else if(v){LB.c=v.fn;LB.cto=v.max||12}}}
  for(const a of LB.A){lobAct(a,dt);lobShoot(a,dt)}
- lobSep();lobPeels(dt);lobProps(dt);
+ lobSep();lobPeels(dt);lobProps(dt);hornTick(dt);
  LBS.mute=true;
  for(const a of LB.A){animChef(a,dt,LB.t);lobPoseFix(a,dt,LB.t);
   const p=a.root.position;a.hist.push([LB.t,p.x,p.z]);if(a.hist.length>140)a.hist.shift();
@@ -4881,7 +4950,7 @@ function lobTick(dt,now){
   if(a.sneeze!=null&&a.pose===lobPoseSneeze)a.root.rotation.y=a.hdg}
  LBS.mute=false
 }
-window.__LB=LB;
+window.__LB=LB;window.__HR=HRINGS;
 
 let last=performance.now(),T=0;
 let _pv='';
