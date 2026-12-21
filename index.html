@@ -594,13 +594,58 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
 .ld-goal{font-size:14px;color:#e8f1fa;line-height:1.6;background:#0b143099;border:1px solid #ffffff20;border-radius:14px;padding:8px 14px}.ld-goal b{color:var(--gold)}
 @media (max-height:430px){.bt-sub,.ld-desc{display:none}.bt-logo{width:54px}.ld-badge{width:52px;font-size:30px}.ldc{gap:6px}.ld-goal{padding:5px 12px;font-size:13px}.bt-tip,.ld-tip{min-height:2.4em}}
 @media (prefers-reduced-motion:reduce){.bt-logo,.ld-badge{animation:none}.lbar i::after{animation:none}}
+/* ===== หน้าโหลดแบบภาพสแปลช (ภาพ 2 ใบ: loading/load1.webp, load2.webp) =====
+   เปิดเฉพาะเมื่อภาพโหลดสำเร็จ (.has-art) ถ้าภาพไม่มา/ออฟไลน์ครั้งแรก จะใช้หน้าโหลดแบบเดิมต่อไป
+   แถบ % ที่ฝังอยู่ในภาพถูกปิดทับด้วยแถบจริงที่ขยับตามความคืบหน้า (ใช้ transform ตัวเดียวกับแถบเดิม) */
+.art{display:none;position:absolute;inset:0;overflow:hidden;container-type:size;background:#0a1230}
+.has-art>.art{display:block;animation:artin .35s ease-out}
+@keyframes artin{from{opacity:0}to{opacity:1}}
+.artbg{position:absolute;inset:-8%;background:var(--img) center/cover no-repeat;filter:blur(18px) brightness(.72) saturate(1.1)}
+.artbox{position:absolute;left:50%;top:50%;aspect-ratio:1672/941;transform:translate(-50%,-50%);container-type:size;
+ width:min(100vw,calc(100vh*1672/941));width:min(100cqw,calc(100cqh*1672/941))}
+.artbox img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.artbox.a1{--tx:22.07%;--ty:83.63%;--tw:50.24%;--th:5.1%;--trk:#000c40;--px:73.92%;--py:83.95%;--pw:5.86%;--ph:4.89%;--pbg:#061a58;--pcx:76.8%;--pcy:86.4%}
+.artbox.a2{--tx:23.92%;--ty:87.99%;--tw:49.7%;--th:2.55%;--trk:#001143;--px:74.88%;--py:86.93%;--pw:5.26%;--ph:4.15%;--pbg:#011c5c;--pcx:77.5%;--pcy:88.9%}
+.artfill{position:absolute;left:var(--tx);top:var(--ty);width:var(--tw);height:var(--th);border-radius:999px;overflow:hidden;background:var(--trk)}
+.artfill i{position:absolute;inset:0;border-radius:999px;transform:translateX(-100%);will-change:transform;overflow:hidden;
+ background:linear-gradient(180deg,#ffe27a,#ffb300 55%,#ff9100)}
+.artfill i::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#fff9 0,#fff2 42%,#0000 55%,#0003 100%)}
+.artfill i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffaa 50%,transparent 70%);transform:translateX(-100%);animation:btsh 1.3s linear infinite}
+.artbox.a1 .artfill i{background:repeating-linear-gradient(118deg,#ffb300 0 1.1cqw,#ffdc50 1.1cqw 2.2cqw)}
+.artbox.a2 .artfill i{background:linear-gradient(180deg,#fff0a0,#ffc926 38%,#ff9d00 78%,#ff8200)}
+.artpct{position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph);display:grid;place-items:center;background:var(--pbg);border-radius:.8cqw;box-shadow:0 0 .7cqw .6cqw var(--pbg)}
+.artpct b{font:800 italic 2.6cqw/1 Prompt,system-ui,sans-serif;color:#fff;white-space:nowrap;letter-spacing:.02em;text-shadow:0 .22cqw 0 #0a1230,0 0 .9cqw #4aa3ffaa;font-variant-numeric:tabular-nums}
+.artbox.a2 .artpct b{font-size:2.2cqw}
+/* โหมดภาพ: ซ่อนเนื้อหาเดิม เหลือแค่ป้ายเล็กมุมซ้ายบน (ชื่อด่าน/เป้าหมาย หรือข้อความสถานะ) */
+.has-art>.ldc{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:auto;max-width:min(60vw,460px);
+ align-items:flex-start;text-align:left;gap:2px;padding:7px 14px 8px;border-radius:16px;background:#0a1230bd;border:1px solid #ffffff30;box-shadow:0 8px 26px #0006;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.has-art .lbar{position:absolute;left:0;top:0;width:200px;opacity:0;pointer-events:none}
+.has-art .bt-logo,.has-art .bt-title,.has-art .bt-sub,.has-art .bt-tip,.has-art .ld-desc,.has-art .ld-chips,.has-art .ld-msg,.has-art .ld-tip{display:none}
+.has-art .bt-msg{font-size:13px;min-height:0;line-height:1.4}
+#ld.has-art>.ldc{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center}
+#ld.has-art .ld-badge{grid-row:1/3;width:46px;font-size:27px;animation:none;border-radius:14px}
+#ld.has-art .ld-name{font-size:17px;line-height:1.25;text-shadow:0 2px 0 #0a1230;align-self:end}
+#ld.has-art .ld-goal{grid-column:2;font-size:12px;line-height:1.45;padding:0;background:none;border:0;border-radius:0;align-self:start;color:#cfe0f2}
+#boot .artfill i{animation:btslide 12s cubic-bezier(.08,.7,.25,1) forwards}
+@keyframes btslide{to{transform:translateX(-7%)}}
+#boot.bad .artfill i{animation-play-state:paused;filter:hue-rotate(-35deg) saturate(.8)}
+#ld.run .artfill i{transform:translateX(0);transition:transform var(--d,1.4s) cubic-bezier(.3,.65,.35,1)}
+#ld:not(.on) .artfill i{transform:translateX(0);transition:none}
+/* ถ้าโหลดช้า/พังตอนบูต: โชว์การ์ดแจ้งเตือนกลางจอเหมือนเดิม ทับภาพที่หรี่ลง */
+#boot.has-art.bad>.art{filter:brightness(.38) blur(2px)}
+#boot.has-art.bad>.ldc{left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;text-align:center;width:min(440px,92vw);max-width:none;padding:16px 22px 18px;gap:10px;background:#0a1230ec}
+#boot.has-art.bad .bt-msg{font-size:15px;line-height:1.55}
+@media (max-height:430px){.has-art>.ldc{padding:5px 11px 6px;border-radius:13px}#ld.has-art .ld-badge{width:34px;font-size:20px;border-radius:11px}#ld.has-art .ld-name{font-size:14px}#ld.has-art .ld-goal{display:none}.has-art .bt-msg{font-size:12px}
+ #ld.has-art>.ldc{grid-template-columns:auto 1fr;grid-template-rows:auto}#ld.has-art .ld-badge{grid-row:1}}
+@media (prefers-reduced-motion:reduce){.artfill i::after{animation:none}.has-art>.art{animation:none}}
 </style>
 <link rel="preload" href="fonts/prompt-latin-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/prompt-thai-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/prompt-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="loading/load1.webp" as="image" type="image/webp">
 </head>
 <body tabindex="0">
-<div id="boot" role="status" aria-live="polite"><div class="ldc">
+<div id="boot" role="status" aria-live="polite"><div class="art" aria-hidden="true"><div class="artbg"></div><div class="artbox"><img alt="" decoding="async" draggable="false"><div class="artfill"><i></i></div><div class="artpct"><b>0%</b></div></div></div><div class="ldc">
  <img class="bt-logo" src="icons/icon-192.png" alt="" width="112" height="112">
  <div class="bt-title">ROBOT CHEF 3D</div><div class="bt-sub">TEAM KITCHEN</div>
  <div class="lbar"><i></i></div>
@@ -623,6 +668,38 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
   'เล่นหลายคนแกล้งเพื่อนได้ด้วยกล้วย 🍌 ซอส 🍅 โทรโข่ง 📣 และฟองสบู่ 🫧',
   'เล่นออนไลน์: กด T เพื่อแชท กด M เพื่อเปิด/ปิดไมค์คุยกับเพื่อนในห้อง'];
  window.__TIPS=T;
+ /* ภาพโหลด: window.__art.show(el,i) เลือกภาพ (0/1) ใส่ให้ #boot/#ld เมื่อภาพพร้อม + วนอ่านความคืบหน้าจากแถบเดิมมาแสดงเป็นเลข % */
+ window.__art=(function(){
+  var SRC=['loading/load1.webp','loading/load2.webp'],ready=[0,0],imgs=[];
+  function load(i,cb){
+   if(ready[i]===1){cb(true);return}if(ready[i]===-1){cb(false);return}
+   var im=imgs[i];
+   if(!im){im=imgs[i]=new Image();im._cb=[];
+    im.onload=function(){ready[i]=1;var q=im._cb;im._cb=[];q.forEach(function(f){f(true)})};
+    im.onerror=function(){ready[i]=-1;var q=im._cb;im._cb=[];q.forEach(function(f){f(false)})};
+    im.src=SRC[i]}
+   im._cb.push(cb)}
+  function apply(el,i){
+   var a=el.querySelector('.art'),box=a&&a.querySelector('.artbox'),img=box&&box.querySelector('img');if(!img)return;
+   img.src=SRC[i];a.style.setProperty('--img','url('+SRC[i]+')');box.className='artbox a'+(i+1);
+   var go=function(){if(String(el._ai)===String(i)&&el.isConnected)el.classList.add('has-art')};
+   if(img.decode)img.decode().then(go,go);else go()}
+  function tick(el){
+   if(!el.isConnected||(el.id==='ld'&&!el.classList.contains('on'))){el._run=0;return}
+   var bar=el.querySelector('.lbar i'),t=el.querySelector('.artpct b');
+   if(bar&&t&&el.classList.contains('has-art')){
+    var tr=getComputedStyle(bar).transform,p=0,m=tr&&tr!=='none'?tr.match(/matrix\(([^),]+)/):null;
+    if(m)p=parseFloat(m[1]);p=Math.max(0,Math.min(1,p||0));
+    var s=Math.round(p*100)+'%';if(t.textContent!==s)t.textContent=s}
+   requestAnimationFrame(function(){tick(el)})}
+  return{
+   show:function(el,i){
+    if(!el)return;el._ai=i;var t=el.querySelector('.artpct b');if(t)t.textContent='0%';
+    if(ready[i]!==1)el.classList.remove('has-art');
+    load(i,function(ok){if(ok&&String(el._ai)===String(i))apply(el,i)});
+    if(!el._run){el._run=1;tick(el)}},
+   warm:function(i){load(i,function(){})}}
+ })();
  var g=function(i){return document.getElementById(i)},b=g('boot'),msg=g('btMsg'),tip=g('btTip'),err=g('btErr'),t0=Date.now(),dead=false,k=Math.floor(Math.random()*T.length),iv,er;
  function nt(){if(tip)tip.textContent='💡 '+T[k++%T.length]}nt();iv=setInterval(nt,3500);
  function fail(t){if(dead)return;if(msg)msg.textContent=t;if(err)err.hidden=false;b.classList.add('bad')}
@@ -633,10 +710,13 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
  window.__bootDone=function(){
   if(dead)return;dead=true;clearInterval(iv);clearTimeout(er);
   if(msg)msg.textContent='พร้อมแล้ว!';
-  var bar=b.querySelector('.lbar i');
-  if(bar){var cs=getComputedStyle(bar).transform;bar.style.animation='none';bar.style.transform=cs==='none'?'scaleX(0)':cs;void bar.offsetWidth;bar.style.transition='transform .25s ease-out';bar.style.transform='scaleX(1)'}
+  Array.prototype.forEach.call(b.querySelectorAll('.lbar i,.artfill i'),function(bar){
+   var af=bar.parentNode.className==='artfill',cs=getComputedStyle(bar).transform;bar.style.animation='none';
+   bar.style.transform=cs==='none'?(af?'translateX(-100%)':'scaleX(0)'):cs;void bar.offsetWidth;bar.style.transition='transform .25s ease-out';bar.style.transform=af?'translateX(0)':'scaleX(1)'});
+  setTimeout(function(){window.__art.warm(1)},900);
   setTimeout(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){b.classList.add('done');setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b)},700)})})},Math.max(250,700-(Date.now()-t0)))};
  var rb=g('btRetry');if(rb)rb.onclick=function(){location.reload()};
+ window.__art.show(b,0);
 })();
 </script>
 <div id="game"></div>
@@ -663,7 +743,7 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
 <div class="ov" id="overlay"></div>
 <div class="ov" id="pausecard"><div class="dialog" style="width:min(340px,100%)"><div class="emoji">⏸</div><h1>หยุดชั่วคราว</h1><p>กด ESC หรือปุ่มด้านล่างเพื่อเล่นต่อ</p><div class="btns pcol"><button id="resume">▶ เล่นต่อ</button><button class="ghost" id="prestart">🔄 เริ่มใหม่</button><button class="ghost" id="psettings">⚙️ ตั้งค่า</button><button class="ghost" id="plobby">🏠 กลับ Lobby</button></div></div></div>
 <div class="ov" id="setcard"></div>
-<div id="ld" role="status" aria-live="polite"><div class="ldc">
+<div id="ld" role="status" aria-live="polite"><div class="art" aria-hidden="true"><div class="artbg"></div><div class="artbox"><img alt="" decoding="async" draggable="false"><div class="artfill"><i></i></div><div class="artpct"><b>0%</b></div></div></div><div class="ldc">
  <div class="ld-badge" id="ldEmoji">🏙️</div>
  <div class="ld-name" id="ldName"></div>
  <div class="ld-desc" id="ldDesc"></div>
@@ -4038,7 +4118,7 @@ function startGameNow(cfg){
 /* ===== หน้าโหลดก่อนเข้าด่าน: โชว์ชื่อแมพ/ความยาก/เป้าหมาย + เกร็ด แล้วค่อยสร้างด่านจริง (startGameNow) =====
    · ข้ามเฟรมให้หน้าโหลดวาดก่อนค่อยทำงานหนัก · แถบโหลดเป็น CSS (วิ่งต่อแม้เธรดหลักกำลังสร้างฉาก)
    · เกมเริ่มทำงานตอนด่านสร้างเสร็จ (ก่อนหน้าโหลดจางหาย) ลูกค้าจึงไม่ถูกจับเวลาระหว่างรอโหลด */
-let ldBusy=false,ldTipI=Math.floor(Math.random()*99);
+let ldBusy=false,ldTipI=Math.floor(Math.random()*99),ldArtI=0;
 const ldSleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ldFrames=n=>new Promise(res=>{let k=0,fin=false;const done=()=>{if(!fin){fin=true;res()}},st=()=>{if(++k>=n)done();else requestAnimationFrame(st)};requestAnimationFrame(st);setTimeout(done,150*n)});
 const ldMix=(hex,t)=>{const a=[0x0d,0x16,0x36],r=[hex>>16&255,hex>>8&255,hex&255];return 'rgb('+a.map((v,i)=>Math.round(v+(r[i]-v)*t)).join(',')+')'};
@@ -4057,6 +4137,7 @@ async function startGame(cfg,opts){
   $('ldMsg').textContent='กำลังเตรียมครัว…';
   el.style.setProperty('--l1',ldMix(L.pal.ground,.42));el.style.setProperty('--d',D+'ms');
   el.classList.remove('run');el.classList.add('on');void el.offsetWidth;
+  if(window.__art)window.__art.show(el,1-(ldArtI++%2));
   await ldFrames(2);el.classList.add('run');
   await ldSleep(D*.45);$('ldMsg').textContent='กำลังจัดโต๊ะและตกแต่งร้าน…';
   await ldSleep(Math.max(0,D-250-D*.45));

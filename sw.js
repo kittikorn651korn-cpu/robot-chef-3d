@@ -4,7 +4,7 @@
  * - ไม่แตะต้อง Supabase / Stripe / PeerJS signalling / ไฟล์เพลง (ผ่านเน็ตตามปกติ)
  * ทุกครั้งที่แก้เกมแล้ว push ให้เปลี่ยนค่า VERSION ด้านล่าง เพื่อให้แอปที่ติดตั้งไว้รู้ว่ามีเวอร์ชันใหม่
  */
-const VERSION = '2026-12-20.1';
+const VERSION = '2026-12-21.1';
 const CACHE = 'robot-chef-' + VERSION;
 
 // ไฟล์ของเกมเอง (ต้องโหลดได้ครบ ไม่งั้นติดตั้ง service worker ไม่สำเร็จ)
@@ -24,6 +24,8 @@ const CORE = [
   'fonts/prompt-latin-500.woff2',
   'fonts/prompt-latin-700.woff2',
   'fonts/prompt-latin-800.woff2',
+  'loading/load1.webp',
+  'loading/load2.webp',
 ];
 // ไลบรารีจาก CDN (ล็อกเวอร์ชันตายตัว จึงเก็บถาวรได้) — ถ้าโหลดไม่ได้ตอนติดตั้งก็ไม่เป็นไร จะเก็บตอนใช้งานจริงแทน
 const CDN = [
@@ -92,5 +94,5 @@ self.addEventListener('fetch', (e) => {
   // หน้าเกม: เปิดที่ .../ หรือ .../index.html เท่านั้น (หน้าอื่นเช่น keyboard.html ผ่านเน็ตตามปกติ)
   if (/\/(index\.html)?$/.test(url.pathname)) { e.respondWith(networkFirst(req, 'index.html')); return; }
   if (/\/manifest\.webmanifest$/.test(url.pathname)) { e.respondWith(networkFirst(req, 'manifest.webmanifest')); return; }
-  if (/\/(icons|fonts)\//.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
+  if (/\/(icons|fonts|loading)\//.test(url.pathname)) { e.respondWith(cacheFirst(req)); return; }
 });
