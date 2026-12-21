@@ -1043,7 +1043,7 @@ const CARL=55+DXS;
 function updateCars(dt){if(!CITY.group.visible)return;for(const c of cars){c.pos+=c.dir*c.speed*dt;if(c.pos>CARL)c.pos=-CARL;else if(c.pos<-CARL)c.pos=CARL;c.g.position.set(c.axis==='x'?c.pos:c.lane,GY,c.axis==='x'?c.lane:c.pos)}}
 
 /* ---------- Beach stage (hidden unless the beach level is played): sea behind the kitchen, palms, huts, longtail boats ---------- */
-const BEACH={group:new THREE.Group(),seaTex:null,foam:[],boats:[],gulls:[],glow:[],torch:[],sea:null};
+const BEACH={group:new THREE.Group(),seaTex:null,foam:[],boats:[],glow:[],torch:[],sea:null};
 scene.add(BEACH.group);BEACH.group.visible=false;
 const SEAY=GY+.06;
 {
@@ -1167,12 +1167,6 @@ const SEAY=GY+.06;
  if(WS>1){for(let i=0;i<8;i++){const sx=i%2?1:-1,back=i<4;
    if(back)addBoat(i,sx*rr(24,40),rr(-52,-34),rr(10,22),rr(4,8),rr(.04,.07)*sx,rr(0,6));
    else addBoat(i,sx*rr(38,52),rr(-6,10),0,0,0,rr(0,6),rr(-1.7,1.7))}}
- // gulls
-
- for(let i=0;i<(WS>1?14:6);i++){const b=new THREE.Group(),wm=mat(0xffffff,.8);
-  const body=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),wm);body.scale.set(1.6,.8,.8);b.add(body);
-  const wl=new THREE.Group(),wr=new THREE.Group();box(wl,0,0,.4,.14,.03,.8,wm,false);box(wr,0,0,-.4,.14,.03,.8,wm,false);b.add(wl,wr);
-  g.add(b);BEACH.gulls.push({g:b,wl,wr,r:rr(14,30),h:rr(11,18),w:rr(.12,.22)*(i%2?1:-1),ph:rr(0,6.3),cx:WS>1?rr(-TXN,TXN):rr(-12,2),cz:WS>1?rr(TZ0N,TZ1N):rr(-24,-12)})}
 }
 function updateBeach(dt,t){
  BEACH.seaTex.offset.x=(t*.012)%1;BEACH.seaTex.offset.y=(t*.007)%1;
@@ -1181,7 +1175,6 @@ function updateBeach(dt,t){
   if(mv){g.position.x=b.cx+b.ax*Math.cos(a);g.position.z=b.cz+b.az*Math.sin(a);g.rotation.y=Math.atan2(-b.az*Math.cos(a)*b.w,-b.ax*Math.sin(a)*b.w)}
   else{g.position.x=b.cx;g.position.z=b.cz;g.rotation.y=b.hd}
   g.position.y=SEAY+.05+.07*Math.sin(t*1.5+b.ph*3);g.rotation.x=.05*Math.sin(t*1.2+b.ph);g.rotation.z=.035*Math.sin(t*1.7+b.ph*2)}
- if(BEACH.gulls[0]&&BEACH.gulls[0].g.visible)for(const s of BEACH.gulls){const a=s.w*t+s.ph;s.g.position.set(s.cx+Math.cos(a)*s.r,s.h+Math.sin(t*.6+s.ph),s.cz+Math.sin(a)*s.r*.7);s.g.rotation.y=Math.atan2(-Math.cos(a)*s.r*.7*s.w,-Math.sin(a)*s.r*s.w);const f=.55*Math.sin(t*7+s.ph);s.wl.rotation.x=-f;s.wr.rotation.x=f}
 }
 
 /* ---------- Christmas / snow stage dressing (hidden unless the snow stage is played) ---------- */
@@ -1267,7 +1260,6 @@ function applyScene(level,wid){
  CITY.sides.forEach(m=>m.emissiveIntensity=lit*1.15);CITY.lamps.forEach(m=>m.emissiveIntensity=.6+lit*2.6);
  NL.forEach(l=>l.intensity=l.userData.I*(W.kit||0));
  BEACH.glow.forEach(o=>o.m.emissiveIntensity=o.d+(o.n-o.d)*lit);
- BEACH.gulls.forEach(s=>s.g.visible=!(W.night||W.rain||W.zap||W.snow||wid==='fog'));
  WXS.snowK=W.snow||0;WXS.wind=W.wind||0;snowCount();
  WXV.style.opacity=W.vig||0;
  WXS.amb={r:(W.sfx&&W.sfx.rain)||0,l:Math.max((W.sfx&&W.sfx.wind)||0,(beach||level==='sea')?.1:level==='desert'?.05:0)};
