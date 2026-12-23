@@ -646,6 +646,35 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
 @media (max-height:430px){.has-art>.ldc{padding:5px 11px 6px;border-radius:13px}#ld.has-art .ld-badge{width:34px;font-size:20px;border-radius:11px}#ld.has-art .ld-name{font-size:14px}#ld.has-art .ld-goal{display:none}.has-art .bt-msg{font-size:12px}
  #ld.has-art>.ldc{grid-template-columns:auto 1fr;grid-template-rows:auto}#ld.has-art .ld-badge{grid-row:1}}
 @media (prefers-reduced-motion:reduce){.artfill i::after{animation:none}.has-art>.art{animation:none}}
+/* ===== ห้องแต่งตัว: แบ่งครึ่งจอ ซ้าย = โมเดล 3D หมุนโชว์ · ขวา = รายการชุดที่ซื้อแล้ว ===== */
+#overlay.wardOn{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.wardOn .hud,body.wardOn #tags,body.wardOn #touchUI,body.touch.wardOn #touchUI{display:none!important}
+.ward{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;text-align:left;color:#f2f5ff;font-weight:800}
+.wstage{position:relative;min-width:0;min-height:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 12px calc(14px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.wstage:active{cursor:grabbing}
+.wcap{text-align:center;text-shadow:0 2px 0 #0b1030,0 0 16px #0b1030;pointer-events:none}
+.wcap b{display:block;font-size:clamp(18px,3.6vh,30px);line-height:1.15}
+.wcap small{display:block;color:#cfd8ff;font-size:clamp(11px,1.9vh,15px);margin-top:2px}
+.wcap .st{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;font-size:clamp(11px,1.9vh,14px);background:#0b1030b0;border:2px solid #fff4}
+.wcap .st.on{color:#3a2300;background:linear-gradient(180deg,var(--btn1),var(--btn2));border-color:#fff8;text-shadow:none}
+.whint{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:12px;color:#fffb;text-shadow:0 1px 0 #0b1030;pointer-events:none}
+.wpanel{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#222a6e 0,#171d54 36%,#121743 100%);border-left:3px solid var(--edge);box-shadow:-8px 0 30px #0008;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 16px}
+.wpanel h1{margin:0;font-size:clamp(18px,3.4vh,26px)}
+.wpanel .sub{margin:0;font-size:12px;color:var(--soft)}
+.wlist{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;align-content:start;padding:2px}
+.wc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 8px;border-radius:16px;background:#12202f;background:linear-gradient(180deg,#1c2468,#10163f);border:2px solid #3d4aa0;border-bottom-width:4px;color:#fff;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;text-align:center}
+.wc .sw{width:46px;height:46px;font-size:21px}
+.wc.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ffd24a55,0 0 18px #ffd24a44}
+.wc.eq::after{content:'ใส่อยู่';position:absolute;top:-7px;right:-4px;padding:1px 8px;border-radius:999px;font-size:10px;color:#3a2300;background:linear-gradient(180deg,var(--btn1),var(--btn2));border:2px solid #fff8}
+.wc small{font-size:10px;color:#aab6e8;font-weight:700;line-height:1.2}
+.wact{display:flex;gap:8px;flex-wrap:wrap}.wact button{flex:1 1 0;min-width:96px;padding:11px 10px;font-size:14px;font-family:inherit;border:0;border-bottom:4px solid var(--btnd);border-radius:16px;background:linear-gradient(180deg,var(--btn1),var(--btn2));color:#3a2300;font-weight:800;box-shadow:0 3px 0 #070b26aa;cursor:pointer;transition:transform .08s}.wact button:active{transform:translateY(3px);border-bottom-width:1px;box-shadow:none}.wact button.ghost{background:linear-gradient(180deg,var(--sec1),var(--sec2));border-bottom-color:var(--secd);color:#fff}
+.wact button[disabled]{opacity:.55;cursor:default}
+.wpanel .err{margin:0;min-height:1.2em;font-size:12px}
+.wempty{grid-column:1/-1;text-align:center;color:var(--soft);padding:18px 6px;font-size:13px}
+.shopnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 0;flex-wrap:wrap}.shopnav .cnt{font-size:12px;color:var(--soft)}.shopnav button{padding:8px 14px;font-size:13px}
+.skdone{grid-column:1/-1;padding:22px 10px;border-radius:16px;background:#10163f;border:2px dashed #3d4aa0;color:var(--soft);font-size:14px}
+@media (max-aspect-ratio:1/1){.ward{grid-template-columns:1fr;grid-template-rows:42% 58%}.wpanel{border-left:0;border-top:3px solid var(--edge);box-shadow:0 -8px 30px #0008}}
+@media (max-height:430px){.wpanel{gap:5px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.wpanel .sub{display:none}.wc{padding:7px 4px 6px}.wc .sw{width:36px;height:36px;font-size:16px}.wc small{display:none}.wlist{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.wact button{padding:8px 8px;font-size:13px}}
 </style>
 <link rel="preload" href="fonts/prompt-latin-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/prompt-thai-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -2709,9 +2738,10 @@ async function startTopup(baht){
 let shopTab='skins';
 function showShop(note){
  const ov=$('overlay');ov.style.display='grid';
- const list=[...SKINS].sort((a,b)=>(b.limited?2:b.bp?1:0)-(a.limited?2:a.bp?1:0));
- const skins=list.map(s=>{const own=wallet.owned.includes(s.id),eq=wallet.skin===s.id;let act;
-  if(own)act=eq?'<span class="tg2">กำลังใช้</span>':`<button data-eq="${s.id}">ใช้งาน</button>`;
+ const list=SKINS.filter(s=>!wallet.owned.includes(s.id)).sort((a,b)=>(b.limited?2:b.bp?1:0)-(a.limited?2:a.bp?1:0));   // ร้านค้า = เฉพาะที่ยังไม่ซื้อ (ที่ซื้อแล้วอยู่ห้องแต่งตัว)
+ const nOwn=SKINS.filter(s=>wallet.owned.includes(s.id)).length;
+ const skins=list.map(s=>{const own=false,eq=false;let act;
+  if(own)act='';
   else if(s.candy)act=saleOpen(s)?`<button data-buyc="${s.id}" class="${wallet.candy>=s.candy?'':'no'}">🍬 ${s.candy} Candy</button><span class="cdn">จำหน่ายถึง 25 ธ.ค. 2026</span>`:'<span class="cdn">หมดเวลาจำหน่ายแล้ว</span>';
   else if(s.bp)act='<span class="cdn" style="color:#c9b8ff">🎟️ ปลดล็อกจาก Battle Pass</span>';
   else act=`<button data-buy="${s.id}" class="${wallet.coins>=s.price?'':'no'}">${COIN} ${s.price} <small>≈฿${Math.ceil(s.price/RATE)}</small></button>`;
@@ -2720,18 +2750,17 @@ function showShop(note){
  ov.innerHTML=`<div class="dialog wide"><div class="shophead"><h1>🛒 ร้านค้า</h1><div class="wal2"><div class="wal">${COIN} ${wallet.coins}</div><div class="wal">🍬 ${wallet.candy}</div></div></div>
  <div class="sub">เหรียญ: ผ่านด่านได้เกมละ 20–30 (ง่าย 20 · ปกติ 25 · ยาก 30) · ไม่ผ่านได้ 5 · 1 บาท = ${RATE} เหรียญ · 🎪 โหมดบันเทิงได้ XP/BP แต่ไม่ได้เหรียญ<br>Candy 🍬: ชนะด่านหิมะคริสต์มาส ❄️ (ความยากยิ่งสูง ยิ่งได้เยอะ)</div>
  <div class="tabs"><button data-t="skins" class="${shopTab==='skins'?'on':''}">ชุด / สกินหุ่นยนต์</button><button data-t="topup" class="${shopTab==='topup'?'on':''}">เติมเงิน</button></div>
- ${shopTab==='skins'?`<div class="skins">${skins}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
+ ${shopTab==='skins'?`<div class="shopnav"><span class="cnt">ยังไม่ได้ซื้อ ${list.length} ชุด · มีแล้ว ${nOwn}/${SKINS.length}</span><button id="sward">👗 ห้องแต่งตัว (${nOwn})</button></div><div class="skins">${skins||'<div class="skdone">🎉 ซื้อครบทุกชุดแล้ว!<br>ไปสวมใส่ได้ที่ห้องแต่งตัว 👗</div>'}</div>`:`<div class="packs">${packs}</div><p class="note">ชำระผ่านพร้อมเพย์/บัตร (Stripe) เหรียญจะเข้าบัญชีอัตโนมัติหลังชำระสำเร็จ</p>`}
  <p class="err" id="serr">${note?esc(note):''}</p><div class="btns"><button class="ghost" id="sback">กลับ</button></div></div>`;
  const err=m=>{$('serr').textContent=m};
  ov.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.t;showShop()});
- ov.querySelectorAll('[data-eq]').forEach(b=>b.onclick=async()=>{
-  const j=await api('equip',{skin:b.dataset.eq});if(j&&j.ok){applyWallet(j);showShop()}else err('เปลี่ยนสกินไม่สำเร็จ')});
+ if($('sward'))$('sward').onclick=()=>showWardrobe();
  ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=async()=>{
   const s=skinById(b.dataset.buy);
   if(wallet.coins<s.price){err('เหรียญไม่พอ ต้องใช้ '+s.price+' เหรียญ — ผ่านด่านหรือเติมเงินเพื่อสะสมเหรียญ');return}
   const j=await api('buy',{skin:s.id});
   if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
-  if(j.ok){applyWallet(j);showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย')}
+  if(j.ok){applyWallet(j);{wardSel=s.id;showShop('ซื้อ '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย — ดูได้ที่ห้องแต่งตัว 👗')}}
   else if(j.error==='not_enough_coins'){await syncBalance();showShop('เหรียญไม่พอ')}
   else err('ซื้อไม่สำเร็จ ('+(j.error||'error')+')')
  });
@@ -2741,7 +2770,7 @@ function showShop(note){
   if(wallet.candy<s.candy){err('Candy ไม่พอ ต้องใช้ 🍬 '+s.candy+' — ชนะด่านหิมะคริสต์มาสเพื่อสะสม Candy');return}
   const j=await api('buy_candy',{skin:s.id});
   if(!j){err('เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้');return}
-  if(j.ok){applyWallet(j);showShop('แลก '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย 🎅')}
+  if(j.ok){applyWallet(j);{wardSel=s.id;showShop('แลก '+s.name+' แล้ว และสวมใส่ให้เรียบร้อย 🎅 — ดูได้ที่ห้องแต่งตัว 👗')}}
   else if(j.error==='not_enough_candy'){await syncBalance();showShop('Candy ไม่พอ')}
   else if(j.error==='sale_ended')err('ชุดนี้หมดเวลาจำหน่ายแล้ว')
   else err('แลกไม่สำเร็จ ('+(j.error||'error')+')')
@@ -2749,6 +2778,88 @@ function showShop(note){
  ov.querySelectorAll('[data-baht]').forEach(b=>b.onclick=async()=>{b.disabled=true;err('กำลังสร้างรายการชำระเงิน…');const m=await startTopup(+b.dataset.baht);err(m);b.disabled=false});
  $('sback').onclick=()=>showMenu()
 }
+/* ================= ห้องแต่งตัว 👗: แบ่งครึ่งจอ ซ้าย = โมเดล 3D หมุนโชว์ (ลากหมุนได้) · ขวา = ชุดที่ซื้อแล้ว กดเพื่อลอง → สวมใส่ =================
+   ใช้ renderer เดิมวาดฉากเล็ก ๆ ของตัวเองแทนฉากเกมตอนเปิดห้องนี้ (วัสดุ/envMap ใช้ร่วมกันได้) แล้วเลื่อนกล้องด้วย setViewOffset ให้โมเดลอยู่กลางครึ่งซ้าย */
+let wardSel=null;
+const WARD={sc:null,cam:null,rig:null,cache:new Map(),cur:null,yaw:.5,drag:false,px:0,idle:0,t:0,rect:null,rk:0,disc:null,ring:null};
+function wardInit(){
+ if(WARD.sc)return;
+ const sc=new THREE.Scene(),c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'#3a4bc2');gr.addColorStop(.55,'#222a7a');gr.addColorStop(1,'#10153f');g.fillStyle=gr;g.fillRect(0,0,4,256);
+ const bg=new THREE.CanvasTexture(c);bg.colorSpace=THREE.SRGBColorSpace;sc.background=bg;
+ sc.add(new THREE.HemisphereLight(0xe6eeff,0x4a5690,1.25));
+ const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3.5,6,6);sc.add(key);
+ const rim=new THREE.DirectionalLight(0x9db4ff,1.5);rim.position.set(-5,3.5,-4);sc.add(rim);
+ const fill=new THREE.DirectionalLight(0xffe6c8,.7);fill.position.set(-4,2,5);sc.add(fill);
+ const rig=new THREE.Group();sc.add(rig);
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.85,.22,56),new THREE.MeshStandardMaterial({color:0x2d3780,roughness:.5,metalness:.15}));disc.position.y=-.11;rig.add(disc);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.78,.055,10,72),new THREE.MeshBasicMaterial({color:0xffd24a}));ring.rotation.x=Math.PI/2;ring.position.y=.01;rig.add(ring);
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const gg=gc.getContext('2d'),rg=gg.createRadialGradient(64,64,4,64,64,64);rg.addColorStop(0,'rgba(255,255,255,.55)');rg.addColorStop(1,'rgba(255,255,255,0)');gg.fillStyle=rg;gg.fillRect(0,0,128,128);
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));glow.position.set(0,2.0,-1.6);rig.add(glow);
+ const cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,60);cam.position.set(0,2.55,10.4);cam.lookAt(0,1.85,0);
+ Object.assign(WARD,{sc,cam,rig,disc,ring})
+}
+function wardModel(id){
+ wardInit();let m=WARD.cache.get(id);
+ if(!m){const s=skinById(id);m=makeRobot(s.accent!=null?s.accent:0xffffff,s);m.root.position.set(0,0,0);WARD.cache.set(id,m)}
+ if(WARD.cur&&WARD.cur!==m)WARD.rig.remove(WARD.cur.root);
+ if(WARD.cur!==m){WARD.rig.add(m.root);WARD.cur=m;m.eyes.visible=true;m.hEyes.visible=false;m.mS.visible=true;m.mO.visible=false;m.spir.visible=false;m.stars.visible=false}
+ WARD.ring.material.color.setHex(wallet.skin===id?0xffd24a:0x6f7fe0)
+}
+function wardOnScreen(){const e=document.getElementById('wstage');return !!(e&&e.isConnected&&!G.active&&$('overlay').style.display!=='none')}
+function wardRender(dt){
+ const W=innerWidth,H=innerHeight,cam=WARD.cam,m=WARD.cur;WARD.t+=dt;
+ if(m){
+  if(!WARD.drag){WARD.idle+=dt;if(WARD.idle>1.2)WARD.yaw+=dt*.7}
+  const t=WARD.t;m.root.rotation.y=WARD.yaw;
+  m.sq.scale.y=1+Math.sin(t*2.2)*.012;m.head.rotation.z=Math.sin(t*1.3)*.05;m.head.rotation.x=Math.sin(t*.9)*.03;
+  m.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*1.8+i*Math.PI)*.12;a.rotation.z=(i?-1:1)*(.1+Math.sin(t*1.8+i)*.03)})
+ }
+ if(--WARD.rk<=0||!WARD.rect){WARD.rk=20;const e=document.getElementById('wstage');WARD.rect=e?e.getBoundingClientRect():null}
+ const r=WARD.rect||{left:0,top:0,width:W/2,height:H},cp=document.querySelector('.wcap'),capH=cp?cp.offsetHeight+18:0,areaH=Math.max(120,r.height-capH-26),cx=r.left+r.width/2,cy=r.top+14+areaH/2;
+ // ย่อ/ขยายโมเดลให้พอดีพื้นที่ว่างเหนือคำอธิบาย (โมเดล+แท่น สูง ≈ 4.4 หน่วย ให้กินที่ ~88% ของพื้นที่)
+ const V=4.9*H/areaH;cam.fov=THREE.MathUtils.clamp(2*Math.atan(V/(2*10.4))*180/Math.PI,24,60);cam.aspect=W/H;cam.updateProjectionMatrix();
+ cam.setViewOffset(W,H,W/2-cx,H/2-cy,W,H);
+ renderer.render(WARD.sc,cam)
+}
+function showWardrobe(note){
+ const ov=$('overlay');ov.style.display='grid';
+ const own=SKINS.filter(s=>wallet.owned.includes(s.id));
+ if(!wardSel||!wallet.owned.includes(wardSel))wardSel=wallet.owned.includes(wallet.skin)?wallet.skin:'classic';
+ const sel=skinById(wardSel),isEq=wallet.skin===sel.id;
+ const cards=own.map(s=>`<button class="wc ${s.id===wardSel?'sel':''} ${wallet.skin===s.id?'eq':''}" data-w="${s.id}" aria-label="${esc(s.name)}"><div class="sw" style="background:linear-gradient(135deg,${s.sw[0]} 50%,${s.sw[1]} 50%)">🤖</div><b>${esc(s.name)}</b><small>${s.limited?'LIMITED':s.bp?'Battle Pass':s.price?'ซื้อด้วยเหรียญ':'ชุดเริ่มต้น'}</small></button>`).join('');
+ ov.innerHTML=`<div class="ward"><div class="wstage" id="wstage"><div class="whint">👆 ลากเพื่อหมุนโมเดล</div><div class="wcap"><b id="wname">${esc(sel.name)}</b><small id="wdesc">${esc(sel.desc)}</small><span class="st ${isEq?'on':''}" id="wst">${isEq?'✓ กำลังสวมใส่อยู่':'กำลังลองดู'}</span></div></div>
+ <div class="wpanel"><div class="shophead"><h1>👗 ห้องแต่งตัว</h1><div class="wal2"><div class="wal">👕 ${own.length}/${SKINS.length}</div></div></div>
+  <div class="sub">เลือกชุดทางขวาเพื่อลองดูบนโมเดล แล้วกด "สวมใส่" · ชุดใหม่ซื้อได้ที่ร้านค้า</div>
+  <div class="wlist" id="wlist">${cards||'<div class="wempty">ยังไม่มีชุด</div>'}</div>
+  <p class="err" id="werr">${note?esc(note):''}</p>
+  <div class="wact"><button id="wequip" ${isEq?'disabled':''}>${isEq?'✓ ใส่อยู่':'👕 สวมใส่ชุดนี้'}</button><button class="ghost" id="wshop">🛒 ร้านค้า</button><button class="ghost" id="wback">กลับ</button></div></div></div>`;
+ wardModel(wardSel);WARD.idle=0;WARD.rect=null;
+ const werr=m=>{$('werr').textContent=m};
+ ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+  wardSel=b.dataset.w;const s=skinById(wardSel),eq=wallet.skin===s.id;wardModel(wardSel);WARD.idle=0;
+  ov.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('sel',x===b));
+  $('wname').textContent=s.name;$('wdesc').textContent=s.desc;$('wst').textContent=eq?'✓ กำลังสวมใส่อยู่':'กำลังลองดู';$('wst').classList.toggle('on',eq);
+  const be=$('wequip');be.disabled=eq;be.textContent=eq?'✓ ใส่อยู่':'👕 สวมใส่ชุดนี้';werr('')});
+ $('wequip').onclick=async()=>{
+  if(wallet.skin===wardSel)return;const b=$('wequip');b.disabled=true;
+  const j=await api('equip',{skin:wardSel});
+  if(j&&j.ok){applyWallet(j);showWardrobe('สวมใส่ '+skinById(wardSel).name+' แล้ว ✅')}else{b.disabled=false;werr(j?'เปลี่ยนสกินไม่สำเร็จ':'เชื่อมต่อเซิร์ฟเวอร์ร้านค้าไม่ได้')}};
+ $('wshop').onclick=()=>syncBalance().then(()=>showShop());
+ $('wback').onclick=()=>showMenu();
+ const st=$('wstage');
+ st.addEventListener('pointerdown',e=>{WARD.drag=true;WARD.px=e.clientX;try{st.setPointerCapture(e.pointerId)}catch(_){}});
+ st.addEventListener('pointermove',e=>{if(!WARD.drag)return;WARD.yaw+=(e.clientX-WARD.px)*.012;WARD.px=e.clientX;WARD.idle=0});
+ const up=()=>{WARD.drag=false;WARD.idle=0};st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ const key=e=>{if(!st.isConnected){removeEventListener('keydown',key);return}
+  if(e.key==='Escape'){showMenu();return}
+  const i=own.findIndex(s=>s.id===wardSel);let n=-1;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%own.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i-1+own.length)%own.length;
+  if(n>=0){e.preventDefault();const b=ov.querySelector(`[data-w="${own[n].id}"]`);if(b){b.click();b.scrollIntoView({block:'nearest'})}}
+  else if(e.key==='Enter'&&!$('wequip').disabled)$('wequip').click()};
+ addEventListener('keydown',key)
+}
+window.__WARD=WARD;window.__showWardrobe=showWardrobe;window.__wallet=wallet;window.__showShop=showShop;
 async function handleReturn(){            // came back from the payment page
  const q=new URLSearchParams(location.search),t=q.get('topup');if(!t)return;
  try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -4446,7 +4557,7 @@ const IC={
  install:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>`,
  out:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>`};
 // พื้นหลังโปร่งใส (เห็นฉากครัว 3D) เฉพาะตอนแสดง Lobby · หน้าอื่นใช้กล่องเดิม
-new MutationObserver(()=>{const o=$('overlay'),on=!!o.querySelector('.lobby');o.classList.toggle('lobbyOn',on);document.body.classList.toggle('lobbyOn',on)}).observe($('overlay'),{childList:true});
+new MutationObserver(()=>{const o=$('overlay'),on=!!o.querySelector('.lobby'),w=!!o.querySelector('.ward');o.classList.toggle('lobbyOn',on);document.body.classList.toggle('lobbyOn',on);o.classList.toggle('wardOn',w);document.body.classList.toggle('wardOn',w)}).observe($('overlay'),{childList:true});
 function eventPop(){
  const lb=document.querySelector('.lobby');if(!lb||lb.querySelector('.lb-pop'))return;
  const d=document.createElement('div');d.className='lb-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','อีเวนต์คริสต์มาส');
@@ -4458,7 +4569,8 @@ function showMenu(msg){
  if(!auth.user){showAuth('login');return}
  homeReset();const ov=$('overlay');ov.style.display='grid';
  const xmas=LEVELS.snow.open(),xi=xpInfo(wallet.xp),L=xi.L,rk=rankOf(L),sk=skinById(wallet.skin),b=bpState&&bpState.rewards?bpState:null,bu=b?bpUnclaimed(b):0;
- const tabs=[['hshop','🛒','ร้านค้า',''],
+const tabs=[['hshop','🛒','ร้านค้า',''],
+  ['hward','👗','ห้องแต่งตัว',''],
   ['hrank','🏆','อันดับ',''],
   ['hlevel','⭐','เลเวล',''],
   ['hdaily','🎁','รายวัน',wallet.daily_ready?'!':'']];
@@ -4500,7 +4612,8 @@ function showMenu(msg){
  $('hprofile').onclick=()=>syncBalance().then(()=>showProfile());
  $('hprofile').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();syncBalance().then(()=>showProfile())}};
  $('hrank').onclick=()=>showRank();
- $('hshop').onclick=()=>syncBalance().then(()=>showShop())
+ $('hshop').onclick=()=>syncBalance().then(()=>showShop());
+ $('hward').onclick=()=>syncBalance().then(()=>showWardrobe())
 }
 
 /* ---------- เลือกด่าน / ความยาก / โหมด ---------- */
@@ -5214,7 +5327,7 @@ function frame(now){
  updateCars(dt);if(!G.paused)updateXmas(dt,now/1000);
  weatherStep(dt);if(BEACH.group.visible)updateBeach(dt,now/1000);stageTick(dt,now/1000);wxDraw(dt);ambTick();
  fxParticles(dt);camShake(dt);
- renderer.render(scene,camera)
+ if(wardOnScreen())wardRender(dt);else{if(WARD.cam&&WARD.cam.view&&WARD.cam.view.enabled)WARD.cam.clearViewOffset();renderer.render(scene,camera)}
 }
 requestAnimationFrame(frame);
 
