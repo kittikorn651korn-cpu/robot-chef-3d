@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5be0"/><stop offset=".55" stop-color="#2a2f94"/><stop offset="1" stop-color="#121654"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98f"/><stop offset="1" stop-color="#ff9f2e"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d3f2"/><stop offset="1" stop-color="#7e96c8"/></linearGradient>
+  <linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3e9ff"/></linearGradient>
+  <radialGradient id="mint" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#b9ffe0"/><stop offset="1" stop-color="#22c995"/></radialGradient>
+</defs>
+<clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath><g clip-path="url(#c)"><rect width="512" height="512" fill="url(#bg)"/><!-- sunburst -->
+<g opacity=".11" fill="#fff">
+  <path d="M256 300 L-40 140 L-40 40Z"/><path d="M256 300 L-40 330 L-40 250Z"/><path d="M256 300 L-40 560 L40 560Z"/>
+  <path d="M256 300 L140 560 L230 560Z"/><path d="M256 300 L330 560 L420 560Z"/><path d="M256 300 L470 560 L552 560Z"/>
+  <path d="M256 300 L552 330 L552 250Z"/><path d="M256 300 L552 140 L552 40Z"/><path d="M256 300 L140 -40 L230 -40Z"/>
+  <path d="M256 300 L330 -40 L420 -40Z"/><path d="M256 300 L40 -40 L-40 -40Z"/><path d="M256 300 L470 -40 L552 -40Z"/>
+</g>
+<!-- golden plate -->
+<circle cx="256" cy="318" r="208" fill="#0b1030" opacity=".35"/>
+<circle cx="256" cy="304" r="200" fill="url(#gold)" stroke="#0b1030" stroke-width="12"/>
+<circle cx="256" cy="304" r="164" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7"/>
+<circle cx="256" cy="304" r="150" fill="#ffd24a" opacity=".5"/>
+<!-- ears -->
+<rect x="92" y="304" width="52" height="92" rx="20" fill="#ff9f2e" stroke="#0b1030" stroke-width="12"/>
+<rect x="368" y="304" width="52" height="92" rx="20" fill="#ff9f2e" stroke="#0b1030" stroke-width="12"/>
+<!-- head -->
+<rect x="128" y="236" width="256" height="200" rx="58" fill="url(#steel)" stroke="#0b1030" stroke-width="12"/>
+<rect x="150" y="262" width="212" height="132" rx="38" fill="#141c52" stroke="#0b1030" stroke-width="6"/>
+<path d="M170 282 Q256 262 342 282" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="8" stroke-linecap="round"/>
+<!-- eyes -->
+<circle cx="208" cy="326" r="30" fill="url(#mint)"/><circle cx="304" cy="326" r="30" fill="url(#mint)"/>
+<circle cx="198" cy="315" r="9" fill="#fff"/><circle cx="294" cy="315" r="9" fill="#fff"/>
+<circle cx="214" cy="336" r="4.5" fill="#fff" opacity=".8"/><circle cx="310" cy="336" r="4.5" fill="#fff" opacity=".8"/>
+<!-- smile -->
+<path d="M222 372 Q256 396 290 372" fill="none" stroke="#6ff2c0" stroke-width="10" stroke-linecap="round"/>
+<!-- chef hat (outline pass, then fill) -->
+<g fill="#0b1030" stroke="#0b1030" stroke-width="24" stroke-linejoin="round">
+  <circle cx="188" cy="166" r="46"/><circle cx="256" cy="130" r="58"/><circle cx="324" cy="166" r="46"/>
+  <rect x="160" y="168" width="192" height="82" rx="16"/>
+</g>
+<g fill="url(#hat)">
+  <circle cx="188" cy="166" r="46"/><circle cx="256" cy="130" r="58"/><circle cx="324" cy="166" r="46"/>
+  <rect x="160" y="168" width="192" height="82" rx="16"/>
+</g>
+<path d="M160 214 H352 V234 Q352 250 336 250 H176 Q160 250 160 234Z" fill="#c9d4f5"/>
+<path d="M226 96 Q236 82 252 82" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+<circle cx="352" cy="232" r="0" fill="none"/>
+<!-- tomato badge on the hat band -->
+<circle cx="300" cy="232" r="11" fill="#ff4d4d" stroke="#0b1030" stroke-width="5"/><path d="M296 222 Q300 217 305 222 Q300 224 296 222Z" fill="#3ddc84"/>
+<!-- sparkles -->
+<g fill="#fff" stroke="#0b1030" stroke-width="4" stroke-linejoin="round">
+  <path d="M88 150 l9 24 24 9 -24 9 -9 24 -9 -24 -24 -9 24 -9z" fill="#ffe27a"/>
+  <path d="M430 96 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7z"/>
+  <path d="M446 232 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#ffe27a"/>
+</g>
+</g></svg>
