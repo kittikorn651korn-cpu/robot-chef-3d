@@ -4,7 +4,7 @@
  * - ไม่แตะต้อง Supabase / Stripe / PeerJS signalling / ไฟล์เพลง (ผ่านเน็ตตามปกติ)
  * ทุกครั้งที่แก้เกมแล้ว push ให้เปลี่ยนค่า VERSION ด้านล่าง เพื่อให้แอปที่ติดตั้งไว้รู้ว่ามีเวอร์ชันใหม่
  */
-const VERSION = '2026-12-23.4';
+const VERSION = '2026-12-24.1';
 const CACHE = 'robot-chef-' + VERSION;
 
 // ไฟล์ของเกมเอง (ต้องโหลดได้ครบ ไม่งั้นติดตั้ง service worker ไม่สำเร็จ)
@@ -12,12 +12,12 @@ const CORE = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/maskable-192.png',
-  'icons/maskable-512.png',
-  'icons/apple-touch-icon.png',
-  'icons/favicon-32.png',
+  'icons/v2/icon-192.png',
+  'icons/v2/icon-512.png',
+  'icons/v2/maskable-192.png',
+  'icons/v2/maskable-512.png',
+  'icons/v2/apple-touch-icon.png',
+  'icons/v2/favicon-32.png',
   'fonts/prompt-thai-500.woff2',
   'fonts/prompt-thai-700.woff2',
   'fonts/prompt-thai-800.woff2',
