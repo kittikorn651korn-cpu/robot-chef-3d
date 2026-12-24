@@ -647,6 +647,8 @@ body.touch #mgPanel.cook .mgs{font-size:13px;margin-top:6px}body.touch #mgPanel.
 @media (max-height:430px){.has-art>.ldc{padding:5px 11px 6px;border-radius:13px}#ld.has-art .ld-badge{width:34px;font-size:20px;border-radius:11px}#ld.has-art .ld-name{font-size:14px}#ld.has-art .ld-goal{display:none}.has-art .bt-msg{font-size:12px}
  #ld.has-art>.ldc{grid-template-columns:auto 1fr;grid-template-rows:auto}#ld.has-art .ld-badge{grid-row:1}}
 @media (prefers-reduced-motion:reduce){.artfill i::after{animation:none}.has-art>.art{animation:none}}
+/* อิโมจิที่วาดเอง (แทนตัวอักษรที่เครื่องเก่าแสดงเป็นกล่อง) */
+.ei{display:inline-block!important;width:1.12em!important;height:1.12em!important;vertical-align:-.2em;background-repeat:no-repeat;background-position:center;background-size:contain;font-size:inherit;line-height:1;pointer-events:none}
 /* ===== ห้องแต่งตัว: แบ่งครึ่งจอ ซ้าย = โมเดล 3D หมุนโชว์ · ขวา = รายการชุดที่ซื้อแล้ว ===== */
 #overlay.wardOn{padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 body.wardOn .hud,body.wardOn #tags,body.wardOn #touchUI,body.touch.wardOn #touchUI{display:none!important}
@@ -796,6 +798,58 @@ body.wardOn .hud,body.wardOn #tags,body.wardOn #touchUI,body.touch.wardOn #touch
 <script type="module" onerror="window.__bootFail&&__bootFail()">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const $=id=>document.getElementById(id);
+/* ================= อิโมจิรุ่นใหม่ที่เครื่องเก่าแสดงเป็น "กล่องสี่เหลี่ยม" → วาดเองด้วย canvas (ไม่พึ่งฟอนต์ของเครื่อง) =================
+   ใช้ 2 ทาง: (1) ข้อความใน DOM — MutationObserver สลับอิโมจิในกลุ่มนี้เป็นรูปที่วาด  (2) ป้าย/ฟองในฉาก 3D (canvas) — วาดรูปเดียวกันตรง ๆ */
+const EMO_OUT='#1b2540',EMO_KEYS='🫳🫧😵‍💫🛻🪑🧆🦪🧾🧽🧼🧺🦞🥬';
+const EMO_RE=/(🫳|🫧|😵‍💫|🛻|🪑|🧆|🦪|🧾|🧽|🧼|🧺|🦞|🥬)\uFE0F?/gu;
+const EMO_DRAW=(()=>{
+ const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ const fs=(g,fill,st,lw)=>{if(fill){g.fillStyle=fill;g.fill()}if(lw!==0){g.lineWidth=lw||3;g.strokeStyle=st||EMO_OUT;g.lineJoin='round';g.lineCap='round';g.stroke()}};
+ const R=(g,x,y,w,h,r,fill,st,lw)=>{rr(g,x,y,w,h,r);fs(g,fill,st,lw)};
+ const E=(g,x,y,rx,ry,fill,st,lw,rot)=>{g.beginPath();g.ellipse(x,y,rx,ry,rot||0,0,6.2832);fs(g,fill,st,lw)};
+ const PG=(g,pts,fill,st,lw)=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();fs(g,fill,st,lw)};
+ const L=(g,pts,col,lw)=>{g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke()};
+ const grad=(g,x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ return{
+ '🫧':g=>{const b=(x,y,r)=>{const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);q.addColorStop(0,'#f6fdff');q.addColorStop(.62,'#c3ecff');q.addColorStop(1,'#78c8f0');E(g,x,y,r,r,q,'#2a76a8',2.6);g.strokeStyle='#fff';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(x,y,r*.66,3.4,4.5);g.stroke()};b(24,40,18);b(46,17,10.5);b(48,46,8)},
+ '🫳':g=>{const sk='#ffd062',sd='#e0a53a';[[37,20,20],[37,28,23],[37,36,20],[37,44,16]].forEach(f=>R(g,f[0],f[1],f[2],7.5,3.7,sk,EMO_OUT,2.6));R(g,10,18,32,30,11,sk,EMO_OUT,3);R(g,12,44,22,9.5,4.7,sk,EMO_OUT,2.6);L(g,[[20,26],[34,26]],sd,2.4);L(g,[[20,33],[34,33]],sd,2.4)},
+ '😵‍💫':g=>{E(g,32,32,26,26,grad(g,0,6,0,58,'#ffe27a','#ffb92e'),EMO_OUT,3);const sp=(cx,cy)=>{g.beginPath();for(let t=0;t<=17;t+=.4){const r=.5+t*.56,x=cx+Math.cos(t)*r,y=cy+Math.sin(t)*r;t?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=EMO_OUT;g.lineWidth=2.6;g.lineCap='round';g.stroke()};sp(21.5,27);sp(42.5,27);g.beginPath();g.moveTo(21,45);g.bezierCurveTo(26,40,29,50,34,44);g.bezierCurveTo(38,40,40,47,44,43);g.strokeStyle=EMO_OUT;g.lineWidth=3;g.lineCap='round';g.stroke()},
+ '🛻':g=>{PG(g,[[5,43],[5,34],[14,31],[21,20],[34,20],[34,43]],'#ef5b3c');R(g,34,27,26,16,2,'#c8442b');PG(g,[[22,23],[31,23],[31,30],[16,30]],'#bfe6ff',EMO_OUT,2.4);E(g,17,45,8,8,'#2b3350',EMO_OUT,2.6);E(g,17,45,3,3,'#cfd6ee',null,0);E(g,48,45,8,8,'#2b3350',EMO_OUT,2.6);E(g,48,45,3,3,'#cfd6ee',null,0);L(g,[[6,39],[10,39]],'#ffe27a',3)},
+ '🪑':g=>{R(g,19,24,8,32,2,'#9d6a33',EMO_OUT,2.4);R(g,39,24,8,32,2,'#9d6a33',EMO_OUT,2.4);R(g,17,5,32,24,5,'#e0a35a');L(g,[[26,10],[26,24]],'#a56e34',2.4);L(g,[[33,10],[33,24]],'#a56e34',2.4);L(g,[[40,10],[40,24]],'#a56e34',2.4);R(g,11,28,44,11,4,'#d28f45');R(g,8,47,12,9,3,'#9d6a33',EMO_OUT,2.4);R(g,46,47,12,9,3,'#9d6a33',EMO_OUT,2.4)},
+ '🧆':g=>{const b=(x,y,r)=>{const q=g.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);q.addColorStop(0,'#c98a43');q.addColorStop(1,'#8c5521');E(g,x,y,r,r,q,EMO_OUT,2.8);[[-.3,.1],[.25,-.25],[.2,.35],[-.1,-.4]].forEach(d=>E(g,x+d[0]*r,y+d[1]*r,1.7,1.4,'#5e3714',null,0))};b(21,41,14);b(43,41,14);b(32,22,14);g.fillStyle='#43c06b';g.beginPath();g.moveTo(46,10);g.quadraticCurveTo(58,8,56,20);g.quadraticCurveTo(46,22,46,10);g.fill();g.lineWidth=2.4;g.strokeStyle=EMO_OUT;g.stroke()},
+ '🦪':g=>{E(g,32,42,27,16,grad(g,0,26,0,58,'#b7c0cb','#7e8997'),EMO_OUT,3);E(g,32,38,27,18,grad(g,0,20,0,56,'#dde3ea','#aab4c1'),EMO_OUT,3);[-14,-7,0,7,14].forEach(d=>L(g,[[32+d*.6,22],[32+d*1.7,45]],'#8995a5',2));E(g,32,43,15,7,'#f6ece3','#8995a5',2.4);const q=g.createRadialGradient(30,40,1,32,42,6);q.addColorStop(0,'#fff');q.addColorStop(1,'#dcd5f2');E(g,32,42,5.6,5.6,q,'#9a93bb',1.8)},
+ '🧾':g=>{g.beginPath();g.moveTo(12,5);g.lineTo(52,5);g.lineTo(52,58);for(let i=0;i<5;i++){g.lineTo(52-i*8-4,53);g.lineTo(52-(i+1)*8,58)}g.closePath();fs(g,'#fffdf6',EMO_OUT,3);R(g,12,5,40,10,2,'#ff6b5e',EMO_OUT,3);[[20,24,24],[20,32,18],[20,40,22]].forEach(l=>{L(g,[[l[0],l[1]],[l[0]+l[2],l[1]]],'#9aa4be',3)});L(g,[[20,48],[40,48]],'#2b3350',3.4)},
+ '🧽':g=>{R(g,7,22,50,28,7,'#ffd23f');R(g,7,13,50,14,6,'#35b86a');[[17,36],[28,41],[40,35],[48,43],[22,45],[35,30]].forEach(d=>E(g,d[0],d[1],2.6,2,'#b98a14',null,0));L(g,[[14,18],[24,18]],'#7be3a0',2.4)},
+ '🧼':g=>{R(g,6,24,50,28,11,grad(g,0,24,0,52,'#ffb4dc','#f27ab6'));L(g,[[15,31],[34,31]],'#fff',3.4);const b=(x,y,r)=>E(g,x,y,r,r,'#dff5ff','#2a76a8',2.2);b(48,14,8);b(36,9,4.6);b(57,28,4)},
+ '🧺':g=>{g.beginPath();g.arc(32,27,19,Math.PI,0);g.lineWidth=9;g.strokeStyle=EMO_OUT;g.stroke();g.beginPath();g.arc(32,27,19,Math.PI,0);g.lineWidth=4.6;g.strokeStyle='#b9803a';g.stroke();PG(g,[[7,28],[57,28],[50,56],[14,56]],'#dba159');[36,44,52].forEach(y=>{const k=(y-28)/28*7;L(g,[[7+k,y],[57-k,y]],'#a8702f',2.6)});[18,28,38,48].forEach(x=>L(g,[[x,29],[x+(x-32)*.2,55]],'#a8702f',2.4));R(g,5,24,54,8,3,'#c58b45',EMO_OUT,3)},
+ '🦞':g=>{const red='#e5483d',dk='#b82d27';L(g,[[29,17],[21,3]],EMO_OUT,3.4);L(g,[[35,17],[43,3]],EMO_OUT,3.4);L(g,[[26,32],[13,24]],EMO_OUT,6);L(g,[[38,32],[51,24]],EMO_OUT,6);L(g,[[26,32],[13,24]],red,3);L(g,[[38,32],[51,24]],red,3);E(g,10,17,7,10,red,EMO_OUT,2.8,-.35);E(g,54,17,7,10,red,EMO_OUT,2.8,.35);L(g,[[8,12],[11,19]],EMO_OUT,2.4);L(g,[[56,12],[53,19]],EMO_OUT,2.4);E(g,32,31,11,16,red,EMO_OUT,3);[34,40,46].forEach(y=>L(g,[[23,y],[41,y]],dk,2.4));PG(g,[[22,50],[32,60],[42,50],[36,47],[28,47]],red,EMO_OUT,3);E(g,28,22,2.8,2.8,'#fff',EMO_OUT,1.8);E(g,36,22,2.8,2.8,'#fff',EMO_OUT,1.8)},
+ '🥬':g=>{R(g,26,38,12,20,4,'#e8f5d4',EMO_OUT,2.8);L(g,[[32,44],[32,56]],'#bcd9a0',2.4);const lf=(a,rx,ry,c)=>{g.save();g.translate(32,42);g.rotate(a);E(g,0,-ry,rx,ry,c,EMO_OUT,3);L(g,[[0,-3],[0,-ry*1.85]],'#2f8f3d',2.2);g.restore()};lf(-.62,11,21,'#4fb84b');lf(.62,11,21,'#4fb84b');lf(0,13,24,'#6fd05f')}
+ }
+})();
+const EMO_URL={};
+function emoIcon(k){let u=EMO_URL[k];if(u)return u;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.scale(1.5,1.5);EMO_DRAW[k](g);return EMO_URL[k]=c.toDataURL('image/png')}
+function emoDraw(g,k,cx,cy,size){g.save();g.translate(cx-size/2,cy-size/2);g.scale(size/64,size/64);EMO_DRAW[k](g);g.restore()}
+function emoSwap(root){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const hit=[];let n;
+ while(n=w.nextNode()){if(n.nodeValue.length&&/[\uD83C\uD83D\uD83E]/.test(n.nodeValue)){EMO_RE.lastIndex=0;if(EMO_RE.test(n.nodeValue))hit.push(n)}}
+ for(const t of hit){
+  const par=t.parentNode;if(!par||par.nodeName==='SCRIPT'||par.nodeName==='STYLE'||par.nodeName==='TEXTAREA')continue;
+  const s=t.nodeValue,fr=document.createDocumentFragment();let last=0,m;EMO_RE.lastIndex=0;
+  while(m=EMO_RE.exec(s)){
+   if(m.index>last)fr.appendChild(document.createTextNode(s.slice(last,m.index)));
+   const sp=document.createElement('span');sp.className='ei';sp.setAttribute('role','img');sp.setAttribute('aria-label',m[1]);sp.style.backgroundImage='url('+emoIcon(m[1])+')';fr.appendChild(sp);last=m.index+m[0].length}
+  if(last<s.length)fr.appendChild(document.createTextNode(s.slice(last)));
+  par.replaceChild(fr,t)}
+}
+(function(){
+ let busy=false;
+ const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{for(const m of ms){
+   if(m.type==='characterData'){const n=m.target;if(n.isConnected&&n.nodeValue&&/[\uD83C\uD83D\uD83E]/.test(n.nodeValue)){EMO_RE.lastIndex=0;if(EMO_RE.test(n.nodeValue)&&n.parentNode)emoSwap(n.parentNode)}}
+   else m.addedNodes.forEach(a=>{if(a.nodeType===3){if(a.parentNode&&a.nodeValue&&/[\uD83C\uD83D\uD83E]/.test(a.nodeValue)){EMO_RE.lastIndex=0;if(EMO_RE.test(a.nodeValue))emoSwap(a.parentNode)}}else if(a.nodeType===1&&!(a.classList&&a.classList.contains('ei')))emoSwap(a)})
+  }}finally{busy=false}});
+ const start=()=>{emoSwap(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true})};
+ if(document.body)start();else addEventListener('DOMContentLoaded',start)
+})();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
 if(isTouch)document.body.classList.add('touch');
@@ -1454,7 +1508,7 @@ function makeSauceTable(x,z){
 
 /* ---------- เคาน์เตอร์รับออเดอร์ 🧾 (ต้องเดินมากด E จดออเดอร์ลูกค้าก่อน ถึงจะไปหยิบวัตถุดิบที่ตู้เย็นได้) ---------- */
 function signTex(txt,bg,fg){const c=document.createElement('canvas');c.width=320;c.height=110;const g=c.getContext('2d');
- g.fillStyle=bg;g.fillRect(0,0,320,110);g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(6,6,308,98);g.fillStyle=fg;g.font='900 58px system-ui,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,160,60);
+ g.fillStyle=bg;g.fillRect(0,0,320,110);g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(6,6,308,98);g.fillStyle=fg;g.font='900 58px system-ui,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';if(EMO_DRAW[txt])emoDraw(g,txt,160,56,82);else g.fillText(txt,160,60);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 function makeOrderDesk(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -2860,7 +2914,7 @@ function showWardrobe(note){
   else if(e.key==='Enter'&&!$('wequip').disabled)$('wequip').click()};
  addEventListener('keydown',key)
 }
-window.__WARD=WARD;window.__showWardrobe=showWardrobe;window.__wallet=wallet;window.__showShop=showShop;
+window.__WARD=WARD;window.__showWardrobe=showWardrobe;window.__emoIcon=emoIcon;window.__signTex=signTex;window.__lobBubTex=lobBubTex;window.__wallet=wallet;window.__showShop=showShop;
 async function handleReturn(){            // came back from the payment page
  const q=new URLSearchParams(location.search),t=q.get('topup');if(!t)return;
  try{history.replaceState(null,'',location.pathname)}catch(e){}
@@ -4966,7 +5020,7 @@ function lobBubTex(e){
  x.beginPath();x.moveTo(36,8);x.arcTo(118,8,118,94,26);x.arcTo(118,94,10,94,26);x.arcTo(10,94,10,8,26);x.arcTo(10,8,118,8,26);x.closePath();x.fill();x.stroke();
  x.beginPath();x.moveTo(50,92);x.lineTo(64,118);x.lineTo(80,92);x.closePath();x.fill();x.stroke();
  x.fillStyle='#fff';x.fillRect(53,88,25,8);
- x.font='54px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,50);
+ x.font='54px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';if(EMO_DRAW[e])emoDraw(x,e,64,50,58);else x.fillText(e,64,50);
  t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;LB.tex.set(e,t);return t
 }
 const lobSay=(a,e,s=1.6)=>{a.bubE=e;a.bubT=a.bubD=s;a.bub.material.map=lobBubTex(e);a.bub.material.needsUpdate=true};
