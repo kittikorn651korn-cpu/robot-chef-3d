@@ -54,6 +54,8 @@ body.touch #chatFeed .cm{font-size:12px}
 #chatP .vc button.p.mu{opacity:.55;text-decoration:line-through}
 #chatP .vc button.p.on{box-shadow:0 0 0 2px #7fe3a0}
 #chatP .micb{background:linear-gradient(#8ff0bf,#43b97d);border-bottom-color:#2a7d52;color:#073}
+#chatP .rbt{background:linear-gradient(#3b4486,#2b3368);border-bottom-color:#1b2250;color:#cfd8ff}
+#chatP .rbt.on{background:linear-gradient(#c9b8ff,#8a6bff);border-bottom-color:#5a3fc0;color:#1d0b5c}
 #chatP .micb.live{background:linear-gradient(#ff8a80,#e5484d);color:#fff;border-bottom-color:#9b2226}
 #chatP .vh{font-size:11px;opacity:.75;font-weight:600;flex-basis:100%}
 .nm.talk{box-shadow:0 0 0 3px #7fe3a0,0 0 14px #7fe3a0}.nm.talk .pn::after{content:' 🎙'}
@@ -3163,7 +3165,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.active&&
    · แชท: ข้อความ ≤80 ตัวอักษร ส่งไปหัวห้อง → หัวห้องส่งต่อให้ทุกคน (จำกัด 1 ข้อความ/0.6–0.7 วิ) · ขึ้นเป็นบับเบิลเหนือตัวละครด้วย
    · ไมค์: ปิดอยู่เสมอจนกว่าจะกด 🎤/M · เปิดแล้วโทรหาทุกคนในห้อง (คนละสาย ฝั่งรับไม่ต้องเปิดไมค์ก็ได้ยิน) · ปิดเสียงเพื่อนรายคนได้ · ปิดไมค์อัตโนมัติเมื่อจบรอบ/ออกห้อง */
 const CHT={open:false,last:0,unread:0,feedN:0};
-const VC={on:false,stream:null,ids:[],calls:new Map(),auds:new Map(),muted:new Set(),ac:null,an:new Map(),needTap:false,errT:0};
+const VC={on:false,stream:null,out:null,test:null,robot:(()=>{try{return localStorage.getItem('rc_robot')!=='0'}catch(e){return true}})(),ids:[],calls:new Map(),auds:new Map(),muted:new Set(),ac:null,an:new Map(),needTap:false,errT:0};
 const chatP=$('chatP'),chatIn=$('chatIn'),chatFeed=$('chatFeed'),btnChat=$('btnChat'),btnMic=$('btnMic');
 const QUICK=['👍 โอเค','🙏 ช่วยด้วย!','🧾 ไปจดออเดอร์ด่วน','🍳 เตาว่างนะ','🧼 จานหมดแล้ว','⚠️ ระวังกล้วย!','😂 555','🔥 สู้ๆ'];
 const chatOnline=()=>G.active&&G.online&&G.chefs.length>1;
@@ -3209,6 +3211,129 @@ function chatTick(dt){
  btnMic.onclick=()=>micToggle();
  document.addEventListener('pointerdown',()=>{if(VC.needTap){VC.needTap=false;VC.auds.forEach(a=>a.play().catch(()=>{}));if(VC.ac&&VC.ac.state==='suspended')VC.ac.resume().catch(()=>{})}},true)
 }
+/* ----- เสียงหุ่นยนต์ (ออโต้จูน) บนไมค์ 🤖 -----
+   ประมวลผลฝั่งคนพูดแบบเรียลไทม์ใน AudioWorklet (รันบนเธรดเสียง แยกจากเธรดวาดภาพ → ภาพกระตุกก็ไม่ทำให้เสียงขาด) แล้วส่งเสียงที่ผ่านเอฟเฟ็กต์แล้วให้เพื่อน
+   วิธี "robotization": ตัดสัญญาณเป็นเฟรม 1024 ตัวอย่าง (hop 256) → FFT → เก็บแต่ขนาดความถี่ (ตั้งเฟสเป็นศูนย์) → IFFT → ซ้อนเฟรมกลับ
+   ผลคือระดับเสียงถูกล็อกที่ ≈ sampleRate/256 (~190 Hz) ตลอด เป็นโทนเดียวแบบหุ่นยนต์ แต่ยังรักษาช่วงสเปกตรัม (สระ/พยัญชนะ) ไว้ จึงยังฟังรู้เรื่อง
+   · ประตูแบบนุ่ม (expander) ตัดเสียงรบกวนเบาๆ ไม่ให้กลายเป็นเสียงหึ่งโดยไม่ตัดคำพูด · soft-limit กันแตก · ผสมเสียงเสียดสี (ส ช ซ ฟ) ที่ผ่านไฮพาสเข้าไปเล็กน้อยให้พยัญชนะคม
+   · หน่วงเวลาทั้งสายราว 21 ms · เปิดเป็นค่าเริ่มต้น ปิด/เปิดได้ (ปุ่ม 🤖 ในแชท และในตั้งค่า) · ถ้าเบราว์เซอร์ไม่รองรับ AudioWorklet จะใช้ชุดโหนดเสียงสำรอง (ring-mod + comb) ที่ก็รันบนเธรดเสียงเหมือนกัน */
+const ROBOT_N=1024,ROBOT_H=256;
+const ROBOT_SRC=`
+class RobotVoice extends AudioWorkletProcessor{
+ constructor(){
+  super();const N=${ROBOT_N},H=${ROBOT_H};
+  this.N=N;this.H=H;this.inb=new Float32Array(N);this.wp=0;this.cnt=0;this.M=N*2;this.ob=new Float32Array(this.M);this.rp=0;
+  const w=this.w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+  this.re=new Float64Array(N);this.im=new Float64Array(N);
+  const bits=Math.round(Math.log2(N)),rev=this.rev=new Uint16Array(N);
+  for(let i=0;i<N;i++){let r=0;for(let b=0;b<bits;b++)if(i&(1<<b))r|=1<<(bits-1-b);rev[i]=r}
+  this.ct=new Float64Array(N/2);this.st=new Float64Array(N/2);
+  for(let i=0;i<N/2;i++){this.ct[i]=Math.cos(2*Math.PI*i/N);this.st[i]=-Math.sin(2*Math.PI*i/N)}
+  this.GAIN=.8
+ }
+ fft(){
+  const N=this.N,re=this.re,im=this.im,rev=this.rev,ct=this.ct,st=this.st;
+  for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=N;len<<=1){
+   const half=len>>1,step=N/len;
+   for(let i=0;i<N;i+=len){
+    for(let j=0,k=0;j<half;j++,k+=step){
+     const a=i+j,b=a+half,wr=ct[k],wi=st[k],xr=re[b]*wr-im[b]*wi,xi=re[b]*wi+im[b]*wr;
+     re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi}}}
+ }
+ frame(){
+  const N=this.N,re=this.re,im=this.im,w=this.w,inb=this.inb,wp=this.wp;let e=0;
+  for(let i=0;i<N;i++){const v=inb[(wp+i)%N];e+=v*v;re[i]=v*w[i];im[i]=0}
+  const rms=Math.sqrt(e/N);
+  this.fft();
+  for(let k=0;k<N;k++){re[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);im[k]=0}      // เก็บแต่ขนาด เฟส = 0
+  this.fft();                                                                    // สเปกตรัมจริง+สมมาตร → FFT = N·IFFT (จริง)
+  let t=rms/.007;if(t>1)t=1;const g=this.GAIN*t*Math.sqrt(t)/N,ob=this.ob,M=this.M,rp=this.rp,h=N>>1;
+  for(let i=0;i<N;i++)ob[(rp+i)%M]+=re[(i+h)%N]*w[i]*g
+ }
+ process(inputs,outputs){
+  const o=outputs[0],y=o&&o[0];if(!y)return true;
+  const inp=inputs[0],x=inp&&inp[0],n=y.length,ob=this.ob,M=this.M,H=this.H,N=this.N;
+  for(let i=0;i<n;i++){
+   this.inb[this.wp]=x?x[i]:0;this.wp=(this.wp+1)%N;
+   if(++this.cnt>=H){this.cnt=0;this.frame()}
+   const s=ob[this.rp];ob[this.rp]=0;this.rp=(this.rp+1)%M;y[i]=Math.tanh(s)
+  }
+  for(let c=1;c<o.length;c++)o[c].set(y);
+  return true
+ }
+}
+registerProcessor('robot-voice',RobotVoice);`;
+const VCR={ac:null,p:null};
+function vcRobotLoad(ac){
+ if(VCR.ac===ac&&VCR.p)return VCR.p;VCR.ac=ac;
+ VCR.p=(async()=>{
+  if(!ac.audioWorklet||typeof AudioWorkletNode==='undefined')throw new Error('noworklet');
+  const url=URL.createObjectURL(new Blob([ROBOT_SRC],{type:'application/javascript'}));
+  try{await ac.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+ })();
+ VCR.p.catch(()=>{});return VCR.p
+}
+function vcRobotFallback(ac){                    // สำรอง: ring-mod 55 Hz + comb ~170 Hz (โหนดเนทีฟ รันบนเธรดเสียง)
+ const inG=ac.createGain(),outG=ac.createGain(),rm=ac.createGain(),osc=ac.createOscillator(),dl=ac.createDelay(.05),fb=ac.createGain();
+ rm.gain.value=0;osc.type='sine';osc.frequency.value=55;osc.connect(rm.gain);osc.start();dl.delayTime.value=1/170;fb.gain.value=.6;outG.gain.value=.7;
+ inG.connect(rm);rm.connect(outG);inG.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(outG);
+ return {in:inG,out:outG,osc,fallback:true}
+}
+async function vcBuildOut(ac,stream){
+ const src=ac.createMediaStreamSource(stream),dest=ac.createMediaStreamDestination();dest.channelCount=1;dest.channelCountMode='explicit';
+ const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;
+ const dry=ac.createGain(),wet=ac.createGain(),mix=ac.createGain();
+ src.connect(hp);hp.connect(dry);dry.connect(mix);wet.connect(mix);mix.connect(dest);
+ let rn=null,fallback=false;
+ try{await vcRobotLoad(ac);rn=new AudioWorkletNode(ac,'robot-voice',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]})}
+ catch(e){const f=vcRobotFallback(ac);rn={f};fallback=true}
+ const nodes=[src,hp,dry,wet,mix,dest];
+ if(fallback){hp.connect(rn.f.in);rn.f.out.connect(wet);nodes.push(rn.f.in,rn.f.out,rn.f.osc)}
+ else{hp.connect(rn);rn.connect(wet);nodes.push(rn);
+  // เสียงเสียดสี (ส ช ซ ฟ) ที่ผ่านไฮพาส ผสมเข้าไปเล็กน้อย หน่วงให้ตรงกับสายหุ่นยนต์ → พยัญชนะคม ฟังรู้เรื่อง
+  const hf=ac.createBiquadFilter();hf.type='highpass';hf.frequency.value=3800;hf.Q.value=.7;const dl=ac.createDelay(.1);dl.delayTime.value=ROBOT_N/ac.sampleRate;const hg=ac.createGain();hg.gain.value=.4;
+  hp.connect(hf);hf.connect(dl);dl.connect(hg);hg.connect(wet);nodes.push(hf,dl,hg)}
+ const set=on=>{const t=ac.currentTime;dry.gain.cancelScheduledValues(t);wet.gain.cancelScheduledValues(t);dry.gain.setTargetAtTime(on?0:1,t,.03);wet.gain.setTargetAtTime(on?1:0,t,.03)};
+ dry.gain.value=VC.robot?0:1;wet.gain.value=VC.robot?1:0;
+ return {stream:dest.stream,mix,set,fallback,nodes,dest}
+}
+function vcOutStop(o){
+ if(!o)return;
+ for(const n of o.nodes)try{n.disconnect()}catch(e){}
+ try{o.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+}
+function vcRobotSet(on){
+ VC.robot=!!on;try{localStorage.setItem('rc_robot',VC.robot?'1':'0')}catch(e){}
+ if(VC.out)VC.out.set(VC.robot);if(VC.test&&VC.test.out)VC.test.out.set(VC.robot);
+ vcPanel();vcSetSync()
+}
+function vcSetHtml(){return `<div class="setsec">🎤 ไมค์คุยเสียง</div><div class="musicrow"><button id="grobot"></button><button id="gtest"></button></div><p class="note">เสียงหุ่นยนต์ (ออโต้จูน) เปิดไว้ให้เป็นค่าเริ่มต้น · ปุ่มทดลอง = ฟังเสียงตัวเองผ่านลำโพง ใส่หูฟังก่อนจะได้ไม่หอน</p>`}
+function vcSetSync(){
+ document.querySelectorAll('#grobot').forEach(b=>{b.textContent=VC.robot?'🤖 เสียงหุ่นยนต์: เปิด':'🗣️ เสียงหุ่นยนต์: ปิด'});
+ document.querySelectorAll('#gtest').forEach(b=>{b.textContent=VC.test?'⏹ หยุดทดลอง':'🎧 ทดลองฟังเสียง'})
+}
+function vcSetBind(){
+ document.querySelectorAll('#grobot').forEach(b=>b.onclick=()=>vcRobotSet(!VC.robot));
+ document.querySelectorAll('#gtest').forEach(b=>b.onclick=()=>vcSelfTest());vcSetSync()
+}
+async function vcSelfTest(){                       // ฟังเสียงตัวเองผ่านลำโพงสั้นๆ เพื่อลองเอฟเฟ็กต์
+ if(VC.test){vcTestStop();return}
+ if(VC.on){toast('🎤 ไมค์กำลังเปิดอยู่ในห้อง ปิดไมค์ก่อนจึงจะทดลองได้');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('🎤 เบราว์เซอร์นี้ไม่รองรับไมค์');return}
+ const ac=vcCtx();if(!ac)return;VC.test={};
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+ catch(e){VC.test=null;vcSetSync();toast('🎤 ไม่ได้อนุญาตให้ใช้ไมค์');return}
+ if(!VC.test){st.getTracks().forEach(t=>t.stop());return}
+ try{const out=await vcBuildOut(ac,st);if(!VC.test){vcOutStop(out);st.getTracks().forEach(t=>t.stop());return}
+  const g=ac.createGain();g.gain.value=.9;out.mix.connect(g);g.connect(ac.destination);out.nodes.push(g);
+  Object.assign(VC.test,{st,out,t:setTimeout(vcTestStop,15000)});vcSetSync();toast('🎧 พูดได้เลย · ฟังเสียงตัวเองอยู่ (หยุดเองใน 15 วิ)')}
+ catch(e){st.getTracks().forEach(t=>t.stop());VC.test=null;vcSetSync()}
+}
+function vcTestStop(){
+ const t=VC.test;VC.test=null;if(t){clearTimeout(t.t);vcOutStop(t.out);if(t.st)t.st.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}
+ vcSetSync()
+}
 /* ----- ไมค์ ----- */
 function vcCtx(){if(!VC.ac){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{VC.ac=new AC()}catch(e){}}if(VC.ac&&VC.ac.state==='suspended')VC.ac.resume().catch(()=>{});return VC.ac}
 function vcWatch(key,stream){
@@ -3227,21 +3352,22 @@ async function micOn(){
  vcCtx();
  try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
  catch(e){toast(e&&e.name==='NotAllowedError'?'🎤 ไม่ได้อนุญาตให้ใช้ไมค์ · เปิดสิทธิ์ไมค์ในเบราว์เซอร์แล้วลองใหม่':'🎤 เปิดไมค์ไม่ได้ ('+((e&&e.name)||'error')+')');return}
- if(!chatOnline()){micStopTracks();return}
- VC.on=true;btnMic.classList.add('live');btnMic.title='ไมค์เปิดอยู่ (M ปิด)';vcWatch('me',VC.stream);vcCallAll();vcPanel();toast('🎤 เปิดไมค์แล้ว · เพื่อนในห้องได้ยินคุณ')
+ try{const ac=vcCtx();VC.out=ac?await vcBuildOut(ac,VC.stream):null}catch(e){VC.out=null}
+ if(!chatOnline()){micStopTracks();vcOutStop(VC.out);VC.out=null;return}
+ VC.on=true;btnMic.classList.add('live');btnMic.title='ไมค์เปิดอยู่ (M ปิด)';vcWatch('me',VC.stream);vcCallAll();vcPanel();toast(VC.robot?'🤖 เปิดไมค์แล้ว · เพื่อนจะได้ยินเสียงคุณเป็นหุ่นยนต์':'🎤 เปิดไมค์แล้ว · เพื่อนในห้องได้ยินคุณ')
 }
 function micStopTracks(){if(VC.stream){VC.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});VC.stream=null}}
 function micOff(){
  const was=VC.on;VC.on=false;
  for(const c of VC.calls.values())try{c.close()}catch(e){}
- VC.calls.clear();micStopTracks();VC.an.delete('me');btnMic.classList.remove('live');btnMic.title='ไมค์ (M)';vcPanel();
+ VC.calls.clear();micStopTracks();vcOutStop(VC.out);VC.out=null;VC.an.delete('me');btnMic.classList.remove('live');btnMic.title='ไมค์ (M)';vcPanel();
  if(was&&G.active)toast('🎤 ปิดไมค์แล้ว')
 }
 function micToggle(){if(VC.on)micOff();else micOn()}
 function vcCallAll(){
  if(!VC.on||!VC.stream||!net.peer||!G.me)return;
  VC.ids.forEach((id,i)=>{if(!id||i===G.me.i)return;const c=VC.calls.get(id);if(c&&c.open!==false)return;
-  try{const call=net.peer.call(id,VC.stream);if(!call)return;VC.calls.set(id,call);call.on('close',()=>{if(VC.calls.get(id)===call)VC.calls.delete(id)});call.on('error',()=>{if(VC.calls.get(id)===call)VC.calls.delete(id)})}catch(e){}})
+  try{const call=net.peer.call(id,VC.out?VC.out.stream:VC.stream);if(!call)return;VC.calls.set(id,call);call.on('close',()=>{if(VC.calls.get(id)===call)VC.calls.delete(id)});call.on('error',()=>{if(VC.calls.get(id)===call)VC.calls.delete(id)})}catch(e){}})
 }
 function vcOnCall(call){                    // มีเพื่อนเปิดไมค์โทรเข้ามา → รับสายแบบฟังอย่างเดียว
  try{call.answer()}catch(e){return}
@@ -3260,7 +3386,7 @@ function vcDetach(pid,quiet){
  if(!quiet)vcPanel()
 }
 function vcStop(){
- VC.on=false;for(const c of VC.calls.values())try{c.close()}catch(e){}VC.calls.clear();micStopTracks();
+ VC.on=false;for(const c of VC.calls.values())try{c.close()}catch(e){}VC.calls.clear();micStopTracks();vcOutStop(VC.out);VC.out=null;vcTestStop();
  for(const pid of [...VC.auds.keys()])vcDetach(pid,true);VC.an.clear();VC.ids=[];VC.muted.clear();
  try{btnMic.classList.remove('live')}catch(e){}
 }
@@ -3268,12 +3394,13 @@ function vcMute(i){if(VC.muted.has(i))VC.muted.delete(i);else VC.muted.add(i);VC
 function vcPanel(){
  const el=$('chatVc');if(!el)return;el.innerHTML='';
  const mb=document.createElement('button');mb.className='micb'+(VC.on?' live':'');mb.textContent=VC.on?'🎙️ ไมค์เปิดอยู่ · กดเพื่อปิด':'🎤 เปิดไมค์';mb.onclick=micToggle;el.appendChild(mb);
+ const rb=document.createElement('button');rb.className='micb rbt'+(VC.robot?' on':'');rb.textContent=VC.robot?'🤖 เสียงหุ่นยนต์: เปิด':'🗣️ เสียงหุ่นยนต์: ปิด';rb.title='เปิด/ปิดเอฟเฟ็กต์เสียงหุ่นยนต์ (ออโต้จูน) บนไมค์ของคุณ';rb.onclick=()=>vcRobotSet(!VC.robot);el.appendChild(rb);
  for(const ch of G.chefs){
   if(ch===G.me||ch.gone)continue;
   const pid=VC.ids[ch.i],b=document.createElement('button');b.className='p'+(VC.muted.has(ch.i)?' mu':'')+(pid&&VC.auds.has(pid)?' on':'');b.style.setProperty('--c',ch.hex);
   b.textContent=(VC.muted.has(ch.i)?'🔇 ':'🔊 ')+'P'+(ch.i+1)+' '+ch.name;b.title='เปิด/ปิดเสียงของคนนี้';b.onclick=()=>vcMute(ch.i);el.appendChild(b)
  }
- const h=document.createElement('div');h.className='vh';h.textContent='ไมค์ปิดอยู่เสมอจนกว่าคุณจะกดเปิด · กรอบเขียวที่ป้ายชื่อ = กำลังพูด';el.appendChild(h)
+ const h=document.createElement('div');h.className='vh';h.textContent='ไมค์ปิดอยู่เสมอจนกว่าคุณจะกดเปิด · กรอบเขียวที่ป้ายชื่อ = กำลังพูด · 🤖 เสียงของคุณจะถูกแปลงเป็นหุ่นยนต์ก่อนส่งให้เพื่อน';el.appendChild(h)
 }
 let _vcT=0;
 function vcTick(dt){
@@ -3910,7 +4037,7 @@ function skTick(ch,dt,P){
  const hit=ch.stun>0||ch.dizzy>0||ch.sbT>0||!!(ch.fx&&ch.fx.slip);
  if(hit&&!S.hit&&F.hit)skBurst(P,F.hit,x,y+0,z);S.hit=hit
 }
-window.__SKFX=SKFX;window.__SKP=SKP;window.__skBurst=skBurst;
+window.__SKFX=SKFX;window.__ROBOT_SRC=ROBOT_SRC;window.__VC=VC;window.__vcBuildOut=vcBuildOut;window.__vcRobotSet=vcRobotSet;window.__vcSelfTest=vcSelfTest;window.__vcCtx=vcCtx;window.__showSettings=showSettings;window.__openSetCard=openSetCard;window.__SKP=SKP;window.__skBurst=skBurst;
 function flashAt(x,y,z){
  const el=$('boomFlash');if(REDUCE)return;_v.set(x,y,z).project(camera);
  el.style.setProperty('--fx',((_v.x*.5+.5)*100).toFixed(1)+'%');el.style.setProperty('--fy',((-_v.y*.5+.5)*100).toFixed(1)+'%');
@@ -4798,9 +4925,10 @@ function showSettings(){
  <div class="setsec">🎨 Texture Pack (ลายพื้น)</div>${tpPicker()}
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="smusic"></button><input type="range" id="svol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ ${vcSetHtml()}
  <div class="setsec">👤 บัญชี</div><div class="musicrow"><button id="slogout" class="out">🚪 ออกจากระบบ</button></div><p class="note">เล่นอยู่ในชื่อ ${esc(prof.name)}</p>
   <div class="btns"><button class="ghost" id="setback">← กลับ Lobby</button></div></div>`;
- gfxBind(ov);$('setback').onclick=()=>showMenu();$('slogout').onclick=()=>doLogout();
+ gfxBind(ov);vcSetBind();$('setback').onclick=()=>showMenu();$('slogout').onclick=()=>doLogout();
  $('smusic').onclick=()=>musicToggle();$('svol').value=Math.round(music.vol*100);$('svol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
 function openSetCard(){
  const c=$('setcard');
@@ -4809,10 +4937,11 @@ function openSetCard(){
  <div class="setsec">🎨 Texture Pack (ลายพื้น)</div>${tpPicker()}
  <div class="setsec">🎵 เสียงเพลง</div>
  <div class="musicrow"><button id="gmusic"></button><input type="range" id="gvol" min="0" max="100" aria-label="ระดับเสียงเพลง"></div>
+ ${vcSetHtml()}
  <div class="btns" style="margin-top:14px"><button id="setclose">ปิด</button><button class="ghost" id="setlobby">${net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}</button></div></div>`;
- c.style.display='grid';gfxBind(c);$('setclose').onclick=closeSetCard;$('setlobby').onclick=e=>lobbyBtn(e.currentTarget);
+ c.style.display='grid';gfxBind(c);vcSetBind();$('setclose').onclick=closeSetCard;$('setlobby').onclick=e=>lobbyBtn(e.currentTarget);
  $('gmusic').onclick=()=>musicToggle();$('gvol').value=Math.round(music.vol*100);$('gvol').oninput=e=>musicVolume(e.target.value/100);musicLabels()}
-function closeSetCard(){$('setcard').style.display='none'}
+function closeSetCard(){$('setcard').style.display='none';vcTestStop()}
 function rsReset(){const b=$('prestart');delete b.dataset.arm;b.textContent='🔄 เริ่มใหม่';b.classList.remove('warn');clearTimeout(rsReset.t);lobbyReset()}
 /* ปุ่มกลับ Lobby (หน้า ESC + ตั้งค่าในเกม/มือถือ): กดครั้งแรกถามยืนยัน กดซ้ำถึงออก */
 function lobbyReset(){clearTimeout(lobbyReset.t);for(const id of ['plobby','setlobby']){const b=$(id);if(!b)continue;delete b.dataset.arm;b.classList.remove('warn');b.textContent=net.role?'🚪 ออกจากห้อง':'🏠 กลับ Lobby'}}
