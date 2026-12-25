@@ -684,7 +684,7 @@ body.wardOn .hud,body.wardOn #tags,body.wardOn #touchUI,body.touch.wardOn #touch
 .shopnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 0;flex-wrap:wrap}.shopnav .cnt{font-size:12px;color:var(--soft)}.shopnav button{padding:8px 14px;font-size:13px}
 .skdone{grid-column:1/-1;padding:22px 10px;border-radius:16px;background:#10163f;border:2px dashed #3d4aa0;color:var(--soft);font-size:14px}
 @media (max-aspect-ratio:1/1){.ward{grid-template-columns:1fr;grid-template-rows:42% 58%}.wpanel{border-left:0;border-top:3px solid var(--edge);box-shadow:0 -8px 30px #0008}}
-@media (max-height:430px){.wpanel{gap:5px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.wpanel .sub{display:none}.wc{padding:7px 4px 6px}.wc .sw{width:36px;height:36px;font-size:16px}.wc small{display:none}.wlist{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.wact button{padding:8px 8px;font-size:13px}}
+@media (max-height:430px){.wpanel{gap:5px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}.wpanel .sub{display:none}.wfx{padding:5px 7px;gap:3px}.wfx small{display:none}.wdemo button{padding:5px 2px;font-size:11px}.wc{padding:7px 4px 6px}.wc .sw{width:36px;height:36px;font-size:16px}.wc small{display:none}.wlist{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.wact button{padding:8px 8px;font-size:13px}}
 </style>
 <link rel="preload" href="fonts/prompt-latin-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/prompt-thai-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -5252,7 +5252,7 @@ if(isTouch){
  for(const ev of['pointerup','pointercancel','pointerleave'])sqb.addEventListener(ev,()=>sqb.classList.remove('on'));
  const run=$('btnRun');run.addEventListener('pointerdown',e=>{e.preventDefault();runOn=!runOn;run.classList.toggle('on',runOn)});
  document.addEventListener('contextmenu',e=>e.preventDefault());
- document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.dialog,.lobby,#chatP'))e.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.dialog,.lobby,#chatP,.wlist'))e.preventDefault()},{passive:false});
 }
 
 /* ================= CAMERA / LOOP ================= */
